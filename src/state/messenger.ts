@@ -7,7 +7,7 @@ export function makeMessengerTask(): Task {
     checkpoints: randomWalk(Checkpoint.Central, 3),
     points: 0,
     difficultyMultiplier: 1,
-    lastCheckpointIndex: -1,
+    lastCheckpointIndex: 0,
     lastCheckpointTime: Date.now(),
   };
 }

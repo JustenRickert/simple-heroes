@@ -8,6 +8,7 @@
     "write-cities-list": "deno run -A ./scripts/get-cities-from-britannica.ts"
   },
   "compilerOptions": {
+    "types": ["vite"],
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
@@ -15,11 +16,10 @@
   "imports": {
     "@deno/vite-plugin": "npm:@deno/vite-plugin@^1.0.4",
     "@preact/preset-vite": "npm:@preact/preset-vite@^2.10.1",
-    "@preact/signals": "npm:@preact/signals@^2.0.4",
+    "jotai": "npm:jotai@^2.12.5",
     "monotonic-timestamp": "npm:monotonic-timestamp@^0.0.9",
     "preact": "npm:preact@^10.26.2",
     "puppeteer": "npm:puppeteer@^24.10.0",
-    "recoil": "npm:recoil@^0.7.7",
     "rxjs": "npm:rxjs@^7.8.2",
     "vite": "npm:vite@^6.1.1"
   },

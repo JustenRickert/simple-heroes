@@ -5,10 +5,11 @@
     "npm:@preact/preset-vite@^2.10.1": "2.10.1_@babel+core@7.27.1_vite@6.3.5__picomatch@4.0.2_preact@10.26.6_@types+node@22.15.15",
     "npm:@preact/signals@^2.0.4": "2.0.4_preact@10.26.6",
     "npm:@types/node@*": "22.15.15",
+    "npm:jotai-effect@^2.0.4": "2.0.4_jotai@2.12.5",
+    "npm:jotai@^2.12.5": "2.12.5",
     "npm:monotonic-timestamp@^0.0.9": "0.0.9",
     "npm:preact@^10.26.2": "10.26.6",
     "npm:puppeteer@^24.10.0": "24.10.0_devtools-protocol@0.0.1452169",
-    "npm:recoil@~0.7.7": "0.7.7_react@19.1.0",
     "npm:rxjs@^7.8.2": "7.8.2",
     "npm:vite@*": "6.3.5_picomatch@4.0.2_@types+node@22.15.15",
     "npm:vite@^6.1.1": "6.3.5_picomatch@4.0.2_@types+node@22.15.15"
@@ -869,9 +870,6 @@
     "globals@11.12.0": {
       "integrity": "sha512-WOBp/EEGUiIsJSp7wcv/y6MO+lV9UoncWqxuFfm8eBwzWNgyfBd6Gz+IeKQ9jCmyhoH99g15M3T+QaVHFjizVA=="
     },
-    "hamt_plus@1.0.2": {
-      "integrity": "sha512-t2JXKaehnMb9paaYA7J0BX8QQAY8lwfQ9Gjf4pg/mk4krt+cmwmU652HOoWonf+7+EQV97ARPMhhVgU1ra2GhA=="
-    },
     "he@1.2.0": {
       "integrity": "sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==",
       "bin": true
@@ -909,6 +907,15 @@
     },
     "is-fullwidth-code-point@3.0.0": {
       "integrity": "sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg=="
+    },
+    "jotai-effect@2.0.4_jotai@2.12.5": {
+      "integrity": "sha512-V2ARMu1JvRCie43X6SwCXPpecMR+cRI7JuSoOz/6uziOEQJnziJFRzvWHoWple+DvWdARHcFMjlIp+BEDsUoVQ==",
+      "dependencies": [
+        "jotai"
+      ]
+    },
+    "jotai@2.12.5": {
+      "integrity": "sha512-G8m32HW3lSmcz/4mbqx0hgJIQ0ekndKWiYP7kWVKi0p6saLXdSoye+FZiOFyonnd7Q482LCzm8sMDl7Ar1NWDw=="
     },
     "js-tokens@4.0.0": {
       "integrity": "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="
@@ -1100,16 +1107,6 @@
       ],
       "scripts": true,
       "bin": true
-    },
-    "react@19.1.0": {
-      "integrity": "sha512-FS+XFBNvn3GTAWq26joslQgWNoFu08F4kl0J4CgdNKADkdSGXQyTCnKteIAJy96Br6YbpEU1LSzV5dYtjMkMDg=="
-    },
-    "recoil@0.7.7_react@19.1.0": {
-      "integrity": "sha512-8Og5KPQW9LwC577Vc7Ug2P0vQshkv1y3zG3tSSkWMqkWSwHmE+by06L8JtnGocjW6gcCvfwB3YtrJG6/tWivNQ==",
-      "dependencies": [
-        "hamt_plus",
-        "react"
-      ]
     },
     "require-directory@2.1.1": {
       "integrity": "sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q=="
@@ -1382,11 +1379,10 @@
     "dependencies": [
       "npm:@deno/vite-plugin@^1.0.4",
       "npm:@preact/preset-vite@^2.10.1",
-      "npm:@preact/signals@^2.0.4",
+      "npm:jotai@^2.12.5",
       "npm:monotonic-timestamp@^0.0.9",
       "npm:preact@^10.26.2",
       "npm:puppeteer@^24.10.0",
-      "npm:recoil@~0.7.7",
       "npm:rxjs@^7.8.2",
       "npm:vite@^6.1.1"
     ]

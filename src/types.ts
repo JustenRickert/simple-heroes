@@ -2,9 +2,9 @@ export type MessengerId = `messenger-${number}`;
 
 export enum Checkpoint {
   Central = "Central",
-  DowntownEast = "DowntownEast",
-  DowntownWest = "DowntownWest",
-  CedarRiverside = "CederRiverside",
+  DowntownEast = "Downtown East",
+  DowntownWest = "Downtown West",
+  CedarRiverside = "Cedar Riverside",
 
   // Cleveland = "Cleveland",
   // Dinkytown = "Dinkytown",
