@@ -29,7 +29,33 @@ export type Messenger = {
   task: Task | null;
 };
 
-export type GameState = {
+export type Stats = {
+  totalManifestsCompleted: number;
+  totalPointsCollected: number;
+};
+
+export type Manifest = {
+  id: number;
+  route: Checkpoint[];
+  difficultyMultplier: number;
   points: number;
+  startTime: number;
+  duration: number;
+};
+
+export enum Page {
+  Messengers = "messengers",
+  Checkpoints = "checkpoints",
+}
+
+export type Ui = {
+  page: Page;
+};
+
+export type GameState = {
+  stats: Stats;
+  points: number;
+  manifests: Record<Checkpoint, Manifest[]>;
   messengers: Messenger[];
+  ui: Ui;
 };

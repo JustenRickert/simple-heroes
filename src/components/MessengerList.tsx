@@ -21,7 +21,6 @@ function giveTask(id: MessengerId) {
 
 const Messenger = memo(function ({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
-  console.log("update messenger %s", id);
   return (
     <div>
       <h4>{messenger.id}</h4>

@@ -1,13 +1,20 @@
 import { atom, createStore } from "jotai";
 import { useMemo } from "preact/hooks";
 
-import type { GameState, MessengerId } from "../types.ts";
+import type { Checkpoint, GameState, MessengerId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { makeDefaultState } from "./default-state.ts";
+import { getStoredState, makeDefaultState } from "./default-state.ts";
+import { mergeRight } from "../util/merge-right.ts";
 
 export const STORE = createStore();
 
-export const $State = atom<GameState>(makeDefaultState());
+function makeInitialState() {
+  const storedState = getStoredState();
+  if (storedState) return mergeRight(storedState, makeDefaultState());
+  return makeDefaultState();
+}
+
+export const $State = atom<GameState>(makeInitialState());
 
 export function setGameState(reducer: (state: GameState) => GameState) {
   const state = reducer(STORE.get($State));
@@ -17,6 +24,8 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 export function getGameState() {
   return STORE.get($State);
 }
+
+export const $Ui = atom((get) => get($State).ui);
 
 export const $Points = atom((get) => get($State).points);
 
@@ -36,6 +45,20 @@ export function $Messenger(id: MessengerId) {
         return messenger;
       }),
     [id]
+  );
+}
+
+export const $Manifests = atom((get) => get($State).manifests);
+
+export function $Checkpoint(checkpoint: Checkpoint) {
+  return useMemo(
+    () =>
+      atom((get) => {
+        const manifest = get($Manifests)[checkpoint];
+        invariant(manifest);
+        return manifest;
+      }),
+    [checkpoint]
   );
 }
 
