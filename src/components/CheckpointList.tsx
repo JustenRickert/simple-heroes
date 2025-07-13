@@ -4,8 +4,16 @@ import { $Checkpoint } from "../state/index.ts";
 
 function CheckpointItem({ checkpoint }: { checkpoint: Checkpoint }) {
   const manifests = useAtomValue($Checkpoint(checkpoint));
-  console.log(manifests);
-  return <>{manifests.map((m) => m.id).join(", ")}</>;
+  return (
+    <ul>
+      {manifests.map((m) => (
+        <li key={m.id}>
+          <h4>{m.id}</h4>
+          {m.points}, {m.checkpoints.join(", ")}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function CheckpointList() {

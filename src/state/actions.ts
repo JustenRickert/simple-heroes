@@ -1,22 +1,30 @@
-import type { GameState, MessengerId, Page, Task } from "../types.ts";
+import type { GameState, MessengerId, Page, Working } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { setId } from "../util/set-id.ts";
+import {
+  isTravellingActivity,
+  isWorkingActivity,
+  makeMessengerWorkingActivity,
+} from "./messenger.ts";
 
-export function advanceMessengerTask(messengerId: MessengerId) {
+export function advanceMessengerWorkingActivity(messengerId: MessengerId) {
   return (state: GameState): GameState => {
     const messenger = state.messengers.find((m) => m.id === messengerId);
-    invariant(messenger && messenger.task);
-    const task: Task = {
-      ...messenger.task,
-      lastCheckpointIndex: messenger.task.lastCheckpointIndex + 1,
+    invariant(messenger && isWorkingActivity(messenger.activity));
+    const activity: Working = {
+      ...messenger.activity,
+      lastCheckpointIndex: messenger.activity.lastCheckpointIndex + 1,
       lastCheckpointTime: Date.now(),
     };
+    const location =
+      activity.checkpoints[activity.lastCheckpointIndex] ?? messenger.location;
     return {
       ...state,
       messengers: setId(
         {
           ...messenger,
-          task,
+          location,
+          activity,
         },
         state.messengers
       ),
@@ -24,10 +32,10 @@ export function advanceMessengerTask(messengerId: MessengerId) {
   };
 }
 
-export function completeMessengerTask(messengerId: MessengerId) {
+export function completeMessengerWorkingActivity(messengerId: MessengerId) {
   return (state: GameState): GameState => {
     const messenger = state.messengers.find((m) => m.id === messengerId);
-    invariant(messenger && messenger.task);
+    invariant(messenger && isWorkingActivity(messenger.activity));
     return {
       ...state,
       stats: {
@@ -39,10 +47,22 @@ export function completeMessengerTask(messengerId: MessengerId) {
       messengers: setId(
         {
           ...messenger,
-          task: null,
+          activity: null,
         },
         state.messengers
       ),
+    };
+  };
+}
+
+export function completeMessengerTravelingActivity(messengerId: MessengerId) {
+  return (state: GameState): GameState => {
+    const messenger = state.messengers.find((m) => m.id === messengerId);
+    invariant(messenger && isTravellingActivity(messenger.activity));
+    const activity = makeMessengerWorkingActivity(messenger.activity.manifest);
+    return {
+      ...state,
+      messengers: setId({ ...messenger, activity }, state.messengers),
     };
   };
 }

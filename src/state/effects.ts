@@ -16,9 +16,15 @@ import {
 
 import { Checkpoint, type Manifest, type GameState } from "../types.ts";
 import { deviationFloat } from "../util/deviation-float.ts";
-import { advanceMessengerTask, completeMessengerTask } from "./actions.ts";
+import {
+  advanceMessengerWorkingActivity,
+  completeMessengerTravelingActivity,
+  completeMessengerWorkingActivity,
+} from "./actions.ts";
 import { makeManifest } from "./checkpoint.ts";
 import { setGameState } from "./index.ts";
+import { isTravellingActivity, isWorkingActivity } from "./messenger.ts";
+import { shortestPath } from "../graph.ts";
 
 export function makeLocalStorageEffect(state$: Observable<GameState>) {
   return interval(5e3).pipe(
@@ -59,26 +65,43 @@ export function makeMessengerTaskEffect(state$: Observable<GameState>) {
       messenger$.pipe(
         distinctUntilChanged(),
         switchMap((messenger) => {
-          if (!messenger.task) return EMPTY;
+          if (!messenger.activity) return EMPTY;
 
-          const since = Date.now() - messenger.task.lastCheckpointTime;
+          if (isWorkingActivity(messenger.activity)) {
+            const since = Date.now() - messenger.activity.lastCheckpointTime;
 
-          if (
-            messenger.task.lastCheckpointIndex ===
-            messenger.task.checkpoints.length
-          ) {
+            if (
+              messenger.activity.lastCheckpointIndex ===
+              messenger.activity.checkpoints.length
+            ) {
+              return deviatingInterval(TIMEOUT - since).pipe(
+                tap(() => {
+                  setGameState(completeMessengerWorkingActivity(messenger.id));
+                })
+              );
+            }
+
             return deviatingInterval(TIMEOUT - since).pipe(
               tap(() => {
-                setGameState(completeMessengerTask(messenger.id));
+                setGameState(advanceMessengerWorkingActivity(messenger.id));
               })
             );
           }
 
-          return deviatingInterval(TIMEOUT - since).pipe(
-            tap(() => {
-              setGameState(advanceMessengerTask(messenger.id));
-            })
-          );
+          if (isTravellingActivity(messenger.activity)) {
+            const [, length] = shortestPath(
+              messenger.activity.from,
+              messenger.activity.to
+            );
+            const since = Date.now() - messenger.activity.startTime;
+            return deviatingInterval(TIMEOUT * length - since).pipe(
+              tap(() => {
+                setGameState(completeMessengerTravelingActivity(messenger.id));
+              })
+            );
+          }
+
+          throw new Error("activity not handled");
         })
       )
     )
@@ -138,7 +161,7 @@ export function makeCheckpointManifestEffect(state$: Observable<GameState>) {
     )
   );
 
-  const ADD_CHECKPOINT_TIMEOUT = 25e3;
+  const ADD_CHECKPOINT_TIMEOUT = 5e3;
 
   const addCheckpointManifest$ = from(Object.values(Checkpoint)).pipe(
     mergeMap((checkpoint) =>

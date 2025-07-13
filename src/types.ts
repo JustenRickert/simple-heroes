@@ -16,7 +16,16 @@ export enum Checkpoint {
   // Uptown = "Uptown",
 }
 
-export type Task = {
+export type Traveling = {
+  __type: "Traveling";
+  from: Checkpoint;
+  to: Checkpoint;
+  manifest: Manifest;
+  startTime: number;
+};
+
+export type Working = {
+  __type: "Working";
   checkpoints: Checkpoint[];
   points: number;
   difficultyMultiplier: number;
@@ -26,7 +35,8 @@ export type Task = {
 
 export type Messenger = {
   id: MessengerId;
-  task: Task | null;
+  location: Checkpoint;
+  activity: Traveling | Working | null;
 };
 
 export type Stats = {
@@ -36,7 +46,7 @@ export type Stats = {
 
 export type Manifest = {
   id: number;
-  route: Checkpoint[];
+  checkpoints: Checkpoint[];
   difficultyMultplier: number;
   points: number;
   startTime: number;
@@ -46,6 +56,7 @@ export type Manifest = {
 export enum Page {
   Messengers = "messengers",
   Checkpoints = "checkpoints",
+  Stats = "stats",
 }
 
 export type Ui = {

@@ -1,12 +1,49 @@
-import { randomWalk } from "../graph.ts";
-import { Checkpoint, type Messenger, type Task } from "../types.ts";
+import { shortestPath } from "../graph.ts";
+import {
+  Checkpoint,
+  type Manifest,
+  type Messenger,
+  type Traveling,
+  type Working,
+} from "../types.ts";
 import { uniqueId } from "../util/unique-id.ts";
 
-export function makeMessengerTask(): Task {
+export function isTravellingActivity(
+  activity: Messenger["activity"]
+): activity is Traveling {
+  return activity?.__type === "Traveling";
+}
+
+export function isWorkingActivity(
+  activity: Messenger["activity"]
+): activity is Working {
+  return activity?.__type === "Working";
+}
+
+export function makeMessengerTravellingActivity({
+  from,
+  to,
+  manifest,
+}: {
+  from: Checkpoint;
+  to: Checkpoint;
+  manifest: Manifest;
+}): Traveling {
   return {
-    checkpoints: randomWalk(Checkpoint.Central, 3),
-    points: 0,
-    difficultyMultiplier: 1,
+    __type: "Traveling",
+    from,
+    to,
+    manifest,
+    startTime: Date.now(),
+  };
+}
+
+export function makeMessengerWorkingActivity(manifest: Manifest): Working {
+  return {
+    __type: "Working",
+    checkpoints: manifest.checkpoints,
+    points: manifest.points,
+    difficultyMultiplier: manifest.difficultyMultplier,
     lastCheckpointIndex: 0,
     lastCheckpointTime: Date.now(),
   };
@@ -15,6 +52,7 @@ export function makeMessengerTask(): Task {
 export function makeMessenger(): Messenger {
   return {
     id: `messenger-${uniqueId()}`,
-    task: null,
+    location: Checkpoint.Central,
+    activity: null,
   };
 }

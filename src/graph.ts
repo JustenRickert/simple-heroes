@@ -51,7 +51,14 @@ export function shortestPath(from: Checkpoint, to: Checkpoint) {
         u = vid;
       }
     }
-    invariant(u);
+    invariant(u, {
+      from,
+      to,
+      prev,
+      dist,
+      adj,
+      Q,
+    });
     return u;
   };
 

@@ -1,4 +1,5 @@
 export function mergeRight<T extends Record<string, any>>(tl: T, tr: T) {
+  if (tl === null) return null as unknown as T;
   const r: any = {};
   for (const key of Object.keys(tr)) {
     if (!(key in tl)) {
