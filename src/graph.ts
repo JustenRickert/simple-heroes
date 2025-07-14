@@ -1,29 +1,75 @@
-import { Checkpoint } from "./types.ts";
-import { entries } from "./util/entries.ts";
+import { Checkpoint, Elevation } from "./types.ts";
 import { invariant } from "./util/invariant.ts";
 import { sample } from "./util/sample.ts";
 
 type Graph = {
-  [key in Checkpoint]: Checkpoint[];
+  [key in Checkpoint]: {
+    elevation: Elevation;
+  };
 };
+
+type Edge = {
+  source: Checkpoint;
+  target: Checkpoint;
+  length: number;
+};
+
+export function reverseEdge(e: Edge): Edge {
+  return {
+    ...e,
+    source: e.target,
+    target: e.source,
+  };
+}
+
+export const EDGES: Edge[] = [
+  { source: Checkpoint.Central, target: Checkpoint.DowntownEast, length: 1 },
+  { source: Checkpoint.Central, target: Checkpoint.DowntownWest, length: 1 },
+  { source: Checkpoint.Central, target: Checkpoint.NorthLoop, length: 1 },
+  { source: Checkpoint.Central, target: Checkpoint.NorthEast, length: 2 },
+  {
+    source: Checkpoint.DowntownEast,
+    target: Checkpoint.CedarRiverside,
+    length: 2,
+  },
+].flatMap((edge) => [edge, reverseEdge(edge)]);
+
+export const EDGES_BY_CHECKPOINT = EDGES.reduce(
+  (acc, edge) => {
+    acc[edge.source] ??= [];
+    acc[edge.source].push(edge);
+    return acc;
+  },
+  {} as Record<Checkpoint, Edge[]>
+);
 
 export const GRAPH: Graph = {
-  [Checkpoint.Central]: [Checkpoint.DowntownEast, Checkpoint.DowntownWest],
-  [Checkpoint.DowntownEast]: [Checkpoint.Central, Checkpoint.CedarRiverside],
-  [Checkpoint.DowntownWest]: [Checkpoint.Central],
-  [Checkpoint.CedarRiverside]: [Checkpoint.DowntownEast],
+  [Checkpoint.NorthLoop]: {
+    elevation: Elevation.High,
+  },
+  [Checkpoint.NorthEast]: {
+    elevation: Elevation.Low,
+  },
+  [Checkpoint.Central]: {
+    elevation: Elevation.Low,
+  },
+  [Checkpoint.DowntownEast]: {
+    elevation: Elevation.Low,
+  },
+  [Checkpoint.DowntownWest]: {
+    elevation: Elevation.High,
+  },
+  [Checkpoint.CedarRiverside]: {
+    elevation: Elevation.High,
+  },
 };
-
-export const EDGES = entries(GRAPH).flatMap(([cp, edges]) =>
-  edges.map((cp2) => [cp, cp2] as const)
-);
 
 export function randomWalk(start: Checkpoint, distance: number) {
   invariant(distance > 0);
   let currentCheckpoint = start;
   const path: Checkpoint[] = [currentCheckpoint];
   while (path.length < distance) {
-    currentCheckpoint = sample(GRAPH[currentCheckpoint]);
+    currentCheckpoint = sample(EDGES_BY_CHECKPOINT[currentCheckpoint]).target;
     path.push(currentCheckpoint);
   }
   return path;
@@ -63,8 +109,8 @@ export function shortestPath(from: Checkpoint, to: Checkpoint) {
   };
 
   for (let i = 0; i < EDGES.length; i++) {
-    let v1 = EDGES[i][0];
-    let v2 = EDGES[i][1];
+    let v1 = EDGES[i].source;
+    let v2 = EDGES[i].target;
     let len = 1; // TODO lenFn()
 
     Q.add(v1);

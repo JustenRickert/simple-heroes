@@ -1,11 +1,12 @@
 import { atom, createStore } from "jotai";
-import { useMemo } from "preact/hooks";
+import { useMemo } from "react";
 
 import type { Checkpoint, GameState, MessengerId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { mergeRight } from "../util/merge-right.ts";
 import { getStoredState, makeDefaultState } from "./default-state.ts";
 import { makeMessenger } from "./messenger.ts";
+import { withDefaults } from "../util/with-defaults.ts";
 
 export const STORE = createStore();
 
@@ -14,9 +15,9 @@ function makeInitialState() {
   if (storedState) {
     const defState = makeDefaultState();
     for (const i in storedState.messengers) {
-      storedState.messengers[i] = mergeRight(
-        makeMessenger(),
-        storedState.messengers[i]
+      storedState.messengers[i] = withDefaults(
+        storedState.messengers[i],
+        makeMessenger()
       );
     }
     return mergeRight(storedState, defState);
@@ -53,7 +54,10 @@ export function $Messenger(id: MessengerId) {
     () =>
       atom((get) => {
         const messenger = get($Messengers).find((m) => m.id === id);
-        invariant(messenger);
+        invariant(messenger, {
+          id,
+          messengers: get($Messengers),
+        });
         return messenger;
       }),
     [id]

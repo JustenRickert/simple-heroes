@@ -1,22 +1,21 @@
-import { shortestPath } from "../graph.ts";
 import {
+  type ActivityTraveling,
+  type ActivityWorking,
   Checkpoint,
-  type Manifest,
+  type ManifestNeededForWorking,
   type Messenger,
-  type Traveling,
-  type Working,
 } from "../types.ts";
 import { uniqueId } from "../util/unique-id.ts";
 
-export function isTravellingActivity(
+export function isActivityTraveling(
   activity: Messenger["activity"]
-): activity is Traveling {
+): activity is ActivityTraveling {
   return activity?.__type === "Traveling";
 }
 
-export function isWorkingActivity(
+export function isActivityWorking(
   activity: Messenger["activity"]
-): activity is Working {
+): activity is ActivityWorking {
   return activity?.__type === "Working";
 }
 
@@ -27,8 +26,8 @@ export function makeMessengerTravellingActivity({
 }: {
   from: Checkpoint;
   to: Checkpoint;
-  manifest: Manifest;
-}): Traveling {
+  manifest: ManifestNeededForWorking;
+}): ActivityTraveling {
   return {
     __type: "Traveling",
     from,
@@ -38,15 +37,23 @@ export function makeMessengerTravellingActivity({
   };
 }
 
-export function makeMessengerWorkingActivity(manifest: Manifest): Working {
+export function makeMessengerWorkingActivity(
+  manifest: ManifestNeededForWorking
+): ActivityWorking {
   return {
     __type: "Working",
     checkpoints: manifest.checkpoints,
     points: manifest.points,
-    difficultyMultiplier: manifest.difficultyMultplier,
+    difficultyMultiplier: manifest.difficultyMultiplier,
     lastCheckpointIndex: 0,
     lastCheckpointTime: Date.now(),
   };
+}
+
+export function levelUpExperienceCost(messenger: Messenger) {
+  const BASE = 10;
+  const RATE = 1.5;
+  return BASE * RATE ** (messenger.level - 1);
 }
 
 export function makeMessenger(): Messenger {
@@ -54,5 +61,28 @@ export function makeMessenger(): Messenger {
     id: `messenger-${uniqueId()}`,
     location: Checkpoint.Central,
     activity: null,
+    experience: 0,
+    level: 1,
+    upgrades: {
+      points: {
+        level: 1,
+      },
+      sprinting: {
+        level: 1,
+      },
+      punching: {
+        level: 1,
+      },
+      descending: {
+        level: 1,
+      },
+      climbing: {
+        level: 1,
+      },
+    },
+    stats: {
+      totalManifestsCompleted: 0,
+      totalPointsCollected: 0,
+    },
   };
 }

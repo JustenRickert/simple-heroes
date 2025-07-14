@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+}
+
+#app {
+  display: flex;
+  height: 100vh;
+}
+
+p {
+  margin: 0;
+  padding: 8px 0;
+}

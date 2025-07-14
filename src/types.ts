@@ -6,25 +6,45 @@ export enum Checkpoint {
   DowntownWest = "Downtown West",
   CedarRiverside = "Cedar Riverside",
 
+  NorthEast = "NorthEast",
+  NorthLoop = "NorthLoop",
+
   // Cleveland = "Cleveland",
   // Dinkytown = "Dinkytown",
   // LindenHills = "LindenHills",
   // NearNorth = "NearNorth",
-  // NorthEast = "NorthEast",
-  // NorthLoop = "NorthLoop",
   // SouthWest = "SouthWest",
   // Uptown = "Uptown",
 }
 
-export type Traveling = {
+export enum Elevation {
+  High = "high",
+  Low = "low",
+}
+
+export type Manifest = {
+  id: number;
+  checkpoints: Checkpoint[];
+  difficultyMultiplier: number;
+  points: number;
+  startTime: number;
+  duration: number;
+};
+
+export type ManifestNeededForWorking = Pick<
+  Manifest,
+  "checkpoints" | "points" | "difficultyMultiplier"
+>;
+
+export type ActivityTraveling = {
   __type: "Traveling";
   from: Checkpoint;
   to: Checkpoint;
-  manifest: Manifest;
+  manifest: ManifestNeededForWorking;
   startTime: number;
 };
 
-export type Working = {
+export type ActivityWorking = {
   __type: "Working";
   checkpoints: Checkpoint[];
   points: number;
@@ -33,10 +53,36 @@ export type Working = {
   lastCheckpointIndex: number;
 };
 
+export type MessengerUpgrades = {
+  points: {
+    level: number;
+  };
+
+  sprinting: {
+    level: number;
+  };
+  punching: {
+    level: number;
+  };
+  descending: {
+    level: number;
+  };
+  climbing: {
+    level: number;
+  };
+};
+
 export type Messenger = {
   id: MessengerId;
   location: Checkpoint;
-  activity: Traveling | Working | null;
+  activity: ActivityTraveling | ActivityWorking | null;
+  experience: number;
+  level: number;
+  upgrades: MessengerUpgrades;
+  stats: {
+    totalManifestsCompleted: number;
+    totalPointsCollected: number;
+  };
 };
 
 export type Stats = {
@@ -44,23 +90,16 @@ export type Stats = {
   totalPointsCollected: number;
 };
 
-export type Manifest = {
-  id: number;
-  checkpoints: Checkpoint[];
-  difficultyMultplier: number;
-  points: number;
-  startTime: number;
-  duration: number;
-};
-
 export enum Page {
   Messengers = "messengers",
   Checkpoints = "checkpoints",
   Stats = "stats",
+  Map = "map",
 }
 
 export type Ui = {
   page: Page;
+  selectedMessengerId: "" | MessengerId;
 };
 
 export type GameState = {

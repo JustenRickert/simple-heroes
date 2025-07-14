@@ -1,21 +1,13 @@
 import { useAtomValue } from "jotai";
-import { GameStats } from "./components/GameStats.tsx";
-import { MessengerList } from "./components/MessengerList.tsx";
-import { $Ui, setGameState } from "./state/index.ts";
-import { Page } from "./types.ts";
-import { CheckpointList } from "./components/CheckpointList.tsx";
-import { StatsPage } from "./components/StatsPage.tsx";
 
-function setPageRoute(page: Page) {
-  setGameState((state) => {
-    return {
-      ...state,
-      ui: {
-        page,
-      },
-    };
-  });
-}
+import { CheckpointList } from "./components/CheckpointList.tsx";
+import { GameStats } from "./components/GameStats.tsx";
+import { CheckpointGraph } from "./components/GraphRoute.tsx";
+import { MessengersRoute } from "./components/MessengersRoute.tsx";
+import { StatsPage } from "./components/StatsPage.tsx";
+import { $Ui, setGameState } from "./state/index.ts";
+import { setPageRoute } from "./state/reducers/route.ts";
+import { Page } from "./types.ts";
 
 export function Route() {
   const ui = useAtomValue($Ui);
@@ -23,7 +15,7 @@ export function Route() {
   let route;
   switch (ui.page) {
     case Page.Messengers:
-      route = <MessengerList />;
+      route = <MessengersRoute />;
       break;
 
     case Page.Checkpoints:
@@ -34,18 +26,25 @@ export function Route() {
       route = <StatsPage />;
       break;
 
+    case Page.Map:
+      route = <CheckpointGraph />;
+      break;
+
     default:
       throw new Error();
   }
   return (
-    <div>
+    <div style={{ flex: 1 }}>
       <nav>
         {[
           { page: Page.Messengers },
           { page: Page.Checkpoints },
           { page: Page.Stats },
+          { page: Page.Map },
         ].map(({ page }) => (
-          <button onClick={() => setPageRoute(page)}>{page}</button>
+          <button onClick={() => setGameState(setPageRoute(page))}>
+            {page}
+          </button>
         ))}
       </nav>
       {route}
@@ -55,7 +54,14 @@ export function Route() {
 
 export function App() {
   return (
-    <div>
+    <div
+      style={{
+        height: "100%",
+        width: "100%",
+        display: "flex",
+        flexFlow: "column",
+      }}
+    >
       <GameStats />
       <Route />
     </div>
