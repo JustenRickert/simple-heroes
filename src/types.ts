@@ -1,6 +1,6 @@
 export type MessengerId = `messenger-${number}`;
 
-export enum Checkpoint {
+export enum CheckpointId {
   Central = "Central",
   DowntownEast = "Downtown East",
   DowntownWest = "Downtown West",
@@ -17,6 +17,14 @@ export enum Checkpoint {
   // Uptown = "Uptown",
 }
 
+export type Checkpoint = {
+  id: CheckpointId;
+  unlocked: boolean;
+  manifests: Manifest[];
+  culture: number;
+  level: number;
+};
+
 export enum Elevation {
   High = "high",
   Low = "low",
@@ -24,8 +32,8 @@ export enum Elevation {
 
 export type Manifest = {
   id: number;
-  checkpoints: Checkpoint[];
-  difficultyMultiplier: number;
+  checkpoints: CheckpointId[];
+  level: number;
   points: number;
   startTime: number;
   duration: number;
@@ -33,48 +41,40 @@ export type Manifest = {
 
 export type ManifestNeededForWorking = Pick<
   Manifest,
-  "checkpoints" | "points" | "difficultyMultiplier"
+  "checkpoints" | "points" | "level"
 >;
 
 export type ActivityTraveling = {
   __type: "Traveling";
-  from: Checkpoint;
-  to: Checkpoint;
+  from: CheckpointId;
+  to: CheckpointId;
   manifest: ManifestNeededForWorking;
   startTime: number;
 };
 
 export type ActivityWorking = {
   __type: "Working";
-  checkpoints: Checkpoint[];
+  checkpoints: CheckpointId[];
   points: number;
-  difficultyMultiplier: number;
+  level: number;
   lastCheckpointTime: number;
   lastCheckpointIndex: number;
 };
 
 export type MessengerUpgrades = {
-  points: {
-    level: number;
-  };
+  experience: { level: number };
+  culture: { level: number };
+  points: { level: number };
 
-  sprinting: {
-    level: number;
-  };
-  punching: {
-    level: number;
-  };
-  descending: {
-    level: number;
-  };
-  climbing: {
-    level: number;
-  };
+  sprinting: { level: number };
+  punching: { level: number };
+  descending: { level: number };
+  climbing: { level: number };
 };
 
 export type Messenger = {
   id: MessengerId;
-  location: Checkpoint;
+  location: CheckpointId;
   activity: ActivityTraveling | ActivityWorking | null;
   experience: number;
   level: number;
@@ -105,7 +105,8 @@ export type Ui = {
 export type GameState = {
   stats: Stats;
   points: number;
-  manifests: Record<Checkpoint, Manifest[]>;
   messengers: Messenger[];
   ui: Ui;
+  checkpoints: Record<CheckpointId, Checkpoint>;
+  // checkpointsUnlocked: Record<Checkpoint, boolean>;
 };

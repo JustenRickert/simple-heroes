@@ -32,8 +32,7 @@ function MessengerAvailableManifests({ id }: { id: MessengerId }) {
     <ul>
       {manifests.map((manifest) => (
         <li key={manifest.id}>
-          level {manifest.difficultyMultiplier}:{" "}
-          {manifest.checkpoints.join(", ")}{" "}
+          level {manifest.level}: {manifest.checkpoints.join(", ")}{" "}
           <button
             disabled={Boolean(messenger.activity)}
             onClick={() => setGameState(startMessengerActivity(id, manifest))}

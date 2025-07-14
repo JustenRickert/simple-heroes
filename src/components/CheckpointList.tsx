@@ -1,9 +1,14 @@
 import { useAtomValue } from "jotai";
-import { Checkpoint } from "../types.ts";
-import { $Checkpoint } from "../state/index.ts";
+import { memo } from "react";
+import { $CheckpointList, $CheckpointManifests } from "../state/index.ts";
+import type { CheckpointId } from "../types.ts";
 
-function CheckpointItem({ checkpoint }: { checkpoint: Checkpoint }) {
-  const manifests = useAtomValue($Checkpoint(checkpoint));
+export const CheckpointItem = memo(function ({
+  checkpoint,
+}: {
+  checkpoint: CheckpointId;
+}) {
+  const manifests = useAtomValue($CheckpointManifests(checkpoint));
   return (
     <ul>
       {manifests.map((m) => (
@@ -14,17 +19,20 @@ function CheckpointItem({ checkpoint }: { checkpoint: Checkpoint }) {
       ))}
     </ul>
   );
-}
+});
 
 export function CheckpointList() {
+  const checkpoints = useAtomValue($CheckpointList);
   return (
     <>
-      {Object.values(Checkpoint).map((checkpoint) => (
-        <div key={checkpoint}>
-          <h4>{checkpoint}</h4>
-          <CheckpointItem checkpoint={checkpoint} />
-        </div>
-      ))}
+      {checkpoints
+        .filter((checkpoint) => checkpoint.unlocked)
+        .map((checkpoint) => (
+          <div key={checkpoint.id}>
+            <h4>{checkpoint.id}</h4>
+            <CheckpointItem checkpoint={checkpoint.id} />
+          </div>
+        ))}
     </>
   );
 }

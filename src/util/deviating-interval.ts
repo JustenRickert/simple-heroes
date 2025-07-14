@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { deviationFloat } from "../../util/deviation-float.ts";
+import { deviationFloat } from "./deviation-float.ts";
 
 export function deviatingInterval(timeout: number, deviation = 0.1) {
   return new Observable((sub) => {

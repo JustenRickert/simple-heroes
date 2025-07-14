@@ -1,12 +1,13 @@
-import { atom, createStore } from "jotai";
 import { useMemo } from "react";
+import { atom, createStore } from "jotai";
 
-import type { Checkpoint, GameState, MessengerId } from "../types.ts";
+import type { CheckpointId, GameState, MessengerId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { mergeRight } from "../util/merge-right.ts";
+import { withDefaults } from "../util/with-defaults.ts";
 import { getStoredState, makeDefaultState } from "./default-state.ts";
 import { makeMessenger } from "./messenger.ts";
-import { withDefaults } from "../util/with-defaults.ts";
+import { get } from "node:http";
 
 export const STORE = createStore();
 
@@ -53,38 +54,31 @@ export function $Messenger(id: MessengerId) {
   return useMemo(
     () =>
       atom((get) => {
-        const messenger = get($Messengers).find((m) => m.id === id);
-        invariant(messenger, {
-          id,
-          messengers: get($Messengers),
-        });
-        return messenger;
+        const m = get($Messengers).find((m) => m.id === id);
+        invariant(m);
+        return m;
       }),
     [id]
   );
 }
 
-export const $Manifests = atom((get) => get($State).manifests);
+export const $Checkpoints = atom((get) => get($State).checkpoints);
+
+export const $CheckpointList = atom((get) => Object.values(get($Checkpoints)));
 
 export const $AllManifestsList = atom((get) =>
-  Object.values(get($Manifests)).flat()
+  Object.values(get($Checkpoints)).flatMap((c) => c.manifests)
 );
 
-export function $Checkpoint(checkpoint: Checkpoint) {
-  return useMemo(
-    () =>
-      atom((get) => {
-        const manifest = get($Manifests)[checkpoint];
-        invariant(manifest);
-        return manifest;
-      }),
-    [checkpoint]
-  );
+export function $Checkpoint(id: CheckpointId) {
+  return useMemo(() => atom((get) => get($Checkpoints)[id]), [id]);
 }
 
-// @ts-expect-error
+export function $CheckpointManifests(id: CheckpointId) {
+  return useMemo(() => atom((get) => get($Checkpoints)[id].manifests), [id]);
+}
+
 if (import.meta.hot) {
-  // @ts-expect-error
   import.meta.hot.accept(() => {
     window.location.reload();
   });

@@ -18,7 +18,7 @@ import {
   completeMessengerTravelingActivity,
   completeMessengerWorkingActivity,
 } from "../reducers/messenger-activity.ts";
-import { deviatingInterval } from "./utils.ts";
+import { deviatingInterval } from "../../util/deviating-interval.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   const TIMEOUT = 3e3;

@@ -1,7 +1,7 @@
 import {
   type ActivityTraveling,
   type ActivityWorking,
-  Checkpoint,
+  CheckpointId,
   type ManifestNeededForWorking,
   type Messenger,
 } from "../types.ts";
@@ -24,8 +24,8 @@ export function makeMessengerTravellingActivity({
   to,
   manifest,
 }: {
-  from: Checkpoint;
-  to: Checkpoint;
+  from: CheckpointId;
+  to: CheckpointId;
   manifest: ManifestNeededForWorking;
 }): ActivityTraveling {
   return {
@@ -44,7 +44,7 @@ export function makeMessengerWorkingActivity(
     __type: "Working",
     checkpoints: manifest.checkpoints,
     points: manifest.points,
-    difficultyMultiplier: manifest.difficultyMultiplier,
+    level: manifest.level,
     lastCheckpointIndex: 0,
     lastCheckpointTime: Date.now(),
   };
@@ -59,26 +59,18 @@ export function levelUpExperienceCost(messenger: Messenger) {
 export function makeMessenger(): Messenger {
   return {
     id: `messenger-${uniqueId()}`,
-    location: Checkpoint.Central,
+    location: CheckpointId.Central,
     activity: null,
     experience: 0,
     level: 1,
     upgrades: {
-      points: {
-        level: 1,
-      },
-      sprinting: {
-        level: 1,
-      },
-      punching: {
-        level: 1,
-      },
-      descending: {
-        level: 1,
-      },
-      climbing: {
-        level: 1,
-      },
+      experience: { level: 1 },
+      culture: { level: 1 },
+      points: { level: 1 },
+      sprinting: { level: 1 },
+      punching: { level: 1 },
+      descending: { level: 1 },
+      climbing: { level: 1 },
     },
     stats: {
       totalManifestsCompleted: 0,

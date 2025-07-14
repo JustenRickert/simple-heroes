@@ -1,16 +1,16 @@
-import { Checkpoint, Elevation } from "./types.ts";
+import { CheckpointId, Elevation, type GameState } from "./types.ts";
 import { invariant } from "./util/invariant.ts";
 import { sample } from "./util/sample.ts";
 
 type Graph = {
-  [key in Checkpoint]: {
+  [key in CheckpointId]: {
     elevation: Elevation;
   };
 };
 
 type Edge = {
-  source: Checkpoint;
-  target: Checkpoint;
+  source: CheckpointId;
+  target: CheckpointId;
   length: number;
 };
 
@@ -23,13 +23,31 @@ export function reverseEdge(e: Edge): Edge {
 }
 
 export const EDGES: Edge[] = [
-  { source: Checkpoint.Central, target: Checkpoint.DowntownEast, length: 1 },
-  { source: Checkpoint.Central, target: Checkpoint.DowntownWest, length: 1 },
-  { source: Checkpoint.Central, target: Checkpoint.NorthLoop, length: 1 },
-  { source: Checkpoint.Central, target: Checkpoint.NorthEast, length: 2 },
   {
-    source: Checkpoint.DowntownEast,
-    target: Checkpoint.CedarRiverside,
+    source: CheckpointId.Central,
+    target: CheckpointId.DowntownEast,
+    length: 1,
+  },
+  {
+    source: CheckpointId.Central,
+    target: CheckpointId.DowntownWest,
+    length: 1,
+  },
+  { source: CheckpointId.Central, target: CheckpointId.NorthLoop, length: 1 },
+  { source: CheckpointId.Central, target: CheckpointId.NorthEast, length: 2 },
+  {
+    source: CheckpointId.NorthLoop,
+    target: CheckpointId.DowntownWest,
+    length: 2,
+  },
+  {
+    source: CheckpointId.NorthEast,
+    target: CheckpointId.DowntownEast,
+    length: 2,
+  },
+  {
+    source: CheckpointId.DowntownEast,
+    target: CheckpointId.CedarRiverside,
     length: 2,
   },
 ].flatMap((edge) => [edge, reverseEdge(edge)]);
@@ -40,34 +58,34 @@ export const EDGES_BY_CHECKPOINT = EDGES.reduce(
     acc[edge.source].push(edge);
     return acc;
   },
-  {} as Record<Checkpoint, Edge[]>
+  {} as Record<CheckpointId, Edge[]>
 );
 
 export const GRAPH: Graph = {
-  [Checkpoint.NorthLoop]: {
+  [CheckpointId.DowntownEast]: {
+    elevation: Elevation.Low,
+  },
+  [CheckpointId.DowntownWest]: {
     elevation: Elevation.High,
   },
-  [Checkpoint.NorthEast]: {
-    elevation: Elevation.Low,
-  },
-  [Checkpoint.Central]: {
-    elevation: Elevation.Low,
-  },
-  [Checkpoint.DowntownEast]: {
-    elevation: Elevation.Low,
-  },
-  [Checkpoint.DowntownWest]: {
+  [CheckpointId.NorthLoop]: {
     elevation: Elevation.High,
   },
-  [Checkpoint.CedarRiverside]: {
+  [CheckpointId.NorthEast]: {
+    elevation: Elevation.Low,
+  },
+  [CheckpointId.Central]: {
+    elevation: Elevation.Low,
+  },
+  [CheckpointId.CedarRiverside]: {
     elevation: Elevation.High,
   },
 };
 
-export function randomWalk(start: Checkpoint, distance: number) {
+export function randomWalk(start: CheckpointId, distance: number) {
   invariant(distance > 0);
   let currentCheckpoint = start;
-  const path: Checkpoint[] = [currentCheckpoint];
+  const path: CheckpointId[] = [currentCheckpoint];
   while (path.length < distance) {
     currentCheckpoint = sample(EDGES_BY_CHECKPOINT[currentCheckpoint]).target;
     path.push(currentCheckpoint);
@@ -78,15 +96,15 @@ export function randomWalk(start: Checkpoint, distance: number) {
 // TODO type me ._.
 // TODO length function
 // TODO A* better?
-export function shortestPath(from: Checkpoint, to: Checkpoint) {
-  const Q = new Set<Checkpoint>();
-  const prev: { [id in Checkpoint]: Checkpoint } = {};
-  const dist: { [id in Checkpoint]: number } = {};
-  const adj: { [id in Checkpoint]: { [id in Checkpoint]?: number } } = {};
+export function shortestPath(from: CheckpointId, to: CheckpointId) {
+  const Q = new Set<CheckpointId>();
+  const prev: { [id in CheckpointId]: CheckpointId } = {};
+  const dist: { [id in CheckpointId]: number } = {};
+  const adj: { [id in CheckpointId]: { [id in CheckpointId]?: number } } = {};
 
   const vertex_with_min_dist = (
-    Q: Set<Checkpoint>,
-    dist: { [id in Checkpoint]: number }
+    Q: Set<CheckpointId>,
+    dist: { [id in CheckpointId]: number }
   ) => {
     let min_distance = Infinity;
     let u: string = "";
@@ -155,6 +173,6 @@ export function shortestPath(from: Checkpoint, to: Checkpoint) {
       len += adj[uid][prev[uid]];
       uid = prev[uid];
     }
-    return [S, len] as [Checkpoint[], number];
+    return [S, len] as [CheckpointId[], number];
   }
 }
