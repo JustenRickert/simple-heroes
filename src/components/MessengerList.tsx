@@ -7,7 +7,7 @@ import {
   $MessengerIds,
   setGameState,
 } from "../state/index.ts";
-import { startMessengerActivity } from "../state/reducers/messenger-activity.ts";
+import { startMessengerManifestingActivity } from "../state/reducers/messenger-activity.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
 import type { Messenger, MessengerId } from "../types.ts";
 import { sample } from "../util/sample.ts";
@@ -29,7 +29,9 @@ const Messenger = memo(function ({ id }: { id: MessengerId }) {
         <button
           disabled={!manifests.length}
           onClick={() =>
-            setGameState(startMessengerActivity(id, sample(manifests)))
+            setGameState(
+              startMessengerManifestingActivity(id, sample(manifests))
+            )
           }
         >
           Send

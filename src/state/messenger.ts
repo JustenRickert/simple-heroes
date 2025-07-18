@@ -1,59 +1,66 @@
 import {
-  type ActivityTraveling,
-  type ActivityWorking,
   CheckpointId,
-  type ManifestNeededForWorking,
+  type Manifesting,
+  type Manifest,
   type Messenger,
+  type Traveling,
 } from "../types.ts";
 import { uniqueId } from "../util/unique-id.ts";
 
-export function isActivityTraveling(
+export function isManifesting(activity: Messenger["activity"]) {
+  return activity?.__type === "Manifesting";
+}
+
+export function isTraveling(
   activity: Messenger["activity"]
-): activity is ActivityTraveling {
+): activity is Traveling {
   return activity?.__type === "Traveling";
 }
 
-export function isActivityWorking(
-  activity: Messenger["activity"]
-): activity is ActivityWorking {
-  return activity?.__type === "Working";
-}
+// export function isActivityWorking(
+//   activity: Messenger["activity"]
+// ): activity is ActivityWorking {
+//   return activity?.__type === "Working";
+// }
 
-export function makeMessengerTravellingActivity({
-  from,
-  to,
-  manifest,
-}: {
-  from: CheckpointId;
-  to: CheckpointId;
-  manifest: ManifestNeededForWorking;
-}): ActivityTraveling {
-  return {
-    __type: "Traveling",
-    from,
-    to,
-    manifest,
-    startTime: Date.now(),
-  };
-}
+// export function makeMessengerTravellingActivity({
+//   from,
+//   to,
+//   manifest,
+// }: {
+//   from: CheckpointId;
+//   to: CheckpointId;
+//   manifest: ManifestNeededForWorking;
+// }): ActivityTraveling {
+//   return {
+//     __type: "Traveling",
+//     from,
+//     to,
+//     manifest,
+//     startTime: Date.now(),
+//   };
+// }
 
-export function makeMessengerWorkingActivity(
-  manifest: ManifestNeededForWorking
-): ActivityWorking {
+export function makeMessengerManifestingActivity(
+  manifest: Manifest
+): Manifesting {
   return {
-    __type: "Working",
-    checkpoints: manifest.checkpoints,
-    points: manifest.points,
-    level: manifest.level,
-    lastCheckpointIndex: 0,
-    lastCheckpointTime: Date.now(),
+    __type: "Manifesting",
+    reference: {
+      checkpointId: manifest.checkpointId,
+      manifestId: manifest.id,
+    },
+    timer: {
+      duration: 3e3,
+      startTime: Date.now(),
+    },
   };
 }
 
 export function levelUpExperienceCost(messenger: Messenger) {
   const BASE = 10;
   const RATE = 1.5;
-  return BASE * RATE ** (messenger.level - 1);
+  return Math.floor(BASE * RATE ** (messenger.level - 1));
 }
 
 export function makeMessenger(): Messenger {

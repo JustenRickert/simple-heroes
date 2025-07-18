@@ -1,20 +1,23 @@
+import { ManifestId } from "./state/config-checkpoint.ts";
+
 export type MessengerId = `messenger-${number}`;
 
 export enum CheckpointId {
   Central = "Central",
   DowntownEast = "Downtown East",
-  DowntownWest = "Downtown West",
-  CedarRiverside = "Cedar Riverside",
+  Uptown = "Uptown",
 
-  NorthEast = "NorthEast",
-  NorthLoop = "NorthLoop",
+  // DowntownWest = "Downtown West",
+  // CedarRiverside = "Cedar Riverside",
+
+  // NorthEast = "NorthEast",
+  // NorthLoop = "NorthLoop",
 
   // Cleveland = "Cleveland",
   // Dinkytown = "Dinkytown",
   // LindenHills = "LindenHills",
   // NearNorth = "NearNorth",
   // SouthWest = "SouthWest",
-  // Uptown = "Uptown",
 }
 
 export type Checkpoint = {
@@ -30,35 +33,32 @@ export enum Elevation {
   Low = "low",
 }
 
-export type Manifest = {
-  id: number;
-  checkpoints: CheckpointId[];
-  level: number;
-  points: number;
+type Ephemeral = {
+  state: "active" | "inactive";
   startTime: number;
   duration: number;
 };
 
-export type ManifestNeededForWorking = Pick<
-  Manifest,
-  "checkpoints" | "points" | "level"
->;
-
-export type ActivityTraveling = {
-  __type: "Traveling";
-  from: CheckpointId;
-  to: CheckpointId;
-  manifest: ManifestNeededForWorking;
-  startTime: number;
+export type Manifest = {
+  id: ManifestId;
+  checkpointId: CheckpointId;
+  unlocked: boolean;
+  stats: {
+    unlockedTime?: number;
+  };
+  ephemeral?: Ephemeral;
 };
 
-export type ActivityWorking = {
-  __type: "Working";
-  checkpoints: CheckpointId[];
-  points: number;
-  level: number;
-  lastCheckpointTime: number;
-  lastCheckpointIndex: number;
+export type Manifesting = {
+  __type: "Manifesting";
+  reference: {
+    checkpointId: CheckpointId;
+    manifestId: ManifestId;
+  };
+  timer: {
+    duration: number;
+    startTime: number;
+  };
 };
 
 export type MessengerUpgrades = {
@@ -72,10 +72,18 @@ export type MessengerUpgrades = {
   climbing: { level: number };
 };
 
+export type Traveling = {
+  __type: "Traveling";
+  from: CheckpointId;
+  to: CheckpointId;
+  startTime: number;
+  duration: number;
+};
+
 export type Messenger = {
   id: MessengerId;
   location: CheckpointId;
-  activity: ActivityTraveling | ActivityWorking | null;
+  activity: Manifesting | Traveling | null;
   experience: number;
   level: number;
   upgrades: MessengerUpgrades;
@@ -108,5 +116,5 @@ export type GameState = {
   messengers: Messenger[];
   ui: Ui;
   checkpoints: Record<CheckpointId, Checkpoint>;
-  // checkpointsUnlocked: Record<Checkpoint, boolean>;
+  // manifests: Record<ManifestId, Manifest>;
 };

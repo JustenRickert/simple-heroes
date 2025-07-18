@@ -10,7 +10,7 @@
   },
   "compilerOptions": {
     "types": ["vite"],
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "jsxImportSource": "react"
   },
@@ -30,8 +30,6 @@
     "vite": "npm:vite@^6.1.1"
   },
   "lint": {
-    "rules": {
-      "tags": ["jsr"]
-    }
+    "rules": {}
   }
 }

@@ -1,4 +1,9 @@
-import { CheckpointId, Elevation, type GameState } from "./types.ts";
+import {
+  type Checkpoint,
+  CheckpointId,
+  Elevation,
+  type GameState,
+} from "./types.ts";
 import { invariant } from "./util/invariant.ts";
 import { sample } from "./util/sample.ts";
 
@@ -82,12 +87,19 @@ export const GRAPH: Graph = {
   },
 };
 
-export function randomWalk(start: CheckpointId, distance: number) {
+export function randomWalk(
+  start: CheckpointId,
+  distance: number,
+  state: GameState
+) {
   invariant(distance > 0);
   let currentCheckpoint = start;
   const path: CheckpointId[] = [currentCheckpoint];
   while (path.length < distance) {
-    currentCheckpoint = sample(EDGES_BY_CHECKPOINT[currentCheckpoint]).target;
+    const unlockedEdgeList = EDGES_BY_CHECKPOINT[currentCheckpoint].filter(
+      ({ target }) => state.checkpoints[target].unlocked
+    );
+    currentCheckpoint = sample(unlockedEdgeList).target;
     path.push(currentCheckpoint);
   }
   return path;

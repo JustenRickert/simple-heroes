@@ -6,7 +6,7 @@ import {
   $Ui,
   setGameState,
 } from "../state/index.ts";
-import { startMessengerActivity } from "../state/reducers/messenger-activity.ts";
+import { startMessengerManifestingActivity } from "../state/reducers/messenger-activity.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
 import { type MessengerId, type MessengerUpgrades, Page } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
@@ -35,7 +35,9 @@ function MessengerAvailableManifests({ id }: { id: MessengerId }) {
           level {manifest.level}: {manifest.checkpoints.join(", ")}{" "}
           <button
             disabled={Boolean(messenger.activity)}
-            onClick={() => setGameState(startMessengerActivity(id, manifest))}
+            onClick={() =>
+              setGameState(startMessengerManifestingActivity(id, manifest))
+            }
           >
             send
           </button>

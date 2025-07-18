@@ -2,33 +2,35 @@ import {
   type Checkpoint,
   CheckpointId,
   type GameState,
-  type Manifest,
   Page,
 } from "../types.ts";
+import { makeManifest } from "./manifest.ts";
+import { CONFIG_CHECKPOINTS } from "./config-checkpoint.ts";
 import { LOCAL_STORAGE_KEY } from "./constant.ts";
 import { makeMessenger } from "./messenger.ts";
 
 export function makeDefaultState(): GameState {
   return {
-    checkpoints: {
-      ...Object.values(CheckpointId).reduce(
-        (acc, id) => {
-          acc[id] = {
-            id,
-            manifests: [],
-            unlocked: [
-              CheckpointId.Central,
-              CheckpointId.DowntownEast,
-              CheckpointId.DowntownWest,
-            ].some((cid) => cid === id),
-            culture: 0,
-            level: 1,
-          };
-          return acc;
-        },
-        {} as Record<CheckpointId, Checkpoint>
-      ),
-    },
+    checkpoints: Object.values(CheckpointId).reduce(
+      (checkpoints, id) => {
+        const config = CONFIG_CHECKPOINTS[id];
+        checkpoints[id] = {
+          id,
+          manifests: Object.values(config.manifests).map((config) =>
+            makeManifest({
+              checkpointId: id,
+              manifestId: config.id,
+              unlocked: config.level === 1,
+            })
+          ),
+          unlocked: [CheckpointId.Central].some((cid) => cid === id),
+          culture: 0,
+          level: 1,
+        };
+        return checkpoints;
+      },
+      {} as Record<CheckpointId, Checkpoint>
+    ),
     ui: {
       page: Page.Checkpoints,
       selectedMessengerId: "",

@@ -3,7 +3,8 @@ import { createRoot } from "react-dom/client";
 import { merge, Subject } from "rxjs";
 
 import { App } from "./app.tsx";
-import { makeCheckpointManifestEffect } from "./state/effects/checkpoint-manifests.ts";
+import { makeCheckpointManifestsEffect } from "./state/effects/checkpoint-manifests.ts";
+import { makeCheckpointEffect } from "./state/effects/checkpoint.ts";
 import { makeLocalStorageEffect } from "./state/effects/local-storage.ts";
 import { makeMessengerActivityEffect } from "./state/effects/messenger-activity.ts";
 import { $State, STORE } from "./state/index.ts";
@@ -24,7 +25,8 @@ export const state$ = new Subject<GameState>();
 const sub = merge(
   makeLocalStorageEffect(state$),
   makeMessengerActivityEffect(state$),
-  makeCheckpointManifestEffect(state$)
+  makeCheckpointEffect(state$),
+  makeCheckpointManifestsEffect(state$)
 ).subscribe();
 
 state$.next(STORE.get($State));
@@ -32,9 +34,10 @@ STORE.sub($State, () => {
   state$.next(STORE.get($State));
 });
 
-// @ts-expect-error
 if (import.meta.hot) {
-  // @ts-expect-error
+  import.meta.hot.dispose(() => {
+    root.unmount();
+  });
   import.meta.hot.accept(() => {
     sub.unsubscribe();
   });

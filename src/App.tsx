@@ -42,7 +42,7 @@ export function Route() {
           { page: Page.Stats },
           { page: Page.Map },
         ].map(({ page }) => (
-          <button onClick={() => setGameState(setPageRoute(page))}>
+          <button key={page} onClick={() => setGameState(setPageRoute(page))}>
             {page}
           </button>
         ))}
