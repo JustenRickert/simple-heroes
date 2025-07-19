@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai";
 import { Fragment, memo } from "react";
 
 import {
-  $AllManifestsList,
+  $ManifestsList,
   $Messenger,
   $MessengerIds,
   setGameState,
@@ -15,7 +15,7 @@ import { MessengerActivity } from "./MessengerActivity.tsx";
 
 const Messenger = memo(function ({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
-  const manifests = useAtomValue($AllManifestsList);
+  const manifests = useAtomValue($ManifestsList);
   return (
     <div>
       <h4>

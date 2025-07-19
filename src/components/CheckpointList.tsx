@@ -2,9 +2,12 @@ import { useAtomValue } from "jotai";
 import { memo, useEffect, useState } from "react";
 
 import { levelUpPointCost } from "../state/checkpoint.ts";
+import { ManifestId } from "../state/config-checkpoint.ts";
 import {
   $Checkpoint,
   $CheckpointList,
+  $Manifest,
+  $ManifestListByCheckpoint,
   $MessengersFree,
   $Points,
   setGameState,
@@ -12,6 +15,7 @@ import {
 import { levelUpCheckpoint } from "../state/reducers/checkpoint-leveling.ts";
 import { startMessengerManifestingActivity } from "../state/reducers/messenger-activity.ts";
 import type { CheckpointId } from "../types.ts";
+import { messengerManifestSuccessChance } from "../state/messenger.ts";
 
 function Timer({ duration }: { duration: number }) {
   const [remaining, setRemaining] = useState(duration);
@@ -30,53 +34,68 @@ function Timer({ duration }: { duration: number }) {
   return (remaining / 1e3).toFixed(0) + "s";
 }
 
+export function CheckpointManifestItem({ id }: { id: ManifestId }) {
+  const manifest = useAtomValue($Manifest(id));
+  const duration =
+    manifest.ephemeral &&
+    manifest.ephemeral.duration + manifest.ephemeral.startTime - Date.now();
+  const messengers = useAtomValue($MessengersFree);
+  return (
+    <>
+      <h4>{manifest.id}</h4>
+      {manifest.ephemeral &&
+        duration &&
+        (manifest.ephemeral.state === "active" ? (
+          <>
+            Active for <Timer duration={manifest.ephemeral.duration} />
+          </>
+        ) : (
+          <>
+            Inactive for <Timer duration={duration} />
+          </>
+        ))}
+      {messengers.map((messenger) => {
+        const successChance = messengerManifestSuccessChance(
+          messenger,
+          manifest
+        );
+        return (
+          <button
+            key={messenger.id}
+            type="button"
+            onClick={() =>
+              setGameState(
+                startMessengerManifestingActivity(messenger.id, manifest)
+              )
+            }
+          >
+            send {messenger.id.slice(10)} ({(100 * successChance).toFixed(0)}%)
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
 export const CheckpointItem = memo(function ({ id }: { id: CheckpointId }) {
   const points = useAtomValue($Points);
   const checkpoint = useAtomValue($Checkpoint(id));
-  const messengers = useAtomValue($MessengersFree);
+  const manifests = useAtomValue($ManifestListByCheckpoint(id));
   const cost = levelUpPointCost(checkpoint);
   return (
     <>
       {checkpoint.culture} culture
       <ul>
-        {checkpoint.manifests
-          .filter((checkpoint) => checkpoint.unlocked)
+        {manifests
+          .filter((manifest) => manifest.unlocked)
+          .filter(
+            (manifest) =>
+              !manifest.ephemeral || manifest.ephemeral.state === "active"
+          )
           .map((manifest) => {
-            const duration =
-              manifest.ephemeral &&
-              manifest.ephemeral.duration +
-                manifest.ephemeral.startTime -
-                Date.now();
             return (
               <li key={manifest.id}>
-                <h4>{manifest.id}</h4>
-                {manifest.ephemeral &&
-                  duration &&
-                  (manifest.ephemeral.state === "active" ? (
-                    <>
-                      Active for{" "}
-                      <Timer duration={manifest.ephemeral.duration} />
-                    </>
-                  ) : (
-                    <>
-                      Inactive for <Timer duration={duration} />
-                    </>
-                  ))}
-                {messengers.map((messenger) => (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setGameState(
-                        startMessengerManifestingActivity(
-                          messenger.id,
-                          manifest
-                        )
-                      )
-                    }
-                  >
-                    send {messenger.id.slice(10)}
-                  </button>
-                ))}
+                <CheckpointManifestItem id={manifest.id} />
               </li>
             );
           })}

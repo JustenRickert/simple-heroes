@@ -1,13 +1,19 @@
-import { useMemo } from "react";
-import { atom, createStore, useAtom, useAtomValue } from "jotai";
+import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
+import { useMemo } from "react";
 
-import type { CheckpointId, GameState, MessengerId } from "../types.ts";
+import { CheckpointId, GameState, MessengerId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { mergeRight } from "../util/merge-right.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { getStoredState, makeDefaultState } from "./default-state.ts";
 import { makeMessenger } from "./messenger.ts";
+import {
+  CONFIG_MANIFESTS,
+  MANIFEST_IDS_BY_CHECKPOINT,
+  ManifestId,
+} from "./config-checkpoint.ts";
+import { state$ } from "../main.tsx";
 
 export const STORE = createStore();
 
@@ -56,24 +62,32 @@ export const $MessengerIds = atom((get) => {
   return messengers.map((m) => m.id);
 });
 
-export function $Messenger(id: MessengerId) {
-  return useMemo(
-    () =>
-      atom((get) => {
-        const m = get($Messengers).find((m) => m.id === id);
-        invariant(m);
-        return m;
-      }),
-    [id]
-  );
-}
+export const $Messenger = atomFamily((id: MessengerId) =>
+  atom((get) => {
+    const m = get($Messengers).find((m) => m.id === id);
+    invariant(m);
+    return m;
+  })
+);
 
 export const $Checkpoints = atom((get) => get($State).checkpoints);
 
+export const $Manifests = atom((get) => get($State).manifests);
+
 export const $CheckpointList = atom((get) => Object.values(get($Checkpoints)));
 
-export const $AllManifestsList = atom((get) =>
-  Object.values(get($Checkpoints)).flatMap((c) => c.manifests)
+export const $ManifestsList = atom((get) => Object.values(get($Manifests)));
+
+export const $Manifest = atomFamily((id: ManifestId) =>
+  atom((get) => get($Manifests)[id])
+);
+
+export const $ManifestListByCheckpoint = atomFamily((id: CheckpointId) =>
+  atom((get) => {
+    const manifests = get($Manifests);
+    const manifestIds = MANIFEST_IDS_BY_CHECKPOINT[id];
+    return manifestIds.map((id) => manifests[id]);
+  })
 );
 
 export const $Checkpoint = atomFamily((id: CheckpointId) =>
@@ -82,6 +96,6 @@ export const $Checkpoint = atomFamily((id: CheckpointId) =>
 
 if (import.meta.hot) {
   import.meta.hot.accept(() => {
-    window.location.reload();
+    location.reload();
   });
 }

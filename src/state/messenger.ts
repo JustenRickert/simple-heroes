@@ -5,7 +5,10 @@ import {
   type Messenger,
   type Traveling,
 } from "../types.ts";
+import { chance } from "../util/chance.ts";
+import { logistic } from "../util/logistic.ts";
 import { uniqueId } from "../util/unique-id.ts";
+import { CONFIG_CHECKPOINTS, CONFIG_MANIFESTS } from "./config-checkpoint.ts";
 
 export function isManifesting(activity: Messenger["activity"]) {
   return activity?.__type === "Manifesting";
@@ -47,7 +50,7 @@ export function makeMessengerManifestingActivity(
   return {
     __type: "Manifesting",
     reference: {
-      checkpointId: manifest.checkpointId,
+      checkpointId: CONFIG_MANIFESTS[manifest.id].checkpointId,
       manifestId: manifest.id,
     },
     timer: {
@@ -55,6 +58,24 @@ export function makeMessengerManifestingActivity(
       startTime: Date.now(),
     },
   };
+}
+
+export function messengerManifestExperienceGain(manifest: Manifest) {
+  const mconfig = CONFIG_MANIFESTS[manifest.id];
+  const n = mconfig.level;
+  const BASE = 3;
+  const RATE = 0.25;
+  return Math.ceil(BASE * (1 + RATE) ** n);
+}
+
+export function messengerManifestSuccessChance(
+  messenger: Messenger,
+  manifest: Manifest
+) {
+  const mconfig = CONFIG_MANIFESTS[manifest.id];
+  const cconfig = CONFIG_CHECKPOINTS[mconfig.checkpointId];
+  const difficulty = cconfig.difficulty * mconfig.level;
+  return logistic(difficulty, difficulty, messenger.level);
 }
 
 export function levelUpExperienceCost(messenger: Messenger) {

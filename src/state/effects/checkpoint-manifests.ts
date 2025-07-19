@@ -12,27 +12,24 @@ import {
   timer,
 } from "rxjs";
 
-import { CheckpointId, GameState } from "../../types.ts";
+import { GameState } from "../../types.ts";
+import { deviationFloat } from "../../util/deviation-float.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setId } from "../../util/set-id.ts";
 import { shallowEquals } from "../../util/shallow-equals.ts";
-import { CONFIG_CHECKPOINTS, ManifestId } from "../config-checkpoint.ts";
+import { CONFIG_MANIFESTS, ManifestId } from "../config-checkpoint.ts";
 import { setGameState } from "../index.ts";
 
-function toggleManifestEphemerality(
-  checkpointId: CheckpointId,
-  manifestId: ManifestId
-) {
+function toggleManifestEphemerality(manifestId: ManifestId) {
   return (state: GameState): GameState => {
-    const checkpoint = state.checkpoints[checkpointId];
-    const manifest = checkpoint.manifests.find((m) => m.id === manifestId);
-    const config = CONFIG_CHECKPOINTS[checkpointId].manifests[manifestId];
+    const manifest = state.manifests[manifestId];
+    const config = CONFIG_MANIFESTS[manifestId];
     invariant(manifest && manifest.ephemeral && config.ephemeral);
     const { duration, state: ephemeralState } =
       manifest.ephemeral.state === "active"
         ? {
             state: "inactive" as const,
-            duration: config.ephemeral.inactiveDuration,
+            duration: deviationFloat(config.ephemeral.inactiveDuration, 0.25),
           }
         : {
             state: "active" as const,
@@ -40,60 +37,69 @@ function toggleManifestEphemerality(
           };
     return {
       ...state,
-      checkpoints: {
-        ...state.checkpoints,
-        [checkpointId]: {
-          ...checkpoint,
-          manifests: setId(
-            {
-              ...manifest,
-              ephemeral: {
-                state: ephemeralState,
-                duration,
-                startTime: Date.now(),
-              },
-            },
-            state.checkpoints[checkpointId].manifests
-          ),
+      manifests: setId(
+        {
+          ...manifest,
+          ephemeral: {
+            state: ephemeralState,
+            duration,
+            startTime: Date.now(),
+          },
         },
-      },
+        state.manifests
+      ),
+    };
+  };
+}
+
+function unlockManifest(manifestId: ManifestId) {
+  return (state: GameState): GameState => {
+    const manifest = state.manifests[manifestId];
+    invariant(manifest);
+
+    return {
+      ...state,
+      manifests: setId(
+        {
+          ...manifest,
+          unlocked: true,
+          stats: { unlockedTime: Date.now() },
+        },
+        state.manifests
+      ),
     };
   };
 }
 
 export function makeCheckpointManifestsEffect(state$: Observable<GameState>) {
-  const checkpoints$ = state$.pipe(
-    map((state) => state.checkpoints),
-    distinctUntilChanged()
-  );
-
-  const manifest$$ = checkpoints$.pipe(
-    mergeMap((checkpoints) =>
+  const manifest$$ = state$.pipe(
+    map((state) => ({
+      checkpoints: state.checkpoints,
+      manifests: state.manifests,
+    })),
+    distinctUntilChanged(shallowEquals),
+    mergeMap(({ checkpoints, manifests }) =>
       from(
-        Object.values(checkpoints).flatMap((checkpoint) =>
-          checkpoint.manifests.map((manifest) => ({
-            checkpoint,
-            manifest,
-          }))
-        )
+        Object.values(manifests).map((manifest) => ({
+          checkpoint: checkpoints[CONFIG_MANIFESTS[manifest.id].checkpointId],
+          manifest,
+        }))
       )
     ),
-    groupBy(({ checkpoint, manifest }) => checkpoint.id + manifest.id),
-    map((manifest$) => manifest$.pipe(distinctUntilChanged(shallowEquals)))
+    groupBy(({ manifest }) => manifest.id),
+    map((manifest$) => manifest$.pipe(distinctUntilChanged()))
   );
 
   const toggleManifestEphemerality$ = manifest$$.pipe(
     mergeMap((manifest$) =>
       manifest$.pipe(
-        switchMap(({ manifest }) => {
+        switchMap(({ checkpoint, manifest }) => {
           if (!manifest.ephemeral) return EMPTY;
           const since = Date.now() - manifest.ephemeral.startTime;
           return timer(manifest.ephemeral.duration - since).pipe(
             tap(() => {
-              console.log("toggling", manifest.checkpointId, manifest.id);
-              setGameState(
-                toggleManifestEphemerality(manifest.checkpointId, manifest.id)
-              );
+              console.log("toggling", checkpoint.id, manifest.id);
+              setGameState(toggleManifestEphemerality(manifest.id));
             })
           );
         })
@@ -102,8 +108,18 @@ export function makeCheckpointManifestsEffect(state$: Observable<GameState>) {
   );
 
   const unlockManifest$ = manifest$$.pipe(
-    mergeMap((manifest$) => manifest$.pipe(switchMap(({ manifest }) => {})))
+    mergeMap((manifest$) =>
+      manifest$.pipe(
+        tap(({ checkpoint, manifest }) => {
+          if (manifest.unlocked) return;
+          const config = CONFIG_MANIFESTS[manifest.id];
+          if (checkpoint.level >= config.level)
+            console.log("unlocking", checkpoint.id, manifest.id);
+          setGameState(unlockManifest(manifest.id));
+        })
+      )
+    )
   );
 
-  return merge(toggleManifestEphemerality$);
+  return merge(toggleManifestEphemerality$, unlockManifest$);
 }

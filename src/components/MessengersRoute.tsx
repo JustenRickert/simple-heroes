@@ -1,7 +1,7 @@
 import { useAtomValue } from "jotai";
 
 import {
-  $AllManifestsList,
+  $ManifestsList,
   $Messenger,
   $Ui,
   setGameState,
@@ -26,7 +26,7 @@ function Breadcrumb() {
 }
 
 function MessengerAvailableManifests({ id }: { id: MessengerId }) {
-  const manifests = useAtomValue($AllManifestsList);
+  const manifests = useAtomValue($ManifestsList);
   const messenger = useAtomValue($Messenger(id));
   return (
     <ul>

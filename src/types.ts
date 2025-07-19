@@ -23,7 +23,6 @@ export enum CheckpointId {
 export type Checkpoint = {
   id: CheckpointId;
   unlocked: boolean;
-  manifests: Manifest[];
   culture: number;
   level: number;
 };
@@ -41,7 +40,6 @@ type Ephemeral = {
 
 export type Manifest = {
   id: ManifestId;
-  checkpointId: CheckpointId;
   unlocked: boolean;
   stats: {
     unlockedTime?: number;
@@ -116,5 +114,5 @@ export type GameState = {
   messengers: Messenger[];
   ui: Ui;
   checkpoints: Record<CheckpointId, Checkpoint>;
-  // manifests: Record<ManifestId, Manifest>;
+  manifests: Record<ManifestId, Manifest>;
 };

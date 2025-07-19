@@ -1,19 +1,16 @@
 import type { CheckpointId, Manifest } from "../types.ts";
-import { CONFIG_CHECKPOINTS, type ManifestId } from "./config-checkpoint.ts";
+import { CONFIG_MANIFESTS, type ManifestId } from "./config-checkpoint.ts";
 
 export function makeManifest({
-  checkpointId,
   manifestId,
   unlocked,
 }: {
-  checkpointId: CheckpointId;
   manifestId: ManifestId;
   unlocked: boolean;
 }): Manifest {
-  const config = CONFIG_CHECKPOINTS[checkpointId].manifests[manifestId];
+  const config = CONFIG_MANIFESTS[manifestId];
   return {
     id: config.id,
-    checkpointId,
     stats: {
       unlockedTime: unlocked ? Date.now() : undefined,
     },

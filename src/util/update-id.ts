@@ -1,8 +1,24 @@
-export function updateId<T extends { id: string }>(
-  id: T["id"],
+export function updateId<Id extends string, T extends { id: Id }>(
+  id: Id,
   fn: (t: T) => T,
   ts: T[]
+): T[];
+export function updateId<Id extends string, T extends { id: Id }>(
+  id: Id,
+  fn: (t: T) => T,
+  ts: Record<Id, T>
+): Record<Id, T>;
+export function updateId<Id extends string, T extends { id: Id }>(
+  id: Id,
+  fn: (t: T) => T,
+  ts: T[] | Record<Id, T>
 ) {
-  const index = ts.findIndex((t) => t.id === id);
-  return [...ts.slice(0, index), fn(ts[index]), ...ts.slice(index + 1)];
+  if (Array.isArray(ts)) {
+    const index = ts.findIndex((t) => t.id === id);
+    return [...ts.slice(0, index), fn(ts[index]), ...ts.slice(index + 1)];
+  }
+  return {
+    ...ts,
+    [id]: fn(ts[id]),
+  };
 }

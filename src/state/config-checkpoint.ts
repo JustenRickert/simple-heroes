@@ -1,11 +1,14 @@
+import { observeOn } from "rxjs";
 import { CheckpointId, GameState } from "../types.ts";
+import { makeRecord } from "../util/make-record.ts";
 
 export enum ManifestId {
-  LetterDelivery = "Letter Delivery",
-  PackageDelivery = "Package Delivery",
-
+  CentralLetterDelivery = "Letter Delivery",
+  CentralPackageDelivery = "Package Delivery",
   CentralSlam = "Central Slam",
-  DowntownDeathspin = "Downtown Deathspin",
+
+  DowntownEastPackageDelivery = "Delivery",
+  DowntownEastDeathspin = "Downtown Deathspin",
 
   // BushwickBurnout = "Bushwick Burnout",
   // FultonFlatline = "Fulton Flatline",
@@ -70,6 +73,7 @@ export enum ManifestId {
 
 export interface ConfigManifest {
   id: ManifestId;
+  checkpointId: CheckpointId;
   level: number;
   ephemeral?: {
     inactiveDuration: number;
@@ -80,58 +84,74 @@ export interface ConfigManifest {
 export type ConfigCheckpoint = {
   id: CheckpointId;
   difficulty: number;
-  manifests: Record<ManifestId, ConfigManifest>;
 };
-
-function makeRecord<S extends string, T extends { id: S }>(ts: T[]) {
-  return ts.reduce(
-    (acc, t) => {
-      acc[t.id] = t;
-      return acc;
-    },
-    {} as Record<S, T>
-  );
-}
 
 const MINUTE = 60e3;
 const HOUR = 60 * MINUTE;
 
-const CONFIG_LIST: ConfigCheckpoint[] = [
+export const CONFIG_MANIFEST_LIST: ConfigManifest[] = [
+  {
+    id: ManifestId.CentralLetterDelivery,
+    checkpointId: CheckpointId.Central,
+    level: 1,
+  },
+  {
+    id: ManifestId.CentralPackageDelivery,
+    checkpointId: CheckpointId.Central,
+    level: 3,
+  },
+  {
+    id: ManifestId.CentralSlam,
+    checkpointId: CheckpointId.Central,
+    level: 10,
+    ephemeral: {
+      inactiveDuration: 5 * MINUTE,
+      activeDuration: MINUTE,
+    },
+  },
+
+  {
+    id: ManifestId.DowntownEastPackageDelivery,
+    checkpointId: CheckpointId.DowntownEast,
+    level: 5,
+  },
+  {
+    id: ManifestId.DowntownEastDeathspin,
+    checkpointId: CheckpointId.DowntownEast,
+    level: 20,
+  },
+
+  {
+    id: ManifestId.CentralPackageDelivery,
+    checkpointId: CheckpointId.Uptown,
+    level: 1,
+  },
+];
+
+export const MANIFEST_IDS_BY_CHECKPOINT: Record<CheckpointId, ManifestId[]> =
+  CONFIG_MANIFEST_LIST.reduce(
+    (idsByCheckpoint, config) => {
+      idsByCheckpoint[config.checkpointId] ??= [];
+      idsByCheckpoint[config.checkpointId].push(config.id);
+      return idsByCheckpoint;
+    },
+    {} as Record<CheckpointId, ManifestId[]>
+  );
+
+const CONFIG_CHECKPOINT_LIST: ConfigCheckpoint[] = [
   {
     id: CheckpointId.Central,
     difficulty: 1,
-    manifests: makeRecord([
-      { id: ManifestId.LetterDelivery, level: 1 },
-      { id: ManifestId.PackageDelivery, level: 2 },
-      {
-        id: ManifestId.CentralSlam,
-        level: 5,
-        ephemeral: {
-          inactiveDuration: 5 * MINUTE,
-          activeDuration: MINUTE,
-        },
-      },
-    ]),
   },
   {
     id: CheckpointId.DowntownEast,
     difficulty: 2,
-    manifests: makeRecord([
-      { id: ManifestId.LetterDelivery, level: 1 },
-      { id: ManifestId.PackageDelivery, level: 2 },
-    ]),
   },
   {
     id: CheckpointId.Uptown,
     difficulty: 3,
-    manifests: makeRecord([{ id: ManifestId.PackageDelivery, level: 1 }]),
   },
 ];
 
-export const CONFIG_CHECKPOINTS = CONFIG_LIST.reduce(
-  (acc, r) => {
-    acc[r.id] = r;
-    return acc;
-  },
-  {} as Record<CheckpointId, ConfigCheckpoint>
-);
+export const CONFIG_CHECKPOINTS = makeRecord(CONFIG_CHECKPOINT_LIST);
+export const CONFIG_MANIFESTS = makeRecord(CONFIG_MANIFEST_LIST);

@@ -4,25 +4,26 @@ import {
   type GameState,
   Page,
 } from "../types.ts";
-import { makeManifest } from "./manifest.ts";
-import { CONFIG_CHECKPOINTS } from "./config-checkpoint.ts";
+import { makeRecord } from "../util/make-record.ts";
+import { CONFIG_MANIFEST_LIST } from "./config-checkpoint.ts";
 import { LOCAL_STORAGE_KEY } from "./constant.ts";
+import { makeManifest } from "./manifest.ts";
 import { makeMessenger } from "./messenger.ts";
 
 export function makeDefaultState(): GameState {
   return {
+    manifests: makeRecord(
+      Object.values(CONFIG_MANIFEST_LIST).map((config) =>
+        makeManifest({
+          manifestId: config.id,
+          unlocked: config.level === 1,
+        })
+      )
+    ),
     checkpoints: Object.values(CheckpointId).reduce(
       (checkpoints, id) => {
-        const config = CONFIG_CHECKPOINTS[id];
         checkpoints[id] = {
           id,
-          manifests: Object.values(config.manifests).map((config) =>
-            makeManifest({
-              checkpointId: id,
-              manifestId: config.id,
-              unlocked: config.level === 1,
-            })
-          ),
           unlocked: [CheckpointId.Central].some((cid) => cid === id),
           culture: 0,
           level: 1,
