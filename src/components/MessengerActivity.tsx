@@ -1,13 +1,49 @@
 import { useAtomValue } from "jotai";
-import { Fragment } from "react";
+import { Button, List, Text, Typography } from "@mantine/core";
 
-import { $Messenger } from "../state/index.ts";
+import { $ManifestsList, $Messenger } from "../state/index.ts";
 import { isManifesting, isTraveling } from "../state/messenger.ts";
 import type { MessengerId } from "../types.ts";
-import { intersperse } from "../util/intersperse.ts";
+import { CONFIG_MANIFESTS } from "../state/config-checkpoint.ts";
+
+function MessengerAvailableManifests({ id }: { id: MessengerId }) {
+  const manifests = useAtomValue($ManifestsList);
+  const messenger = useAtomValue($Messenger(id));
+  return (
+    <List>
+      {manifests
+        .filter(
+          (manifest) =>
+            !manifest.ephemeral || manifest.ephemeral.state === "active"
+        )
+        .map((manifest) => {
+          const config = CONFIG_MANIFESTS[manifest.id];
+          return (
+            <List.Item>
+              <Typography>
+                <Button mx="0.5em" size="compact-xs">
+                  Send
+                </Button>
+                <em>{manifest.id}</em> in <em>{config.checkpointId}</em>
+              </Typography>
+            </List.Item>
+          );
+        })}
+    </List>
+  );
+}
 
 export function MessengerActivity({ id }: { id: MessengerId }) {
   const { activity } = useAtomValue($Messenger(id));
+
+  if (!activity) {
+    return (
+      <>
+        <Text>Currently none. Suggested manifests:</Text>
+        <MessengerAvailableManifests id={id} />
+      </>
+    );
+  }
 
   if (isManifesting(activity)) {
     return <div>Doing {activity.reference.manifestId}</div>;
@@ -20,39 +56,6 @@ export function MessengerActivity({ id }: { id: MessengerId }) {
       </div>
     );
   }
-
-  // if (isActivityTraveling(activity)) {
-  //   return (
-  //     <div>
-  //       Traveling from {activity.from} to {activity.to}
-  //     </div>
-  //   );
-  // }
-
-  // if (isActivityWorking(activity)) {
-  //   return (
-  //     <div>
-  //       Working route{" "}
-  //       {intersperse(
-  //         activity.checkpoints.map((checkpoint, index) =>
-  //           index === activity!.lastCheckpointIndex ? (
-  //             <b>{checkpoint}</b>
-  //           ) : (
-  //             checkpoint
-  //           )
-  //         ),
-  //         <> </>
-  //       ).map((value, i) => (
-  //         <Fragment key={i}>{value}</Fragment>
-  //       ))}
-  //       <br />
-  //       <progress
-  //         max={activity.checkpoints.length}
-  //         value={activity.lastCheckpointIndex}
-  //       />
-  //     </div>
-  //   );
-  // }
 
   return <div>No current activity</div>;
 }

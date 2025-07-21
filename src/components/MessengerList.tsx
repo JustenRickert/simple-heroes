@@ -7,13 +7,14 @@ import {
   $MessengerIds,
   setGameState,
 } from "../state/index.ts";
-import { startMessengerManifestingActivity } from "../state/reducers/messenger-activity.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
-import type { Messenger, MessengerId } from "../types.ts";
+import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
+import type { Messenger as MessengerItem, MessengerId } from "../types.ts";
 import { sample } from "../util/sample.ts";
 import { MessengerActivity } from "./MessengerActivity.tsx";
 
-const Messenger = memo(function ({ id }: { id: MessengerId }) {
+const MessengerItem = memo(function ({ id }: { id: MessengerId }) {
+  console.log("huh?");
   const messenger = useAtomValue($Messenger(id));
   const manifests = useAtomValue($ManifestsList);
   return (
@@ -25,31 +26,19 @@ const Messenger = memo(function ({ id }: { id: MessengerId }) {
         view
       </button>
       <p>{messenger.location}</p>
-      {!messenger.activity && (
-        <button
-          disabled={!manifests.length}
-          onClick={() =>
-            setGameState(
-              startMessengerManifestingActivity(id, sample(manifests))
-            )
-          }
-        >
-          Send
-        </button>
-      )}
-      <MessengerActivity id={id} />
     </div>
   );
 });
 
 export function MessengerList() {
   const messengerIds = useAtomValue($MessengerIds);
+  console.log({ messengerIds });
   return (
     <>
       {messengerIds.map((id) => (
         <Fragment key={id}>
           <br />
-          <Messenger id={id} />
+          <MessengerItem id={id} />
         </Fragment>
       ))}
     </>

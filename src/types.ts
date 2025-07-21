@@ -60,7 +60,6 @@ export type Manifesting = {
 };
 
 export type MessengerUpgrades = {
-  experience: { level: number };
   culture: { level: number };
   points: { level: number };
 
@@ -108,7 +107,13 @@ export type Ui = {
   selectedMessengerId: "" | MessengerId;
 };
 
+export type GameNotification = {
+  id: number;
+  message: string;
+};
+
 export type GameState = {
+  notifications: GameNotification[];
   stats: Stats;
   points: number;
   messengers: Messenger[];
@@ -116,3 +121,14 @@ export type GameState = {
   checkpoints: Record<CheckpointId, Checkpoint>;
   manifests: Record<ManifestId, Manifest>;
 };
+
+export type GameStateReducer = (state: GameState) => GameState;
+
+export enum GameActionType {
+  FAIL_MESSENGER_MANIFEST_ACTIVITY = "FAIL_MESSENGER_MANIFEST_ACTIVITY",
+  SUCCEED_MESSENGER_MANIFEST_ACTIVITY = "SUCCEED_MESSENGER_MANIFEST_ACTIVITY",
+}
+
+export interface GameAction {
+  type: GameActionType;
+}

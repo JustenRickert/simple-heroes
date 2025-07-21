@@ -12,6 +12,7 @@ import { makeMessenger } from "./messenger.ts";
 
 export function makeDefaultState(): GameState {
   return {
+    notifications: [],
     manifests: makeRecord(
       Object.values(CONFIG_MANIFEST_LIST).map((config) =>
         makeManifest({

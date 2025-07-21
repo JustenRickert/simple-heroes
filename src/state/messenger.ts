@@ -92,7 +92,6 @@ export function makeMessenger(): Messenger {
     experience: 0,
     level: 1,
     upgrades: {
-      experience: { level: 1 },
       culture: { level: 1 },
       points: { level: 1 },
       sprinting: { level: 1 },

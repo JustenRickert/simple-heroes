@@ -13,9 +13,9 @@ import {
   setGameState,
 } from "../state/index.ts";
 import { levelUpCheckpoint } from "../state/reducers/checkpoint-leveling.ts";
-import { startMessengerManifestingActivity } from "../state/reducers/messenger-activity.ts";
 import type { CheckpointId } from "../types.ts";
 import { messengerManifestSuccessChance } from "../state/messenger.ts";
+import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
 
 function Timer({ duration }: { duration: number }) {
   const [remaining, setRemaining] = useState(duration);

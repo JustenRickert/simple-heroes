@@ -1,6 +1,7 @@
-import { Provider } from "jotai";
+import { Provider as JotaiProvider } from "jotai";
 import { createRoot } from "react-dom/client";
 import { merge, Subject } from "rxjs";
+import { MantineProvider } from "@mantine/core";
 
 import { App } from "./app.tsx";
 import { makeCheckpointManifestsEffect } from "./state/effects/checkpoint-manifests.ts";
@@ -10,14 +11,17 @@ import { makeMessengerActivityEffect } from "./state/effects/messenger-activity.
 import { $State, STORE } from "./state/index.ts";
 import type { GameState } from "./types.ts";
 
+import "@mantine/core/styles.css";
 import "./index.css";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
 
 root.render(
-  <Provider store={STORE}>
-    <App />
-  </Provider>
+  <MantineProvider>
+    <JotaiProvider store={STORE}>
+      <App />
+    </JotaiProvider>
+  </MantineProvider>
 );
 
 export const state$ = new Subject<GameState>();

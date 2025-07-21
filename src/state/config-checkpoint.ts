@@ -1,5 +1,4 @@
-import { observeOn } from "rxjs";
-import { CheckpointId, GameState } from "../types.ts";
+import { CheckpointId } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 
 export enum ManifestId {

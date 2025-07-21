@@ -1,3 +1,13 @@
+import {
+  Anchor,
+  Breadcrumbs,
+  Card,
+  Flex,
+  Table,
+  Text,
+  Title,
+  Button,
+} from "@mantine/core";
 import { useAtomValue } from "jotai";
 
 import {
@@ -6,51 +16,33 @@ import {
   $Ui,
   setGameState,
 } from "../state/index.ts";
-import { startMessengerManifestingActivity } from "../state/reducers/messenger-activity.ts";
+import { levelUpExperienceCost } from "../state/messenger.ts";
+import { levelUpMessenger } from "../state/reducers/messenger-leveling.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
 import { type MessengerId, type MessengerUpgrades, Page } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { MessengerActivity } from "./MessengerActivity.tsx";
 import { MessengerList } from "./MessengerList.tsx";
-import { levelUpExperienceCost } from "../state/messenger.ts";
-import { levelUpMessenger } from "../state/reducers/messenger-leveling.ts";
 
 function Breadcrumb() {
-  return (
-    <nav>
-      <button onClick={() => setGameState(setSelectedMessengerId(""))}>
-        {"< Messengers"}
-      </button>
-    </nav>
-  );
-}
-
-function MessengerAvailableManifests({ id }: { id: MessengerId }) {
-  const manifests = useAtomValue($ManifestsList);
-  const messenger = useAtomValue($Messenger(id));
-  return (
-    <ul>
-      {manifests.map((manifest) => (
-        <li key={manifest.id}>
-          level {manifest.level}: {manifest.checkpoints.join(", ")}{" "}
-          <button
-            disabled={Boolean(messenger.activity)}
-            onClick={() =>
-              setGameState(startMessengerManifestingActivity(id, manifest))
-            }
-          >
-            send
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
+  const items = [
+    {
+      title: "Messengers",
+      onClick: () => setGameState(setSelectedMessengerId("")),
+    },
+  ].map((item) => (
+    <Anchor key={item.title} onClick={item.onClick}>
+      {item.title}
+    </Anchor>
+  ));
+  return <Breadcrumbs>{items}</Breadcrumbs>;
 }
 
 function MessengerLeveling({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
   const cost = levelUpExperienceCost(messenger);
   const upgradeKeys: (keyof MessengerUpgrades)[] = [
+    "culture",
     "points",
     "sprinting",
     "punching",
@@ -58,36 +50,60 @@ function MessengerLeveling({ id }: { id: MessengerId }) {
     "climbing",
   ];
   return (
-    <>
-      <p>cost {levelUpExperienceCost(messenger)}xp</p>
-      {upgradeKeys.map((key) => (
-        <p>
-          {key} level {messenger.upgrades[key].level}
-        </p>
-      ))}
-      <button
-        disabled={cost > messenger.experience}
-        onClick={() => setGameState(levelUpMessenger(id))}
+    <Flex direction="row">
+      <Table
+        flex={1}
+        mx="1em"
+        variant="vertical"
+        layout="fixed"
+        withTableBorder
       >
-        upgrade
-      </button>
-    </>
+        <Table.Tbody>
+          {upgradeKeys.map((key) => (
+            <Table.Tr>
+              <Table.Th w={100}>{key}</Table.Th>
+              <Table.Td>{messenger.upgrades[key].level}</Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+
+      <Flex direction="column" flex={3} align="flex-start" mx="1em">
+        <Text>{levelUpExperienceCost(messenger)}xp</Text>
+        <Button
+          type="button"
+          disabled={cost > messenger.experience}
+          onClick={() => setGameState(levelUpMessenger(id))}
+        >
+          random upgrade
+        </Button>
+      </Flex>
+    </Flex>
   );
 }
 
 function SelectedMessenger({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
   return (
-    <section>
-      {messenger.id} (level {messenger.level})
-      <br />
-      {messenger.location}
-      <br />
-      {messenger.experience}xp
-      <MessengerActivity id={id} />
-      <MessengerAvailableManifests id={id} />
-      <MessengerLeveling id={id} />
-    </section>
+    <Card m="1em" p="2em" shadow="sm" padding="lg" radius="sm" withBorder>
+      <Card.Section>
+        <Title order={3}>
+          {messenger.id} (level {messenger.level})
+        </Title>
+        <Text size="md">{messenger.location}</Text>
+        <Text size="sm">{messenger.experience}xp</Text>
+      </Card.Section>
+
+      <Card.Section>
+        <Title order={4}>Activity</Title>
+        <MessengerActivity id={id} />
+      </Card.Section>
+
+      <Card.Section>
+        <Title order={4}>Level</Title>
+        <MessengerLeveling id={id} />
+      </Card.Section>
+    </Card>
   );
 }
 

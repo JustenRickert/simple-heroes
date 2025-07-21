@@ -1,0 +1,30 @@
+import { GameStateReducer, GameNotification } from "../../types.ts";
+
+export function addNotification(
+  ...notifications: GameNotification[]
+): GameStateReducer {
+  return (state) => {
+    return {
+      ...state,
+      notifications: [...state.notifications, ...notifications],
+    };
+  };
+}
+
+export function removeNotification(
+  ...notificationIds: number[]
+): GameStateReducer {
+  return (state) => {
+    console.log({
+      notificationIds,
+      before: state.notifications,
+      after: state.notifications.filter((n) => !notificationIds.includes(n.id)),
+    });
+    return {
+      ...state,
+      notifications: state.notifications.filter(
+        (n) => !notificationIds.includes(n.id)
+      ),
+    };
+  };
+}

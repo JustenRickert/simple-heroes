@@ -4,6 +4,7 @@ import { CheckpointList } from "./components/CheckpointList.tsx";
 import { GameStats } from "./components/GameStats.tsx";
 import { CheckpointGraph } from "./components/GraphRoute.tsx";
 import { MessengersRoute } from "./components/MessengersRoute.tsx";
+import { Notifications } from "./components/Notifications/index.tsx";
 import { StatsPage } from "./components/StatsPage.tsx";
 import { $Ui, setGameState } from "./state/index.ts";
 import { setPageRoute } from "./state/reducers/route.ts";
@@ -42,7 +43,11 @@ export function Route() {
           { page: Page.Stats },
           { page: Page.Map },
         ].map(({ page }) => (
-          <button key={page} onClick={() => setGameState(setPageRoute(page))}>
+          <button
+            type="button"
+            key={page}
+            onClick={() => setGameState(setPageRoute(page))}
+          >
             {page}
           </button>
         ))}
@@ -62,6 +67,7 @@ export function App() {
         flexFlow: "column",
       }}
     >
+      <Notifications />
       <GameStats />
       <Route />
     </div>

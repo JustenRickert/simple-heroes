@@ -1,19 +1,20 @@
 import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
-import { useMemo } from "react";
 
-import { CheckpointId, GameState, MessengerId } from "../types.ts";
+import {
+  CheckpointId,
+  GameNotification,
+  GameState,
+  MessengerId,
+} from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { mergeRight } from "../util/merge-right.ts";
 import { withDefaults } from "../util/with-defaults.ts";
+import { MANIFEST_IDS_BY_CHECKPOINT, ManifestId } from "./config-checkpoint.ts";
 import { getStoredState, makeDefaultState } from "./default-state.ts";
 import { makeMessenger } from "./messenger.ts";
-import {
-  CONFIG_MANIFESTS,
-  MANIFEST_IDS_BY_CHECKPOINT,
-  ManifestId,
-} from "./config-checkpoint.ts";
-import { state$ } from "../main.tsx";
+import { groupBy, Observable } from "rxjs";
+import { snapshot } from "node:test";
 
 export const STORE = createStore();
 
@@ -36,14 +37,30 @@ export const $State = atom<GameState>(makeInitialState());
 
 console.log($State.init);
 
-export function setGameState(reducer: (state: GameState) => GameState) {
-  const state = reducer(STORE.get($State));
-  STORE.set($State, state);
-}
-
 export function getGameState() {
   return STORE.get($State);
 }
+
+export function setGameState(reducer: (state: GameState) => GameState) {
+  const state = reducer(getGameState());
+  STORE.set($State, state);
+}
+
+export const $Notifications = atom((get) => get($State).notifications);
+
+// export const notifications$ = new Observable<GameNotification>((subscriber) => {
+//   const sent = new Set<number>();
+//   const dispose = STORE.sub($Notifications, () => {
+//     for (const n of STORE.get($Notifications)) {
+//       if (sent.has(n.id)) return;
+//       subscriber.next(n);
+//       sent.add(n.id);
+//     }
+//   });
+//   return () => {
+//     dispose();
+//   };
+// });
 
 export const $Ui = atom((get) => get($State).ui);
 
@@ -64,8 +81,12 @@ export const $MessengerIds = atom((get) => {
 
 export const $Messenger = atomFamily((id: MessengerId) =>
   atom((get) => {
+    console.log("yeah?!", id);
     const m = get($Messengers).find((m) => m.id === id);
-    invariant(m);
+    invariant(m, {
+      id,
+      messengers: get($Messengers),
+    });
     return m;
   })
 );

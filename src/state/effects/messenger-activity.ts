@@ -9,11 +9,17 @@ import {
   tap,
 } from "rxjs";
 
-import type { GameState } from "../../types.ts";
+import { GameActionType, type GameState } from "../../types.ts";
+import { cond } from "../../util/cond.ts";
 import { deviatingTimer } from "../../util/deviating-timer.ts";
+import { pipe } from "../../util/pipe.ts";
+import { makeCompleteMessangerManifestAction } from "../actions/complete-messenger-manifest-action.ts";
 import { setGameState } from "../index.ts";
 import { isManifesting } from "../messenger.ts";
-import { completeMessengerManifestingActivity } from "../reducers/messenger-activity.ts";
+import { addNotification } from "../reducers/notification.ts";
+import { failMessengerManifestActivity } from "../reducers/fail-messenger-manifest-activity.ts";
+import { succeedMessengerManifestActivity } from "../reducers/succeed-messenger-manifest-activity.ts";
+import { uniqueId } from "../../util/unique-id.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -30,9 +36,32 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
             const since = Date.now() - startTime;
             return deviatingTimer(duration - since).pipe(
               tap(() => {
-                setGameState(
-                  completeMessengerManifestingActivity(messenger.id)
+                const action = makeCompleteMessangerManifestAction(
+                  messenger.id
                 );
+
+                switch (action.type) {
+                  case GameActionType.FAIL_MESSENGER_MANIFEST_ACTIVITY:
+                    return setGameState(
+                      pipe(
+                        addNotification({
+                          id: uniqueId(),
+                          message: `${action.messengerId} failed. They still got ${action.experience} exp`,
+                        }),
+                        failMessengerManifestActivity(action)
+                      )
+                    );
+                  case GameActionType.SUCCEED_MESSENGER_MANIFEST_ACTIVITY:
+                    return setGameState(
+                      pipe(
+                        addNotification({
+                          id: uniqueId(),
+                          message: `${action.messengerId} succeeded. They got ${action.experience} exp and ${action.points} points`,
+                        }),
+                        succeedMessengerManifestActivity(action)
+                      )
+                    );
+                }
               })
             );
           }
