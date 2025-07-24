@@ -33,14 +33,13 @@ export function makeCompleteMessangerManifestAction(
   const manifest = state.manifests[manifestId];
   const config = CONFIG_MANIFESTS[manifestId];
 
-  const experience = deviationInt(
-    randomFloat(1 / 4, 1 / 2) * messengerManifestExperienceGain(manifest),
-    0.1
-  );
-
   if (chance(messengerManifestSuccessChance(messenger, manifest))) {
     const points = deviationInt(
       POINT_BASE * (1 + POINT_RATE) ** config.level,
+      0.1
+    );
+    const experience = deviationInt(
+      messengerManifestExperienceGain(manifest),
       0.1
     );
     return {
@@ -51,6 +50,11 @@ export function makeCompleteMessangerManifestAction(
       experience,
     };
   }
+
+  const experience = deviationInt(
+    randomFloat(1 / 4, 1 / 2) * messengerManifestExperienceGain(manifest),
+    0.1
+  );
 
   return {
     type: GameActionType.FAIL_MESSENGER_MANIFEST_ACTIVITY,

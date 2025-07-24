@@ -1,20 +1,12 @@
 import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 
-import {
-  CheckpointId,
-  GameNotification,
-  GameState,
-  MessengerId,
-} from "../types.ts";
+import { CheckpointId, GameState, MessengerId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { mergeRight } from "../util/merge-right.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { MANIFEST_IDS_BY_CHECKPOINT, ManifestId } from "./config-checkpoint.ts";
 import { getStoredState, makeDefaultState } from "./default-state.ts";
 import { makeMessenger } from "./messenger.ts";
-import { groupBy, Observable } from "rxjs";
-import { snapshot } from "node:test";
 
 export const STORE = createStore();
 
@@ -28,7 +20,7 @@ function makeInitialState() {
         makeMessenger()
       );
     }
-    return mergeRight(storedState, defState);
+    return withDefaults(storedState, defState);
   }
   return makeDefaultState();
 }
@@ -47,20 +39,6 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 }
 
 export const $Notifications = atom((get) => get($State).notifications);
-
-// export const notifications$ = new Observable<GameNotification>((subscriber) => {
-//   const sent = new Set<number>();
-//   const dispose = STORE.sub($Notifications, () => {
-//     for (const n of STORE.get($Notifications)) {
-//       if (sent.has(n.id)) return;
-//       subscriber.next(n);
-//       sent.add(n.id);
-//     }
-//   });
-//   return () => {
-//     dispose();
-//   };
-// });
 
 export const $Ui = atom((get) => get($State).ui);
 

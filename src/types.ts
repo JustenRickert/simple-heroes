@@ -44,7 +44,7 @@ export type Manifest = {
   stats: {
     unlockedTime?: number;
   };
-  ephemeral?: Ephemeral;
+  ephemeral: Ephemeral;
 };
 
 export type Manifesting = {
@@ -59,14 +59,16 @@ export type Manifesting = {
   };
 };
 
-export type MessengerUpgrades = {
-  culture: { level: number };
-  points: { level: number };
+export enum MessengerUpgradeType {
+  Culture = "culture",
+  Speed = "speed",
+  Endurance = "endurance",
+}
 
-  sprinting: { level: number };
-  punching: { level: number };
-  descending: { level: number };
-  climbing: { level: number };
+export type MessengerUpgrades = {
+  [MessengerUpgradeType.Culture]: { level: number };
+  [MessengerUpgradeType.Speed]: { level: number };
+  [MessengerUpgradeType.Endurance]: { level: number };
 };
 
 export type Traveling = {
@@ -104,7 +106,7 @@ export enum Page {
 
 export type Ui = {
   page: Page;
-  selectedMessengerId: "" | MessengerId;
+  selectedMessengerId: MessengerId;
 };
 
 export type GameNotification = {

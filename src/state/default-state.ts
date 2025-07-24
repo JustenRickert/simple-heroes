@@ -11,6 +11,8 @@ import { makeManifest } from "./manifest.ts";
 import { makeMessenger } from "./messenger.ts";
 
 export function makeDefaultState(): GameState {
+  const messengers = [makeMessenger()];
+
   return {
     notifications: [],
     manifests: makeRecord(
@@ -34,15 +36,15 @@ export function makeDefaultState(): GameState {
       {} as Record<CheckpointId, Checkpoint>
     ),
     ui: {
-      page: Page.Checkpoints,
-      selectedMessengerId: "",
+      page: Page.Messengers,
+      selectedMessengerId: messengers[0].id,
     },
     points: 0,
     stats: {
       totalManifestsCompleted: 0,
       totalPointsCollected: 0,
     },
-    messengers: [makeMessenger(), makeMessenger(), makeMessenger()],
+    messengers: messengers,
   };
 }
 

@@ -1,122 +1,63 @@
-import {
-  Anchor,
-  Breadcrumbs,
-  Card,
-  Flex,
-  Table,
-  Text,
-  Title,
-  Button,
-} from "@mantine/core";
+import { Box, Button, Flex, NavLink, Stack, Text } from "@mantine/core";
 import { useAtomValue } from "jotai";
 
-import {
-  $ManifestsList,
-  $Messenger,
-  $Ui,
-  setGameState,
-} from "../state/index.ts";
-import { levelUpExperienceCost } from "../state/messenger.ts";
-import { levelUpMessenger } from "../state/reducers/messenger-leveling.ts";
+import { $MessengerIds, $State, $Ui, setGameState } from "../state/index.ts";
+import { buyAnotherMessengerCost } from "../state/messenger.ts";
+import { addRandomMessenger } from "../state/reducers/add-messenger.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
-import { type MessengerId, type MessengerUpgrades, Page } from "../types.ts";
+import { type MessengerId, Page } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { MessengerActivity } from "./MessengerActivity.tsx";
-import { MessengerList } from "./MessengerList.tsx";
+import { SelectedMessenger } from "./SelectedMessenger.tsx";
 
-function Breadcrumb() {
-  const items = [
-    {
-      title: "Messengers",
-      onClick: () => setGameState(setSelectedMessengerId("")),
-    },
-  ].map((item) => (
-    <Anchor key={item.title} onClick={item.onClick}>
-      {item.title}
-    </Anchor>
-  ));
-  return <Breadcrumbs>{items}</Breadcrumbs>;
-}
-
-function MessengerLeveling({ id }: { id: MessengerId }) {
-  const messenger = useAtomValue($Messenger(id));
-  const cost = levelUpExperienceCost(messenger);
-  const upgradeKeys: (keyof MessengerUpgrades)[] = [
-    "culture",
-    "points",
-    "sprinting",
-    "punching",
-    "descending",
-    "climbing",
-  ];
+function MessengerLink({ id }: { id: MessengerId }) {
+  const ui = useAtomValue($Ui);
   return (
-    <Flex direction="row">
-      <Table
-        flex={1}
-        mx="1em"
-        variant="vertical"
-        layout="fixed"
-        withTableBorder
-      >
-        <Table.Tbody>
-          {upgradeKeys.map((key) => (
-            <Table.Tr>
-              <Table.Th w={100}>{key}</Table.Th>
-              <Table.Td>{messenger.upgrades[key].level}</Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
-
-      <Flex direction="column" flex={3} align="flex-start" mx="1em">
-        <Text>{levelUpExperienceCost(messenger)}xp</Text>
-        <Button
-          type="button"
-          disabled={cost > messenger.experience}
-          onClick={() => setGameState(levelUpMessenger(id))}
-        >
-          random upgrade
-        </Button>
-      </Flex>
-    </Flex>
+    <NavLink
+      onClick={() => setGameState(setSelectedMessengerId(id))}
+      label={id.slice(10)}
+      active={id === ui.selectedMessengerId}
+    />
   );
 }
 
-function SelectedMessenger({ id }: { id: MessengerId }) {
-  const messenger = useAtomValue($Messenger(id));
+function BuyAnotherMessengerButton() {
+  const state = useAtomValue($State);
+  const cost = buyAnotherMessengerCost(state);
+  const disabled = cost > state.points;
   return (
-    <Card m="1em" p="2em" shadow="sm" padding="lg" radius="sm" withBorder>
-      <Card.Section>
-        <Title order={3}>
-          {messenger.id} (level {messenger.level})
-        </Title>
-        <Text size="md">{messenger.location}</Text>
-        <Text size="sm">{messenger.experience}xp</Text>
-      </Card.Section>
-
-      <Card.Section>
-        <Title order={4}>Activity</Title>
-        <MessengerActivity id={id} />
-      </Card.Section>
-
-      <Card.Section>
-        <Title order={4}>Level</Title>
-        <MessengerLeveling id={id} />
-      </Card.Section>
-    </Card>
+    <Button
+      disabled={disabled}
+      rightSection={<Text size="xs">({cost})</Text>}
+      onClick={() => setGameState(addRandomMessenger())}
+    >
+      Buy another
+    </Button>
   );
 }
 
 export function MessengersRoute() {
   const ui = useAtomValue($Ui);
-  invariant(ui.page === Page.Messengers);
-  if (ui.selectedMessengerId) {
-    return (
-      <>
-        <Breadcrumb />
+  invariant(ui.page === Page.Messengers, {
+    ui,
+  });
+  const messengerIds = useAtomValue($MessengerIds);
+
+  return (
+    <Flex direction="row" h="100%">
+      <Stack
+        style={{
+          borderInlineEnd: "1px solid var(--mantine-color-gray-3)",
+        }}
+      >
+        {messengerIds.map((id) => (
+          <MessengerLink id={id} key={id} />
+        ))}
+        <BuyAnotherMessengerButton />
+      </Stack>
+
+      <Box mx="1em">
         <SelectedMessenger id={ui.selectedMessengerId} />
-      </>
-    );
-  }
-  return <MessengerList />;
+      </Box>
+    </Flex>
+  );
 }

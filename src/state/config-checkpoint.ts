@@ -74,6 +74,7 @@ export interface ConfigManifest {
   id: ManifestId;
   checkpointId: CheckpointId;
   level: number;
+
   ephemeral?: {
     inactiveDuration: number;
     activeDuration: number;

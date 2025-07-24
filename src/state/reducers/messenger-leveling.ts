@@ -1,30 +1,23 @@
-import type {
-  GameState,
-  Messenger,
+import {
+  GameStateReducer,
   MessengerId,
-  MessengerUpgrades,
+  MessengerUpgradeType,
 } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { sample } from "../../util/sample.ts";
 import { setId } from "../../util/set-id.ts";
 import { levelUpExperienceCost } from "../messenger.ts";
 
-export function levelUpMessenger(id: MessengerId) {
-  return (state: GameState): GameState => {
+export function levelUpMessenger(id: MessengerId): GameStateReducer {
+  return (state) => {
     const messenger = state.messengers.find((m) => m.id === id);
     invariant(messenger);
     const cost = levelUpExperienceCost(messenger);
     invariant(messenger.experience >= cost);
-    const upgradeKey = sample<keyof MessengerUpgrades>([
-      "points",
-      "sprinting",
-      "punching",
-      "descending",
-      "climbing",
-    ]);
+    const upgradeKey = sample(Object.values(MessengerUpgradeType));
     return {
       ...state,
-      messengers: setId<Messenger>(
+      messengers: setId(
         {
           ...messenger,
           upgrades: {

@@ -1,6 +1,7 @@
 import {
   distinctUntilChanged,
   EMPTY,
+  filter,
   from,
   groupBy,
   map,
@@ -93,12 +94,11 @@ export function makeCheckpointManifestsEffect(state$: Observable<GameState>) {
   const toggleManifestEphemerality$ = manifest$$.pipe(
     mergeMap((manifest$) =>
       manifest$.pipe(
-        switchMap(({ checkpoint, manifest }) => {
+        switchMap(({ manifest }) => {
           if (!manifest.ephemeral) return EMPTY;
           const since = Date.now() - manifest.ephemeral.startTime;
           return timer(manifest.ephemeral.duration - since).pipe(
             tap(() => {
-              console.log("toggling", checkpoint.id, manifest.id);
               setGameState(toggleManifestEphemerality(manifest.id));
             })
           );

@@ -4,13 +4,18 @@ type DeepPartial<T> = T extends object
     }
   : T;
 
-export function withDefaults<T extends {}>(t: T, default_: DeepPartial<T>) {
-  const r: any = { ...t };
+export function withDefaults<T extends object>(t: T, default_: DeepPartial<T>) {
+  if (default_ === undefined) return t;
+  const r = { ...t };
   for (const key of Object.keys(default_)) {
-    if (!(key in r)) r[key] = (default_ as any)[key];
+    // @ts-expect-error loosey goosey
+    if (!(key in r)) r[key] = default_[key];
+    // @ts-expect-error loosey goosey
     else if (typeof r[key] === "object" && !Array.isArray(r[key])) {
-      if ((default_ as any)[key] === null) continue;
-      r[key] = withDefaults(r[key], (default_ as any)[key]);
+      // @ts-expect-error loosey goosey
+      if (default_[key] === null) continue;
+      // @ts-expect-error loosey goosey
+      r[key] = withDefaults(r[key], default_[key]);
     }
   }
   return r as T;
