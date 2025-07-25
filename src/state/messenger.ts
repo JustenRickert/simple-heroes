@@ -77,11 +77,11 @@ export function levelUpExperienceCost(messenger: Messenger) {
   return Math.floor(BASE * RATE ** (messenger.level - 1));
 }
 
-export function buyAnotherMessengerCost(state: GameState) {
+export function buyMessengerCost(state: GameState) {
   const BASE = 100;
   const RATE = 1.5;
-  const count = state.messengers.length;
-  return Math.floor(BASE * RATE ** (count - 1));
+  const n = state.messengers.length;
+  return Math.floor(BASE * RATE ** (n - 1));
 }
 
 export function makeMessenger(): Messenger {

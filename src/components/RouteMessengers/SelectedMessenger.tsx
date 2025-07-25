@@ -1,11 +1,11 @@
 import { Button, Stack, Table, Text, Title } from "@mantine/core";
 import { useAtomValue } from "jotai";
 
-import { $Messenger, setGameState } from "../state/index.ts";
-import { levelUpExperienceCost } from "../state/messenger.ts";
-import { levelUpMessenger } from "../state/reducers/messenger-leveling.ts";
-import { MessengerUpgradeType, MessengerId } from "../types.ts";
-import { MessengerActivity } from "./MessengerActivity.tsx";
+import { $Messenger, $Ui, setGameState } from "../../state/index.ts";
+import { levelUpExperienceCost } from "../../state/messenger.ts";
+import { levelUpMessenger } from "../../state/reducers/messenger-leveling.ts";
+import { MessengerUpgradeType, MessengerId } from "../../types.ts";
+import { MessengerActivity } from "../MessengerActivity.tsx";
 
 function MessengerLeveling({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
@@ -39,8 +39,9 @@ function MessengerLeveling({ id }: { id: MessengerId }) {
   );
 }
 
-export function SelectedMessenger({ id }: { id: MessengerId }) {
-  const messenger = useAtomValue($Messenger(id));
+export function SelectedMessenger() {
+  const ui = useAtomValue($Ui);
+  const messenger = useAtomValue($Messenger(ui.selectedMessengerId));
   return (
     <>
       <Title order={3}>
@@ -52,12 +53,12 @@ export function SelectedMessenger({ id }: { id: MessengerId }) {
       <Title mt="md" order={4}>
         Activity
       </Title>
-      <MessengerActivity id={id} />
+      <MessengerActivity id={ui.selectedMessengerId} />
 
       <Title mt="md" order={4}>
         Level
       </Title>
-      <MessengerLeveling id={id} />
+      <MessengerLeveling id={ui.selectedMessengerId} />
     </>
   );
 }

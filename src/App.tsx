@@ -1,8 +1,8 @@
-import { Flex, Stack, Tabs } from "@mantine/core";
+import { Stack, Tabs } from "@mantine/core";
 
-import { CheckpointList } from "./components/CheckpointList.tsx";
+import { RouteCheckpoints } from "./components/RouteCheckpoints/index.tsx";
 import { GameStats } from "./components/GameStats.tsx";
-import { MessengersRoute } from "./components/MessengersRoute.tsx";
+import { RouteMessengers } from "./components/RouteMessengers/index.tsx";
 import { Notifications } from "./components/Notifications/index.tsx";
 import { Page } from "./types.ts";
 
@@ -19,16 +19,15 @@ export function Route() {
     >
       <Tabs.List>
         <Tabs.Tab value={Page.Messengers}>Messengers</Tabs.Tab>
-
         <Tabs.Tab value={Page.Checkpoints}>Checkpoints</Tabs.Tab>
       </Tabs.List>
 
       <Tabs.Panel flex={1} value={Page.Messengers}>
-        <MessengersRoute />
+        <RouteMessengers />
       </Tabs.Panel>
 
-      <Tabs.Panel value={Page.Checkpoints}>
-        <CheckpointList />
+      <Tabs.Panel flex={1} value={Page.Checkpoints}>
+        <RouteCheckpoints />
       </Tabs.Panel>
     </Tabs>
   );

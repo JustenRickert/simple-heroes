@@ -1,12 +1,12 @@
 import { Box, Button, Flex, NavLink, Stack, Text } from "@mantine/core";
 import { useAtomValue } from "jotai";
 
-import { $MessengerIds, $State, $Ui, setGameState } from "../state/index.ts";
-import { buyAnotherMessengerCost } from "../state/messenger.ts";
-import { addRandomMessenger } from "../state/reducers/add-messenger.ts";
-import { setSelectedMessengerId } from "../state/reducers/route.ts";
-import { type MessengerId, Page } from "../types.ts";
-import { invariant } from "../util/invariant.ts";
+import { $MessengerIds, $State, $Ui, setGameState } from "../../state/index.ts";
+import { buyMessengerCost } from "../../state/messenger.ts";
+import { addRandomMessenger } from "../../state/reducers/add-messenger.ts";
+import { setSelectedMessengerId } from "../../state/reducers/route.ts";
+import { type MessengerId, Page } from "../../types.ts";
+import { invariant } from "../../util/invariant.ts";
 import { SelectedMessenger } from "./SelectedMessenger.tsx";
 
 function MessengerLink({ id }: { id: MessengerId }) {
@@ -22,7 +22,7 @@ function MessengerLink({ id }: { id: MessengerId }) {
 
 function BuyAnotherMessengerButton() {
   const state = useAtomValue($State);
-  const cost = buyAnotherMessengerCost(state);
+  const cost = buyMessengerCost(state);
   const disabled = cost > state.points;
   return (
     <Button
@@ -35,7 +35,7 @@ function BuyAnotherMessengerButton() {
   );
 }
 
-export function MessengersRoute() {
+export function RouteMessengers() {
   const ui = useAtomValue($Ui);
   invariant(ui.page === Page.Messengers, {
     ui,
@@ -56,7 +56,7 @@ export function MessengersRoute() {
       </Stack>
 
       <Box mx="1em">
-        <SelectedMessenger id={ui.selectedMessengerId} />
+        <SelectedMessenger />
       </Box>
     </Flex>
   );

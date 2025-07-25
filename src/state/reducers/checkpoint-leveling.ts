@@ -1,11 +1,11 @@
 import type { CheckpointId, GameState } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
-import { levelUpPointCost } from "../checkpoint.ts";
+import { levelCheckpointCost } from "../checkpoint.ts";
 
 export function levelUpCheckpoint(id: CheckpointId) {
   return (state: GameState): GameState => {
     const checkpoint = state.checkpoints[id];
-    const cost = levelUpPointCost(checkpoint);
+    const cost = levelCheckpointCost(checkpoint);
     invariant(state.points >= cost);
 
     return {

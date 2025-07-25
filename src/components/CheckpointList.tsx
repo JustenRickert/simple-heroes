@@ -1,7 +1,7 @@
 import { useAtomValue } from "jotai";
 import { memo, useEffect, useState } from "react";
 
-import { levelUpPointCost } from "../state/checkpoint.ts";
+import { levelCheckpointCost } from "../state/checkpoint.ts";
 import { ManifestId } from "../state/config-checkpoint.ts";
 import {
   $Checkpoint,
@@ -81,7 +81,7 @@ export const CheckpointItem = memo(function ({ id }: { id: CheckpointId }) {
   const points = useAtomValue($Points);
   const checkpoint = useAtomValue($Checkpoint(id));
   const manifests = useAtomValue($ManifestListByCheckpoint(id));
-  const cost = levelUpPointCost(checkpoint);
+  const cost = levelCheckpointCost(checkpoint);
   return (
     <>
       {checkpoint.culture} culture

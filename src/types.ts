@@ -107,6 +107,7 @@ export enum Page {
 export type Ui = {
   page: Page;
   selectedMessengerId: MessengerId;
+  selectedCheckpointId: CheckpointId;
 };
 
 export type GameNotification = {

@@ -38,6 +38,7 @@ export function makeDefaultState(): GameState {
     ui: {
       page: Page.Messengers,
       selectedMessengerId: messengers[0].id,
+      selectedCheckpointId: CheckpointId.Central,
     },
     points: 0,
     stats: {

@@ -1,11 +1,11 @@
 import { GameStateReducer, Messenger } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
-import { buyAnotherMessengerCost, makeMessenger } from "../messenger.ts";
+import { buyMessengerCost, makeMessenger } from "../messenger.ts";
 
 export function addRandomMessenger(): GameStateReducer {
   return (state) => {
     const messenger = makeMessenger();
-    const cost = buyAnotherMessengerCost(state);
+    const cost = buyMessengerCost(state);
     invariant(state.points >= cost);
     return {
       ...state,

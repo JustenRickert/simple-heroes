@@ -138,7 +138,7 @@ export const MANIFEST_IDS_BY_CHECKPOINT: Record<CheckpointId, ManifestId[]> =
     {} as Record<CheckpointId, ManifestId[]>
   );
 
-const CONFIG_CHECKPOINT_LIST: ConfigCheckpoint[] = [
+export const CONFIG_CHECKPOINT_LIST: ConfigCheckpoint[] = [
   {
     id: CheckpointId.Central,
     difficulty: 1,
