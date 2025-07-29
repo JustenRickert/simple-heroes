@@ -1,76 +1,29 @@
 import {
   distinctUntilChanged,
   EMPTY,
-  filter,
   from,
   groupBy,
   map,
   merge,
   mergeMap,
-  type Observable,
+  Observable,
   switchMap,
   tap,
-  timer,
+  throttleTime,
+  timeInterval,
 } from "rxjs";
 
 import { GameState } from "../../types.ts";
-import { deviationFloat } from "../../util/deviation-float.ts";
-import { invariant } from "../../util/invariant.ts";
-import { setId } from "../../util/set-id.ts";
+import { deviatingTimer } from "../../util/deviating-timer.ts";
 import { shallowEquals } from "../../util/shallow-equals.ts";
-import { CONFIG_MANIFESTS, ManifestId } from "../config-checkpoint.ts";
+import { CONFIG_MANIFESTS } from "../config-checkpoint.ts";
 import { setGameState } from "../index.ts";
-
-function toggleManifestEphemerality(manifestId: ManifestId) {
-  return (state: GameState): GameState => {
-    const manifest = state.manifests[manifestId];
-    const config = CONFIG_MANIFESTS[manifestId];
-    invariant(manifest && manifest.ephemeral && config.ephemeral);
-    const { duration, state: ephemeralState } =
-      manifest.ephemeral.state === "active"
-        ? {
-            state: "inactive" as const,
-            duration: deviationFloat(config.ephemeral.inactiveDuration, 0.25),
-          }
-        : {
-            state: "active" as const,
-            duration: config.ephemeral.activeDuration,
-          };
-    return {
-      ...state,
-      manifests: setId(
-        {
-          ...manifest,
-          ephemeral: {
-            state: ephemeralState,
-            duration,
-            startTime: Date.now(),
-          },
-        },
-        state.manifests
-      ),
-    };
-  };
-}
-
-function unlockManifest(manifestId: ManifestId) {
-  return (state: GameState): GameState => {
-    const manifest = state.manifests[manifestId];
-    invariant(manifest);
-
-    return {
-      ...state,
-      manifests: setId(
-        {
-          ...manifest,
-          unlocked: true,
-          stats: { unlockedTime: Date.now() },
-        },
-        state.manifests
-      ),
-    };
-  };
-}
+import { unlockManifest } from "../reducers/unlock-manifest.ts";
+import {
+  toggleManifestEphemeralityInactive,
+  toggleManifestEphemeralityActive,
+} from "../reducers/toggle-manifest-ephemerality.ts";
+import { invariant } from "../../util/invariant.ts";
 
 export function makeCheckpointManifestsEffect(state$: Observable<GameState>) {
   const manifest$$ = state$.pipe(
@@ -88,18 +41,50 @@ export function makeCheckpointManifestsEffect(state$: Observable<GameState>) {
       )
     ),
     groupBy(({ manifest }) => manifest.id),
-    map((manifest$) => manifest$.pipe(distinctUntilChanged()))
+    map((manifest$) => manifest$.pipe(distinctUntilChanged(shallowEquals)))
   );
 
+  /**
+   * TODO browsers block timers when they're not in focus, so we need do some
+   * fancy future-time calculation to determine ephemeral state. Otherwise, when
+   * coming out of sleep, the page will just have all the ephemeral manifests
+   * toggled active
+   */
   const toggleManifestEphemerality$ = manifest$$.pipe(
     mergeMap((manifest$) =>
       manifest$.pipe(
-        switchMap(({ manifest }) => {
-          if (!manifest.ephemeral) return EMPTY;
-          const since = Date.now() - manifest.ephemeral.startTime;
-          return timer(manifest.ephemeral.duration - since).pipe(
-            tap(() => {
-              setGameState(toggleManifestEphemerality(manifest.id));
+        throttleTime(1e3),
+        switchMap(({ manifest, manifest: { id, ephemeral } }) => {
+          if (!ephemeral) return EMPTY;
+          const since = Date.now() - ephemeral.startTime;
+          console.log("starting timer", ephemeral.duration - since);
+          return deviatingTimer(ephemeral.duration - since).pipe(
+            timeInterval(),
+            tap(({ interval }) => {
+              switch (ephemeral.state) {
+                case "active":
+                  console.log("setting inactive");
+                  setGameState(toggleManifestEphemeralityInactive(id));
+                  break;
+                case "inactive":
+                  console.log("setting active");
+                  setGameState(toggleManifestEphemeralityActive(id));
+                  break;
+              }
+              if (interval > ephemeral.duration)
+                console.warn("we hit the above TODO circumstance", {
+                  manifest,
+                  timeout: ephemeral.duration - since,
+                  interval,
+                });
+              console.log(
+                "TOGGLING",
+                manifest,
+                "yeah?",
+                interval,
+                ephemeral,
+                ephemeral.duration - since
+              );
             })
           );
         })
@@ -113,9 +98,10 @@ export function makeCheckpointManifestsEffect(state$: Observable<GameState>) {
         tap(({ checkpoint, manifest }) => {
           if (manifest.unlocked) return;
           const config = CONFIG_MANIFESTS[manifest.id];
-          if (checkpoint.level >= config.level)
+          if (checkpoint.level >= config.level) {
             console.log("unlocking", checkpoint.id, manifest.id);
-          setGameState(unlockManifest(manifest.id));
+            setGameState(unlockManifest(manifest.id));
+          }
         })
       )
     )

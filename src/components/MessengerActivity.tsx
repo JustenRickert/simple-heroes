@@ -1,8 +1,7 @@
 import { Box, Button, List, Progress, Text, Typography } from "@mantine/core";
 import { useAtomValue } from "jotai";
-import { useEffect, useState } from "react";
 
-import { CONFIG_MANIFESTS, ManifestId } from "../state/config-checkpoint.ts";
+import { CONFIG_MANIFESTS } from "../state/config-checkpoint.ts";
 import {
   $Checkpoint,
   $Manifest,
@@ -17,7 +16,7 @@ import {
   messengerManifestSuccessChance,
 } from "../state/messenger.ts";
 import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
-import type { MessengerId } from "../types.ts";
+import { MessengerId, ManifestId } from "../types.ts";
 
 function ManifestItem({
   id,
@@ -30,7 +29,6 @@ function ManifestItem({
   const checkpoint = useAtomValue($Checkpoint(config.checkpointId));
   const manifest = useAtomValue($Manifest(id));
   const messenger = useAtomValue($Messenger(messengerId));
-  if (!checkpoint.unlocked || !manifest.unlocked) return null;
   if (manifest.ephemeral?.state === "inactive") return null;
   const successChance = messengerManifestSuccessChance(messenger, manifest);
   const duration = messengerManifestDuration(messenger, manifest);
@@ -38,6 +36,7 @@ function ManifestItem({
     <List.Item>
       <Typography>
         <Button
+          disabled={!checkpoint.unlocked || !manifest.unlocked}
           mx="0.5em"
           size="compact-xs"
           onClick={() =>
@@ -58,7 +57,11 @@ function MessengerAvailableManifests({ id }: { id: MessengerId }) {
   return (
     <List>
       {manifests.map((manifest) => (
-        <ManifestItem id={manifest.id} messengerId={id} />
+        <ManifestItem
+          key={manifest.id + id}
+          id={manifest.id}
+          messengerId={id}
+        />
       ))}
     </List>
   );
@@ -100,7 +103,7 @@ export function MessengerActivity({ id }: { id: MessengerId }) {
   if (isManifesting(activity)) {
     return (
       <Box>
-        Doing {activity.reference.manifestId}
+        Doing {activity.manifestId}
         <MovingProgress timer={activity.timer} />
       </Box>
     );
@@ -114,5 +117,5 @@ export function MessengerActivity({ id }: { id: MessengerId }) {
     );
   }
 
-  return <div>No current activity</div>;
+  throw new Error();
 }

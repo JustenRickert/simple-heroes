@@ -2,7 +2,6 @@ import { useAtomValue } from "jotai";
 import { memo, useEffect, useState } from "react";
 
 import { levelCheckpointCost } from "../state/checkpoint.ts";
-import { ManifestId } from "../state/config-checkpoint.ts";
 import {
   $Checkpoint,
   $CheckpointList,
@@ -13,7 +12,7 @@ import {
   setGameState,
 } from "../state/index.ts";
 import { levelUpCheckpoint } from "../state/reducers/checkpoint-leveling.ts";
-import type { CheckpointId } from "../types.ts";
+import { CheckpointId, ManifestId } from "../types.ts";
 import { messengerManifestSuccessChance } from "../state/messenger.ts";
 import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
 

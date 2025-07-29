@@ -1,4 +1,4 @@
-import type { CheckpointId, Manifest } from "../types.ts";
+import { Manifest } from "../types.ts";
 import { CONFIG_MANIFESTS, type ManifestId } from "./config-checkpoint.ts";
 
 export function makeManifest({
@@ -13,6 +13,8 @@ export function makeManifest({
     id: config.id,
     stats: {
       unlockedTime: unlocked ? Date.now() : undefined,
+      timesSucceeded: 0,
+      timesFailed: 0,
     },
     unlocked,
     ephemeral: config.ephemeral && {

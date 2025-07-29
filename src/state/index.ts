@@ -89,6 +89,11 @@ export const $ManifestListByCheckpoint = atomFamily((id: CheckpointId) =>
   })
 );
 
+export const $SelectedCheckpoint = atom((get) => {
+  const ui = get($Ui);
+  return get($Checkpoints)[ui.selectedCheckpointId];
+});
+
 export const $Checkpoint = atomFamily((id: CheckpointId) =>
   atom((get) => get($Checkpoints)[id])
 );

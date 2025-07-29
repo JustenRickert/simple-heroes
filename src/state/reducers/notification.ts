@@ -6,7 +6,7 @@ export function addNotification(
   return (state) => {
     return {
       ...state,
-      notifications: [...state.notifications, ...notifications],
+      notifications: [...state.notifications, ...notifications].slice(-5),
     };
   };
 }

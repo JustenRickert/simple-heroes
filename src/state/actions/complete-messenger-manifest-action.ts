@@ -1,9 +1,14 @@
-import { GameActionType, type MessengerId } from "../../types.ts";
+import {
+  GameActionType,
+  MessengerUpgradeType,
+  type MessengerId,
+} from "../../types.ts";
 import { chance } from "../../util/chance.ts";
 import { deviationInt } from "../../util/deviation-int.ts";
 import { invariant } from "../../util/invariant.ts";
 import { randomFloat } from "../../util/random-float.ts";
-import { CONFIG_MANIFESTS, ManifestId } from "../config-checkpoint.ts";
+import { CONFIG_MANIFESTS } from "../config-checkpoint.ts";
+import { ManifestId } from "../../types.ts";
 import { getGameState } from "../index.ts";
 import {
   messengerManifestExperienceGain,
@@ -14,8 +19,11 @@ export interface CompleteMessengerManifestActivityAction {
   type:
     | GameActionType.SUCCEED_MESSENGER_MANIFEST_ACTIVITY
     | GameActionType.FAIL_MESSENGER_MANIFEST_ACTIVITY;
-  messengerId: MessengerId;
+
   manifestId: ManifestId;
+  messengerId: MessengerId;
+
+  culture: number;
   experience: number;
   points: number;
 }
@@ -29,7 +37,7 @@ export function makeCompleteMessangerManifestAction(
   const state = getGameState();
   const messenger = state.messengers.find((m) => m.id === id);
   invariant(messenger && messenger.activity?.__type === "Manifesting");
-  const { manifestId } = messenger.activity.reference;
+  const { manifestId } = messenger.activity;
   const manifest = state.manifests[manifestId];
   const config = CONFIG_MANIFESTS[manifestId];
 
@@ -42,11 +50,16 @@ export function makeCompleteMessangerManifestAction(
       messengerManifestExperienceGain(manifest),
       0.1
     );
+    const culture = deviationInt(
+      messenger.upgrades[MessengerUpgradeType.Culture].level,
+      0.1
+    );
     return {
       type: GameActionType.SUCCEED_MESSENGER_MANIFEST_ACTIVITY,
       messengerId: id,
       manifestId: manifest.id,
       points: points,
+      culture,
       experience,
     };
   }
@@ -55,12 +68,18 @@ export function makeCompleteMessangerManifestAction(
     randomFloat(1 / 4, 1 / 2) * messengerManifestExperienceGain(manifest),
     0.1
   );
+  const culture = deviationInt(
+    randomFloat(1 / 4, 1 / 2) *
+      messenger.upgrades[MessengerUpgradeType.Culture].level,
+    0.1
+  );
 
   return {
     type: GameActionType.FAIL_MESSENGER_MANIFEST_ACTIVITY,
     messengerId: messenger.id,
     manifestId: manifest.id,
     points: 0,
+    culture,
     experience,
   };
 }

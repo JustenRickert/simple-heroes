@@ -15,23 +15,26 @@ export function levelUpMessenger(id: MessengerId): GameStateReducer {
     const cost = levelUpExperienceCost(messenger);
     invariant(messenger.experience >= cost);
     const upgradeKey = sample(Object.values(MessengerUpgradeType));
+
+    const messengers = setId(
+      messenger.id,
+      {
+        upgrades: {
+          [upgradeKey]: {
+            level: messenger.upgrades[upgradeKey].level + 1,
+          },
+        },
+        experience: messenger.experience - cost,
+        level: messenger.level + 1,
+      },
+      state.messengers
+    );
+
+    console.log(messengers);
+
     return {
       ...state,
-      messengers: setId(
-        {
-          ...messenger,
-          upgrades: {
-            ...messenger.upgrades,
-            [upgradeKey]: {
-              ...messenger.upgrades[upgradeKey],
-              level: messenger.upgrades[upgradeKey].level + 1,
-            },
-          },
-          experience: messenger.experience - cost,
-          level: messenger.level + 1,
-        },
-        state.messengers
-      ),
+      messengers,
     };
   };
 }

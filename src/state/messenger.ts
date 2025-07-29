@@ -1,13 +1,12 @@
 import {
   CheckpointId,
-  Manifesting,
-  Manifest,
-  Messenger,
-  Traveling,
   GameState,
+  Manifest,
+  Manifesting,
+  Messenger,
   MessengerUpgradeType,
+  Traveling,
 } from "../types.ts";
-import { chance } from "../util/chance.ts";
 import { logistic } from "../util/logistic.ts";
 import { uniqueId } from "../util/unique-id.ts";
 import { CONFIG_CHECKPOINTS, CONFIG_MANIFESTS } from "./config-checkpoint.ts";
@@ -41,10 +40,8 @@ export function makeMessengerManifestingActivity(
   const config = CONFIG_MANIFESTS[manifest.id];
   return {
     __type: "Manifesting",
-    reference: {
-      checkpointId: config.checkpointId,
-      manifestId: manifest.id,
-    },
+    checkpointId: config.checkpointId,
+    manifestId: manifest.id,
     timer: {
       duration: messengerManifestDuration(messenger, manifest),
       startTime: Date.now(),
@@ -66,6 +63,7 @@ export function messengerManifestSuccessChance(
 ) {
   const mconfig = CONFIG_MANIFESTS[manifest.id];
   const cconfig = CONFIG_CHECKPOINTS[mconfig.checkpointId];
+  console.log({ messenger });
   const { [MessengerUpgradeType.Endurance]: endurance } = messenger.upgrades;
   const difficulty = cconfig.difficulty * mconfig.level;
   return logistic(difficulty, difficulty, endurance.level);

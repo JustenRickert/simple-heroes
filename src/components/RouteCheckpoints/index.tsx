@@ -18,7 +18,7 @@ function CheckpointLink({ checkpoint }: { checkpoint: Checkpoint }) {
   return (
     <NavLink
       onClick={() => setGameState(setSelectedCheckpointId(checkpoint.id))}
-      label={checkpoint.id.slice(10)}
+      label={checkpoint.id}
       active={checkpoint.id === ui.selectedCheckpointId}
     />
   );
@@ -48,13 +48,15 @@ export function RouteCheckpoints() {
           borderInlineEnd: "1px solid var(--mantine-color-gray-3)",
         }}
       >
-        {checkpoints.map((checkpoint) => (
-          <CheckpointLink key={checkpoint.id} checkpoint={checkpoint} />
-        ))}
+        {checkpoints
+          .filter((checkpoint) => checkpoint.unlocked)
+          .map((checkpoint) => (
+            <CheckpointLink key={checkpoint.id} checkpoint={checkpoint} />
+          ))}
         <BuyAnotherCheckpointButton />
       </Stack>
 
-      <Box mx="1em">
+      <Box>
         <SelectedCheckpoint />
       </Box>
     </Flex>

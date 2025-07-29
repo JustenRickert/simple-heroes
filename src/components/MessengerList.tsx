@@ -8,10 +8,7 @@ import {
   setGameState,
 } from "../state/index.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
-import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
-import type { Messenger as MessengerItem, MessengerId } from "../types.ts";
-import { sample } from "../util/sample.ts";
-import { MessengerActivity } from "./MessengerActivity.tsx";
+import type { MessengerId, Messenger as MessengerItem } from "../types.ts";
 
 const MessengerItem = memo(function ({ id }: { id: MessengerId }) {
   console.log("huh?");
@@ -22,7 +19,10 @@ const MessengerItem = memo(function ({ id }: { id: MessengerId }) {
       <h4>
         {messenger.id} (level {messenger.level})
       </h4>
-      <button onClick={() => setGameState(setSelectedMessengerId(id))}>
+      <button
+        type="button"
+        onClick={() => setGameState(setSelectedMessengerId(id))}
+      >
         view
       </button>
       <p>{messenger.location}</p>

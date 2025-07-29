@@ -31,6 +31,8 @@
     "vite": "npm:vite@^6.1.1"
   },
   "lint": {
-    "rules": {}
+    "rules": {
+      "exclude": []
+    }
   }
 }

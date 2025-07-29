@@ -3,7 +3,7 @@ import { useAtomValue } from "jotai";
 
 import { $Messenger, $Ui, setGameState } from "../../state/index.ts";
 import { levelUpExperienceCost } from "../../state/messenger.ts";
-import { levelUpMessenger } from "../../state/reducers/messenger-leveling.ts";
+import { levelUpMessenger } from "../../state/reducers/level-up-messenger.ts";
 import { MessengerUpgradeType, MessengerId } from "../../types.ts";
 import { MessengerActivity } from "../MessengerActivity.tsx";
 
@@ -17,7 +17,7 @@ function MessengerLeveling({ id }: { id: MessengerId }) {
       <Table w={150} mx="1em" variant="vertical" layout="fixed" withTableBorder>
         <Table.Tbody>
           {upgradeKeys.map((key) => (
-            <Table.Tr>
+            <Table.Tr key={key}>
               <Table.Th w={100}>{key}</Table.Th>
               <Table.Td>{messenger.upgrades[key].level}</Table.Td>
             </Table.Tr>
@@ -30,7 +30,7 @@ function MessengerLeveling({ id }: { id: MessengerId }) {
         disabled={cost > messenger.experience}
         onClick={() => setGameState(levelUpMessenger(id))}
       >
-        Upgrade{" "}
+        Level up{" "}
         <Text pl="xs" size="xs">
           ({levelUpExperienceCost(messenger)} exp)
         </Text>

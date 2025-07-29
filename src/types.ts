@@ -1,6 +1,73 @@
-import { ManifestId } from "./state/config-checkpoint.ts";
-
 export type MessengerId = `messenger-${number}`;
+
+export enum ManifestId {
+  CentralLetterDelivery = "Letter Delivery",
+  CentralPackageDelivery = "Package Delivery",
+  CentralSlam = "Central Slam",
+
+  DowntownEastPackageDelivery = "Delivery",
+  DowntownEastDeathspin = "Downtown Deathspin",
+
+  // BushwickBurnout = "Bushwick Burnout",
+  // FultonFlatline = "Fulton Flatline",
+  // DowntownDeathspin = "Downtown Deathspin"
+
+  // Red Hook Ripper
+
+  // Harlem Hustle
+
+  // Dumbo Dash
+
+  // Gowanus Gauntlet
+
+  // Chinatown Charge
+
+  // SoMa Slaughter
+
+  // Pilsen Pursuit
+
+  // Mission Madness
+
+  // Subtle/Playful/Ironic
+  // Park Slope Skid
+
+  // Echo Park Escape
+
+  // Silver Lake Spinout
+
+  // Wicker Park Whirlwind
+
+  // Capitol Hill Creep
+
+  // Greenpoint Grind
+
+  // Logan Loop
+
+  // Fremont Fiasco
+
+  // Old Town Outrun
+
+  // Ballard Burn
+
+  // Aggressive/Competitive Tone
+  // Bronx Blitz
+
+  // Compton Crusher
+
+  // Oakland Overdrive
+
+  // East Side Elimination
+
+  // Lower East Lash
+
+  // Southie Sprint
+
+  // North End Knockout
+
+  // West Philly Whiplash
+
+  // Back Bay Blowout
+}
 
 export enum CheckpointId {
   Central = "Central",
@@ -32,7 +99,7 @@ export enum Elevation {
   Low = "low",
 }
 
-type Ephemeral = {
+export type Ephemeral = {
   state: "active" | "inactive";
   startTime: number;
   duration: number;
@@ -43,16 +110,16 @@ export type Manifest = {
   unlocked: boolean;
   stats: {
     unlockedTime?: number;
+    timesSucceeded: number;
+    timesFailed: number;
   };
-  ephemeral: Ephemeral;
+  ephemeral?: Ephemeral;
 };
 
 export type Manifesting = {
   __type: "Manifesting";
-  reference: {
-    checkpointId: CheckpointId;
-    manifestId: ManifestId;
-  };
+  checkpointId: CheckpointId;
+  manifestId: ManifestId;
   timer: {
     duration: number;
     startTime: number;
@@ -93,6 +160,7 @@ export type Messenger = {
 };
 
 export type Stats = {
+  // TODO should be computed?
   totalManifestsCompleted: number;
   totalPointsCollected: number;
 };
@@ -108,6 +176,7 @@ export type Ui = {
   page: Page;
   selectedMessengerId: MessengerId;
   selectedCheckpointId: CheckpointId;
+  selectedManifestId: ManifestId;
 };
 
 export type GameNotification = {

@@ -2,12 +2,13 @@ import {
   type Checkpoint,
   CheckpointId,
   type GameState,
+  ManifestId,
   Page,
 } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 import { CONFIG_MANIFEST_LIST } from "./config-checkpoint.ts";
 import { LOCAL_STORAGE_KEY } from "./constant.ts";
-import { makeManifest } from "./manifest.ts";
+import { makeManifest } from "./make-manifest.ts";
 import { makeMessenger } from "./messenger.ts";
 
 export function makeDefaultState(): GameState {
@@ -39,6 +40,7 @@ export function makeDefaultState(): GameState {
       page: Page.Messengers,
       selectedMessengerId: messengers[0].id,
       selectedCheckpointId: CheckpointId.Central,
+      selectedManifestId: ManifestId.CentralLetterDelivery,
     },
     points: 0,
     stats: {

@@ -4,6 +4,7 @@ type DeepPartial<T> = T extends object
     }
   : T;
 
+// Is this just mergeLeft?
 export function withDefaults<T extends object>(t: T, default_: DeepPartial<T>) {
   if (default_ === undefined) return t;
   const r = { ...t };

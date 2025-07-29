@@ -46,7 +46,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                       pipe(
                         addNotification({
                           id: uniqueId(),
-                          message: `${action.messengerId} failed. They still got ${action.experience} exp`,
+                          message: `${action.messengerId} failed. They still got ${action.experience} exp, ${action.culture} culture`,
                         }),
                         failMessengerManifestActivity(action)
                       )
@@ -56,7 +56,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                       pipe(
                         addNotification({
                           id: uniqueId(),
-                          message: `${action.messengerId} succeeded. They got ${action.experience} exp and ${action.points} points`,
+                          message: `${action.messengerId} succeeded. They got ${action.experience} exp, ${action.culture} culture, and ${action.points} points`,
                         }),
                         succeedMessengerManifestActivity(action)
                       )

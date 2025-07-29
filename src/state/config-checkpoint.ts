@@ -1,74 +1,5 @@
-import { CheckpointId } from "../types.ts";
+import { CheckpointId, ManifestId } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
-
-export enum ManifestId {
-  CentralLetterDelivery = "Letter Delivery",
-  CentralPackageDelivery = "Package Delivery",
-  CentralSlam = "Central Slam",
-
-  DowntownEastPackageDelivery = "Delivery",
-  DowntownEastDeathspin = "Downtown Deathspin",
-
-  // BushwickBurnout = "Bushwick Burnout",
-  // FultonFlatline = "Fulton Flatline",
-  // DowntownDeathspin = "Downtown Deathspin"
-
-  // Red Hook Ripper
-
-  // Harlem Hustle
-
-  // Dumbo Dash
-
-  // Gowanus Gauntlet
-
-  // Chinatown Charge
-
-  // SoMa Slaughter
-
-  // Pilsen Pursuit
-
-  // Mission Madness
-
-  // Subtle/Playful/Ironic
-  // Park Slope Skid
-
-  // Echo Park Escape
-
-  // Silver Lake Spinout
-
-  // Wicker Park Whirlwind
-
-  // Capitol Hill Creep
-
-  // Greenpoint Grind
-
-  // Logan Loop
-
-  // Fremont Fiasco
-
-  // Old Town Outrun
-
-  // Ballard Burn
-
-  // Aggressive/Competitive Tone
-  // Bronx Blitz
-
-  // Compton Crusher
-
-  // Oakland Overdrive
-
-  // East Side Elimination
-
-  // Lower East Lash
-
-  // Southie Sprint
-
-  // North End Knockout
-
-  // West Philly Whiplash
-
-  // Back Bay Blowout
-}
 
 export interface ConfigManifest {
   id: ManifestId;
@@ -119,6 +50,10 @@ export const CONFIG_MANIFEST_LIST: ConfigManifest[] = [
     id: ManifestId.DowntownEastDeathspin,
     checkpointId: CheckpointId.DowntownEast,
     level: 20,
+    ephemeral: {
+      inactiveDuration: 10 * MINUTE,
+      activeDuration: MINUTE,
+    },
   },
 
   {
