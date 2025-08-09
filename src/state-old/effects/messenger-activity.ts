@@ -10,16 +10,15 @@ import {
 } from "rxjs";
 
 import { GameActionType, type GameState } from "../../types.ts";
-import { cond } from "../../util/cond.ts";
 import { deviatingTimer } from "../../util/deviating-timer.ts";
 import { pipe } from "../../util/pipe.ts";
+import { uniqueId } from "../../util/unique-id.ts";
 import { makeCompleteMessangerManifestAction } from "../actions/complete-messenger-manifest-action.ts";
 import { setGameState } from "../index.ts";
 import { isManifesting } from "../messenger.ts";
-import { addNotification } from "../reducers/notification.ts";
 import { failMessengerManifestActivity } from "../reducers/fail-messenger-manifest-activity.ts";
+import { addNotification } from "../reducers/notification.ts";
 import { succeedMessengerManifestActivity } from "../reducers/succeed-messenger-manifest-activity.ts";
-import { uniqueId } from "../../util/unique-id.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(

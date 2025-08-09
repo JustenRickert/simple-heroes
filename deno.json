@@ -14,9 +14,6 @@
   },
   "imports": {
     "@deno/vite-plugin": "npm:@deno/vite-plugin@^1.0.4",
-    "@emotion/styled": "npm:@emotion/styled@^11.14.1",
-    "@mantine/core": "npm:@mantine/core@^8.2.1",
-    "@mantine/hooks": "npm:@mantine/hooks@^8.2.1",
     "@types/react": "npm:@types/react@^19.1.8",
     "@types/react-dom": "npm:@types/react-dom@^19.1.6",
     "@vitejs/plugin-react": "npm:@vitejs/plugin-react@^4.6.0",
@@ -27,6 +24,7 @@
     "react-dom": "npm:react-dom@^19.1.0",
     "reagraph": "npm:reagraph@^4.25.0",
     "rxjs": "npm:rxjs@^7.8.2",
+    "ts-pattern": "npm:ts-pattern@^5.8.0",
     "typescript": "npm:typescript@^5.8.3",
     "vite": "npm:vite@^6.1.1"
   },

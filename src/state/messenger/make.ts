@@ -7,8 +7,8 @@ export function makeMessenger(): Messenger {
     money: 0,
     experience: 0,
     level: 1,
-    // energy: 10,
-    // energyMax: 10,
+    energy: 5,
+    energyMax: 5,
     activity: {
       type: ActivityType.Rest,
       placeId: PlaceId.Downtown,

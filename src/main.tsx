@@ -31,9 +31,9 @@ STORE.sub($GameState, () => {
 });
 
 if (import.meta.hot) {
-  // import.meta.hot.dispose(() => {
-  //   root.unmount();
-  // });
+  import.meta.hot.dispose(() => {
+    root.unmount();
+  });
   import.meta.hot.accept(() => {
     sub.unsubscribe();
   });

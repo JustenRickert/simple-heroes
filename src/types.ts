@@ -2,6 +2,7 @@ export type MessengerId = `messenger-${number}`;
 
 export enum PlaceId {
   Downtown = "Downtown",
+  Uptown = "Uptown",
 }
 
 export type ActivityName = string;
@@ -26,6 +27,10 @@ export type ActivityJob = {
 
 export type ActivityRace = {
   type: ActivityType.Race;
+  name: ActivityName;
+  startTime: number;
+  // Needed to find the relevant `ConfigActivity`
+  placeId: PlaceId;
 };
 
 export type ActivityRest = {
@@ -34,8 +39,14 @@ export type ActivityRest = {
   startTime: number;
 };
 
+// TODO should travelling cost energy? How? Maybe it's good enough that
+// travelling doesn't restore Energy
 export type ActivityTravel = {
   type: ActivityType.Travel;
+  startTime: number;
+  placeId: PlaceId;
+  placeIdTo: PlaceId;
+  activityName: ActivityName;
 };
 
 export type Activity =
@@ -49,9 +60,8 @@ export type Messenger = {
   money: number;
   experience: number;
   level: number;
-  // TODO(!)
-  // energy: number;
-  // energyMax: number;
+  energy: number;
+  energyMax: number;
   activity: Activity;
 };
 

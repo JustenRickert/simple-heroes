@@ -1,57 +1,16 @@
 import { useAtomValue } from "jotai";
-import { useEffect, useMemo, useState } from "react";
-
-import { CONFIG_PLACES, ConfigActivity } from "../../places/config.ts";
-import { $SelectedMessenger, setGameState } from "../../state/index.ts";
-import {
-  messengerActivityDuration,
-  messengerActivityDurationJob,
-} from "../../state/messenger/activity-duration.ts";
-import { setMessengerActivityJob } from "../../state/reducers/set-messenger-activity.ts";
-import { ActivityType, Messenger } from "../../types.ts";
-import { formatTime } from "../../util/format-time.ts";
-import { invariant } from "../../util/invariant.ts";
-import { SideNav } from "./SideNav.tsx";
+import { useEffect, useState } from "react";
 import { interval } from "rxjs";
 
-function useNearbyActivitiesList(messenger: Messenger) {
-  invariant(messenger.activity.type === ActivityType.Rest);
-  const { placeId } = messenger.activity;
-  const activities = useMemo(
-    () => Object.values(CONFIG_PLACES[placeId].activities),
-    [placeId]
-  );
-  return activities;
-}
-
-function NearbyActivityList({ messenger }: { messenger: Messenger }) {
-  const configActivities = useNearbyActivitiesList(messenger);
-
-  const handleStartActivity = (config: ConfigActivity) => {
-    switch (config.type) {
-      case ActivityType.Job:
-        return setGameState(setMessengerActivityJob(messenger.id, config));
-      default:
-        throw new Error("Not handled");
-    }
-  };
-
-  return (
-    <ul>
-      {configActivities.map((config) => {
-        const duration = messengerActivityDuration(messenger, config);
-        return (
-          <li key={config.name}>
-            <button type="button" onClick={() => handleStartActivity(config)}>
-              <p>{config.name}</p>
-              {duration && <p>{formatTime(duration)}</p>}
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+import { $SelectedMessenger } from "../../state/index.ts";
+import {
+  messengerActivityDurationJob,
+  messengerActivityDurationRace,
+} from "../../state/messenger/activity-duration.ts";
+import { ActivityType, Messenger } from "../../types.ts";
+import { formatTime } from "../../util/format-time.ts";
+import { SideNav } from "./SideNav.tsx";
+import { NearbyActivityList } from "./NearbyActivityList.tsx";
 
 function Timer({ duration }: { duration: number }) {
   const [remaining, setRemaining] = useState(duration);
@@ -83,16 +42,26 @@ function MessengerActivity({ messenger }: { messenger: Messenger }) {
         </>
       );
     }
-    case ActivityType.Race:
-      return <p>Racing</p>;
-    case ActivityType.Rest:
+    case ActivityType.Race: {
+      const since = Date.now() - messenger.activity.startTime;
+      const duration = messengerActivityDurationRace(messenger);
       return (
         <>
-          <p>Resting</p>
+          <p>Racing</p>
+          <Timer duration={duration - since} />
+        </>
+      );
+    }
+    case ActivityType.Rest: {
+      const rested = messenger.energy === messenger.energyMax;
+      return (
+        <>
+          <p>{rested ? "Rested" : "Resting"}</p>
           <h4>Nearby Activities</h4>
           <NearbyActivityList messenger={messenger} />
         </>
       );
+    }
     case ActivityType.Travel:
       return <p>Traveling</p>;
   }
@@ -105,6 +74,10 @@ function SelectedMessenger() {
     <section>
       <h3>{messenger.id}</h3>
       <p>level {messenger.level}</p>
+      <p>{messenger.activity.placeId}</p>
+      <p>
+        Energy {messenger.energy}/{messenger.energyMax}
+      </p>
       <p>
         ${messenger.money}, {messenger.experience} exp
       </p>
