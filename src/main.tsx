@@ -1,41 +1,33 @@
 import { Provider as JotaiProvider } from "jotai";
 import { createRoot } from "react-dom/client";
 import { merge, Subject } from "rxjs";
-import { MantineProvider } from "@mantine/core";
 
 import { App } from "./app.tsx";
-import { makeCheckpointManifestsEffect } from "./state/effects/checkpoint-manifests.ts";
-import { makeCheckpointEffect } from "./state/effects/checkpoint.ts";
-import { makeLocalStorageEffect } from "./state/effects/local-storage.ts";
-import { makeMessengerActivityEffect } from "./state/effects/messenger-activity.ts";
-import { $State, STORE } from "./state/index.ts";
+import { $GameState, STORE } from "./state/index.ts";
 import type { GameState } from "./types.ts";
 
-import "@mantine/core/styles.css";
 import "./index.css";
+import { makeMessengerActivityEffect } from "./state/effects/make-messenger-activity-effect.ts";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
 
 root.render(
-  <MantineProvider>
-    <JotaiProvider store={STORE}>
-      <App />
-    </JotaiProvider>
-  </MantineProvider>
+  <JotaiProvider store={STORE}>
+    <App />
+  </JotaiProvider>
 );
 
 export const state$ = new Subject<GameState>();
 
-const sub = merge(
-  makeLocalStorageEffect(state$),
-  makeMessengerActivityEffect(state$),
-  makeCheckpointEffect(state$),
-  makeCheckpointManifestsEffect(state$)
-).subscribe();
+const sub = merge(makeMessengerActivityEffect(state$)).subscribe();
+// makeLocalStorageEffect(state$),
+// makeMessengerActivityEffect(state$),
+// makeCheckpointEffect(state$),
+// makeCheckpointManifestsEffect(state$)
 
-state$.next(STORE.get($State));
-STORE.sub($State, () => {
-  state$.next(STORE.get($State));
+state$.next(STORE.get($GameState));
+STORE.sub($GameState, () => {
+  state$.next(STORE.get($GameState));
 });
 
 if (import.meta.hot) {

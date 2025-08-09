@@ -1,16 +1,16 @@
 import { DeepPartial, mergeRight } from "./merge-right.ts";
 
-export function setId<Id extends string, T extends { id: Id }>(
+export function mergeById<Id extends string, T extends { id: Id }>(
   id: Id,
   t: DeepPartial<Omit<T, "id">>,
   ts: T[]
 ): T[];
-export function setId<Id extends string, T extends { id: Id }>(
+export function mergeById<Id extends string, T extends { id: Id }>(
   id: Id,
   t: DeepPartial<Omit<T, "id">>,
   ts: Record<Id, T>
 ): Record<Id, T>;
-export function setId<Id extends string, T extends { id: Id }>(
+export function mergeById<Id extends string, T extends { id: Id }>(
   id: Id,
   t: DeepPartial<Omit<T, "id">>,
   ts: T[] | Record<Id, T>

@@ -1,56 +1,20 @@
-import {
-  type Checkpoint,
-  CheckpointId,
-  type GameState,
-  ManifestId,
-  Page,
-} from "../types.ts";
+import { CONFIG_PLACE_LIST } from "../places/config.ts";
+import { GameState, RouteId } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
-import { CONFIG_MANIFEST_LIST } from "./config-checkpoint.ts";
-import { LOCAL_STORAGE_KEY } from "./constant.ts";
-import { makeManifest } from "./make-manifest.ts";
-import { makeMessenger } from "./messenger.ts";
+import { makeMessenger } from "./make-messenger.ts";
 
 export function makeDefaultState(): GameState {
   const messengers = [makeMessenger()];
-
+  const places = CONFIG_PLACE_LIST.map((config) => ({
+    id: config.id,
+  }));
   return {
-    notifications: [],
-    manifests: makeRecord(
-      Object.values(CONFIG_MANIFEST_LIST).map((config) =>
-        makeManifest({
-          manifestId: config.id,
-          unlocked: config.level === 1,
-        })
-      )
-    ),
-    checkpoints: Object.values(CheckpointId).reduce(
-      (checkpoints, id) => {
-        checkpoints[id] = {
-          id,
-          unlocked: [CheckpointId.Central].some((cid) => cid === id),
-          culture: 0,
-          level: 1,
-        };
-        return checkpoints;
-      },
-      {} as Record<CheckpointId, Checkpoint>
-    ),
     ui: {
-      page: Page.Messengers,
+      routeId: RouteId.Messengers,
       selectedMessengerId: messengers[0].id,
-      selectedCheckpointId: CheckpointId.Central,
-      selectedManifestId: ManifestId.CentralLetterDelivery,
+      selectedPlaceId: places[0].id,
     },
-    points: 0,
-    stats: {
-      totalManifestsCompleted: 0,
-      totalPointsCollected: 0,
-    },
-    messengers: messengers,
+    messengers: makeRecord(messengers),
+    places: makeRecord(places),
   };
-}
-
-export function getStoredState(): GameState | null {
-  return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) ?? "null");
 }

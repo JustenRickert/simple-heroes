@@ -1,14 +1,14 @@
-export function updateId<Id extends string, T extends { id: Id }>(
+export function updateById<Id extends string, T extends { id: Id }>(
   id: Id,
   fn: (t: T) => T,
   ts: T[]
 ): T[];
-export function updateId<Id extends string, T extends { id: Id }>(
+export function updateById<Id extends string, T extends { id: Id }>(
   id: Id,
   fn: (t: T) => T,
   ts: Record<Id, T>
 ): Record<Id, T>;
-export function updateId<Id extends string, T extends { id: Id }>(
+export function updateById<Id extends string, T extends { id: Id }>(
   id: Id,
   fn: (t: T) => T,
   ts: T[] | Record<Id, T>
