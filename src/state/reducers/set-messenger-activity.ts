@@ -48,9 +48,7 @@ export function completeMessengerActivityJob(
     const messenger = state.messengers[messengerId];
     const { activity } = messenger;
     invariant(activity.type === ActivityType.Job);
-    const config = CONFIG_PLACES[activity.placeId].activities.find(
-      (config) => config.name === activity.name
-    );
+    const config = CONFIG_PLACES[activity.placeId].activities[activity.name];
     invariant(config, "config needs to be findable!", {
       config,
       activity,
@@ -68,13 +66,6 @@ export function completeMessengerActivityJob(
       EXP_BASE * (1 + EXP_RATE) ** (config.level - messenger.level),
       0.1
     );
-    console.log({
-      money,
-      experience,
-      levelDiff: config.level - messenger.level,
-      xpNoDeviation:
-        EXP_BASE * (1 + EXP_RATE) ** (config.level - messenger.level),
-    });
     return {
       ...state,
       messengers: setById(

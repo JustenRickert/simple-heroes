@@ -1,10 +1,11 @@
 import { ActivityName, ActivityType, PlaceId } from "../types.ts";
-import { makeRecord } from "../util/make-record.ts";
+import { makeNameRecord, makeRecord } from "../util/make-record.ts";
 
 export type ConfigActivityJob = {
   name: ActivityName;
   type: ActivityType.Job;
   level: number;
+  duration: number;
   placeId: PlaceId;
 };
 
@@ -20,20 +21,21 @@ export type ConfigActivity = ConfigActivityJob | ConfigActivityRace;
 
 export type ConfigPlace = {
   id: PlaceId;
-  activities: ConfigActivity[];
+  activities: Record<string, ConfigActivity>;
 };
 
 export const CONFIG_PLACE_LIST: ConfigPlace[] = [
   {
     id: PlaceId.Downtown,
-    activities: [
+    activities: makeNameRecord([
       {
         name: "Newspaper Delivery",
         placeId: PlaceId.Downtown,
         type: ActivityType.Job,
+        duration: 10e3,
         level: 1,
       },
-    ],
+    ]),
   },
 ];
 

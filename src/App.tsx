@@ -1,6 +1,6 @@
 import { useAtomValue } from "jotai";
 
-import { MessengersRoute } from "./routes/MessengersRoute.tsx";
+import { MessengersRoute } from "./routes/Messengers/index.tsx";
 import { PlacesRoute } from "./routes/PlacesRoute.tsx";
 import { $Ui } from "./state/index.ts";
 import { RouteId } from "./types.ts";

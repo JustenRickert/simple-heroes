@@ -1,7 +1,7 @@
 import { CONFIG_PLACE_LIST } from "../places/config.ts";
 import { GameState, RouteId } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
-import { makeMessenger } from "./make-messenger.ts";
+import { makeMessenger } from "./messenger/make.ts";
 
 export function makeDefaultState(): GameState {
   const messengers = [makeMessenger()];
