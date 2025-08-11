@@ -3,13 +3,24 @@ export type MessengerId = `messenger-${number}`;
 export enum PlaceId {
   Downtown = "Downtown",
   Uptown = "Uptown",
+  Luce = "Luce",
 }
 
 export type ActivityName = string;
 
 export type Place = {
   id: PlaceId;
+  unlocked: boolean;
 };
+
+export enum TerrainType {
+  City = "City",
+  Gravel = "gravel",
+  Mountain = "Mountain",
+  Rainy = "Rainy",
+  Windy = "Windy",
+  Woods = "Woods",
+}
 
 export enum ActivityType {
   Job = "Job",
@@ -55,14 +66,35 @@ export type Activity =
   | ActivityRest
   | ActivityTravel;
 
+export enum MessengerNotificationType {
+  RaceResult = "RACE_RESULT",
+  Misc = "MISCELLANEOUS",
+}
+
+export type MessengerNotification =
+  | {
+      id: number;
+      type: MessengerNotificationType.RaceResult;
+      timestamp: number;
+      won: boolean;
+      placeId: PlaceId;
+      activityName: ActivityName;
+    }
+  | {
+      id: number;
+      type: MessengerNotificationType.Misc;
+    };
+
 export type Messenger = {
   id: MessengerId;
-  money: number;
-  experience: number;
-  level: number;
+  activity: Activity;
   energy: number;
   energyMax: number;
-  activity: Activity;
+  experience: number;
+  level: number;
+  money: number;
+  notifications: MessengerNotification[];
+  terrainAdaptation: null | { type: TerrainType };
 };
 
 export enum RouteId {

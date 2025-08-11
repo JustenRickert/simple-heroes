@@ -11,6 +11,7 @@ import {
 } from "rxjs";
 
 import { ActivityType, GameState } from "../../types.ts";
+import { deviatingTimer } from "../../util/deviating-timer.ts";
 import { setGameState } from "../index.ts";
 import {
   messengerActivityDurationJob,
@@ -23,8 +24,7 @@ import {
   completeMessengerActivityRace,
   completeMessengerActivityTravel,
   incrementMessengerActivityRest,
-} from "../reducers/set-messenger-activity.ts";
-import { deviatingTimer } from "../../util/deviating-timer.ts";
+} from "../reducers/messenger-activity.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -73,7 +73,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
               const { startTime } = messenger.activity;
               const since = now - startTime;
               const duration = messengerActivityDurationTravel(messenger);
-              return deviatingTimer(duration - since).pipe(
+              return timer(duration - since).pipe(
                 tap(() => {
                   setGameState(completeMessengerActivityTravel(messenger.id));
                 })

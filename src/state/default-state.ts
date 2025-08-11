@@ -4,9 +4,10 @@ import { makeRecord } from "../util/make-record.ts";
 import { makeMessenger } from "./messenger/make.ts";
 
 export function makeDefaultState(): GameState {
-  const messengers = [makeMessenger()];
+  const messengers = [makeMessenger(), makeMessenger(), makeMessenger()];
   const places = CONFIG_PLACE_LIST.map((config) => ({
     id: config.id,
+    unlocked: config.defaultUnlocked ?? false,
   }));
   return {
     ui: {

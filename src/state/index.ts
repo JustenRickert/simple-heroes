@@ -36,6 +36,8 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 
 export const $Ui = atom((get) => get($GameState).ui);
 
+export const $Places = atom((get) => get($GameState).places);
+
 export const $Messengers = atom((get) => get($GameState).messengers);
 
 // TODO will this work?
