@@ -2,7 +2,8 @@ import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { makeDefaultState } from "./default-state.ts";
 import { withDefaults } from "../util/with-defaults.ts";
-import { GameState, MessengerId } from "../types.ts";
+import { GameState, MessengerId, PlaceId } from "../types.ts";
+import { CONFIG_PLACE_LIST } from "../places/config.ts";
 
 export const LOCAL_STORAGE_KEY = "state";
 
@@ -37,6 +38,22 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 export const $Ui = atom((get) => get($GameState).ui);
 
 export const $Places = atom((get) => get($GameState).places);
+
+export const $Place = atomFamily((placeId: PlaceId) =>
+  atom((get) => get($Places)[placeId])
+);
+
+export const $SelectedPlace = atom((get) => {
+  const { selectedPlaceId } = get($Ui);
+  return get($Place(selectedPlaceId));
+});
+
+export const $UnlockedPlaceIdList = atom((get) => {
+  const places = get($Places);
+  return CONFIG_PLACE_LIST.filter((c) => places[c.id].unlocked).map(
+    (c) => c.id
+  );
+});
 
 export const $Messengers = atom((get) => get($GameState).messengers);
 

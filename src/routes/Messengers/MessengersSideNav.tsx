@@ -3,12 +3,15 @@ import { useAtomValue } from "jotai";
 import {
   $Messenger,
   $MessengerIdList,
+  $Ui,
   setGameState,
 } from "../../state/index.ts";
 import { updateUi } from "../../state/reducers/update-ui.ts";
 import { MessengerId } from "../../types.ts";
+import { styles } from "../../util/styles.ts";
 
 function SideNavItem({ messengerId }: { messengerId: MessengerId }) {
+  const ui = useAtomValue($Ui);
   const messenger = useAtomValue($Messenger(messengerId));
 
   const handleClick = () =>
@@ -19,23 +22,25 @@ function SideNavItem({ messengerId }: { messengerId: MessengerId }) {
     );
 
   return (
-    <li>
-      <button type="button" onClick={handleClick}>
-        {messenger.id.slice(10)}
-      </button>
-    </li>
+    <a
+      tabIndex={0}
+      className={styles({
+        selected: ui.selectedMessengerId === messengerId,
+      })}
+      onClick={handleClick}
+    >
+      {messenger.id.slice(10)}
+    </a>
   );
 }
 
-export function SideNav() {
+export function MessengersSideNav() {
   const messengerIds = useAtomValue($MessengerIdList);
   return (
-    <nav>
-      <ul>
-        {messengerIds.map((id) => (
-          <SideNavItem key={id} messengerId={id} />
-        ))}
-      </ul>
+    <nav className="side-nav">
+      {messengerIds.map((id) => (
+        <SideNavItem key={id} messengerId={id} />
+      ))}
     </nav>
   );
 }

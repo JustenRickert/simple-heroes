@@ -4,12 +4,9 @@ body {
 
 #app {
   display: flex;
-  height: 100vh;
 }
 
 p {
-  margin: 0;
-  padding: 8px 0;
 }
 
 ul {
@@ -20,4 +17,29 @@ ul {
 
 .route {
   display: flex;
+}
+
+.route-nav {
+  margin: 1em 0.25em;
+}
+
+.route-nav a {
+  cursor: pointer;
+  padding: 0 1em;
+  &.selected {
+    border-bottom: 1px solid lightsalmon;
+  }
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-nav a {
+  padding: 0.25em;
+  cursor: pointer;
+  &.selected {
+    background-color: lightsalmon;
+  }
 }

@@ -66,23 +66,23 @@ export type Activity =
   | ActivityRest
   | ActivityTravel;
 
-export enum MessengerNotificationType {
-  RaceResult = "RACE_RESULT",
+export enum GameNotificationType {
+  RaceWon = "RACE_WON",
   Misc = "MISCELLANEOUS",
 }
 
-export type MessengerNotification =
+export type GameNotification =
   | {
       id: number;
-      type: MessengerNotificationType.RaceResult;
+      type: GameNotificationType.RaceWon;
       timestamp: number;
-      won: boolean;
+      messengerId: MessengerId;
       placeId: PlaceId;
       activityName: ActivityName;
     }
   | {
       id: number;
-      type: MessengerNotificationType.Misc;
+      type: GameNotificationType.Misc;
     };
 
 export type Messenger = {
@@ -93,7 +93,6 @@ export type Messenger = {
   experience: number;
   level: number;
   money: number;
-  notifications: MessengerNotification[];
   terrainAdaptation: null | { type: TerrainType };
 };
 
@@ -112,6 +111,7 @@ export type GameState = {
   ui: Ui;
   messengers: Record<MessengerId, Messenger>;
   places: Record<PlaceId, Place>;
+  notifications: GameNotification[];
 };
 
 export type GameStateReducer = (state: GameState) => GameState;

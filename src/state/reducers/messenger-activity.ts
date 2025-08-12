@@ -12,7 +12,8 @@ import {
   GameState,
   GameStateReducer,
   MessengerId,
-  MessengerNotificationType,
+  GameNotificationType,
+  GameNotification,
 } from "../../types.ts";
 import { chance } from "../../util/chance.ts";
 import { clamp } from "../../util/clamp.ts";
@@ -182,19 +183,19 @@ export function completeMessengerActivityRace(
         startTime: now,
       };
       messenger.experience += experience;
-      messenger.notifications = [
-        ...messenger.notifications,
-        {
-          id: uniqueId(),
-          type: MessengerNotificationType.RaceResult,
-          activityName: config.name,
-          placeId: config.placeId,
-          timestamp: now,
-          won: true,
-        },
-      ];
+
+      const notification: GameNotification = {
+        id: uniqueId(),
+        type: GameNotificationType.RaceWon,
+        activityName: config.name,
+        messengerId,
+        placeId: config.placeId,
+        timestamp: now,
+      };
+
       return {
         ...state,
+        notifications: [...state.notifications, notification],
         messengers: setById(messenger, state.messengers),
         places: updateById(
           config.placeIdTo,
@@ -213,17 +214,7 @@ export function completeMessengerActivityRace(
       startTime: Date.now(),
     };
     messenger.experience += Math.ceil((1 / 10) * experience);
-    messenger.notifications = [
-      ...messenger.notifications,
-      {
-        id: uniqueId(),
-        type: MessengerNotificationType.RaceResult,
-        activityName: config.name,
-        placeId: config.placeId,
-        timestamp: now,
-        won: false,
-      },
-    ];
+
     return {
       ...state,
       messengers: setById(messenger, state.messengers),
