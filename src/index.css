@@ -6,9 +6,6 @@ body {
   display: flex;
 }
 
-p {
-}
-
 ul {
   list-style-type: none;
   margin-block: 0;
