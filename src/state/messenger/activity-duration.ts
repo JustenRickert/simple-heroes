@@ -5,15 +5,15 @@ import {
   ConfigActivityJob,
   ConfigActivityRace,
 } from "../../places/config.ts";
-import { ActivityType, Messenger } from "../../types.ts";
+import { ActivityType, Messenger } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 
-export function messengerActivityDurationJob(messenger: Messenger): number;
-export function messengerActivityDurationJob(
+export function activityDurationJob(messenger: Messenger): number;
+export function activityDurationJob(
   messenger: Messenger,
   configActivity: ConfigActivityJob
 ): number;
-export function messengerActivityDurationJob(
+export function activityDurationJob(
   messenger: Messenger,
   configActivity?: ConfigActivityJob
 ) {
@@ -31,12 +31,12 @@ export function messengerActivityDurationJob(
   return configActivity.duration * (1 + RATE) ** difficulty;
 }
 
-export function messengerActivityDurationRace(messenger: Messenger): number;
-export function messengerActivityDurationRace(
+export function activityDurationRace(messenger: Messenger): number;
+export function activityDurationRace(
   messenger: Messenger,
   configActivity: ConfigActivityRace
 ): number;
-export function messengerActivityDurationRace(
+export function activityDurationRace(
   messenger: Messenger,
   configActivity?: ConfigActivityRace
 ) {
@@ -55,15 +55,15 @@ export function messengerActivityDurationRace(
 }
 
 // TODO(?)
-export function messengerActivityDurationRest(_messenger: Messenger) {
+export function activityDurationRest(_messenger: Messenger) {
   return 5e3;
 }
-export function messengerActivityDurationTravel(messenger: Messenger): number;
-export function messengerActivityDurationTravel(
+export function activityDurationTravel(messenger: Messenger): number;
+export function activityDurationTravel(
   messenger: Messenger,
   config: ConfigActivity
 ): number;
-export function messengerActivityDurationTravel(
+export function activityDurationTravel(
   messenger: Messenger,
   config?: ConfigActivity
 ) {
@@ -87,15 +87,15 @@ export function messengerActivityDurationTravel(
 
 // TODO Is this really the right way to do it? The variants functions have the
 // same implementation...
-export function messengerActivityDuration(
+export function activityDuration(
   messenger: Messenger,
   configActivity: ConfigActivity
 ) {
   switch (configActivity.type) {
     case ActivityType.Job:
-      return messengerActivityDurationJob(messenger, configActivity);
+      return activityDurationJob(messenger, configActivity);
     case ActivityType.Race:
-      return messengerActivityDurationRace(messenger, configActivity);
+      return activityDurationRace(messenger, configActivity);
     default:
       throw new Error("not implemented");
   }

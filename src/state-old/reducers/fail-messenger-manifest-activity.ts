@@ -1,4 +1,4 @@
-import { GameStateReducer } from "../../types.ts";
+import { GameStateReducer } from "../../types-old.ts";
 import { mergeRight } from "../../util/merge-right.ts";
 import { updateId } from "../../util/update-id.ts";
 import { CompleteMessengerManifestActivityAction } from "../actions/complete-messenger-manifest-action.ts";

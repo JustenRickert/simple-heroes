@@ -1,9 +1,9 @@
-import { Ephemeral, GameState } from "../../types.ts";
+import { Ephemeral, GameState } from "../../types-old.ts";
 import { cond } from "../../util/cond.ts";
 import { deviationFloat } from "../../util/deviation-float.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setId } from "../../util/set-id.ts";
-import { ManifestId } from "../../types.ts";
+import { ManifestId } from "../../types-old.ts";
 import { CONFIG_MANIFESTS } from "../config-checkpoint.ts";
 
 export function toggleManifestEphemeralityInactive(manifestId: ManifestId) {

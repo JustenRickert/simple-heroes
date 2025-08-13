@@ -5,9 +5,8 @@ import { createRoot } from "react-dom/client";
 import { merge, Subject } from "rxjs";
 
 import { App } from "./app.tsx";
-import { makeMessengerActivityEffect } from "./state/effects/make-messenger-activity-effect.ts";
 import { $GameState, STORE } from "./state/index.ts";
-import { GameState } from "./types.ts";
+import { GameState } from "./types-old.ts";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
 
@@ -19,7 +18,7 @@ root.render(
 
 export const state$ = new Subject<GameState>();
 
-const sub = merge(makeMessengerActivityEffect(state$)).subscribe();
+const sub = merge().subscribe();
 // makeLocalStorageEffect(state$),
 // makeMessengerActivityEffect(state$),
 // makeCheckpointEffect(state$),

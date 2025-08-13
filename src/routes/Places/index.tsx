@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai";
 
 import { CONFIG_PLACE_GRAPH, CONFIG_PLACES } from "../../places/config.ts";
 import { $Places, $SelectedPlace } from "../../state/index.ts";
-import { ActivityName, ActivityType, PlaceId } from "../../types.ts";
+import { ActivityName, ActivityType, PlaceId } from "../../types-old.ts";
 import { entries } from "../../util/entries.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { PlacesSideNav } from "./PlacesSideNav.tsx";

@@ -1,7 +1,7 @@
-import { GameState } from "../../types.ts";
+import { GameState } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setId } from "../../util/set-id.ts";
-import { ManifestId } from "../../types.ts";
+import { ManifestId } from "../../types-old.ts";
 
 export function unlockManifest(manifestId: ManifestId) {
   return (state: GameState): GameState => {

@@ -1,4 +1,4 @@
-import type { CheckpointId, GameState } from "../../types.ts";
+import type { CheckpointId, GameState } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { levelCheckpointCost } from "../checkpoint.ts";
 

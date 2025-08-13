@@ -3,7 +3,7 @@ import {
   CheckpointId,
   Elevation,
   type GameState,
-} from "./types.ts";
+} from "./types-old.ts";
 import { invariant } from "./util/invariant.ts";
 import { sample } from "./util/sample.ts";
 

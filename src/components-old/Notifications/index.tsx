@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import { $Notifications, setGameState } from "../../state/index.ts";
 import { removeNotification } from "../../state/reducers/notification.ts";
-import { GameNotification } from "../../types.ts";
+import { GameNotification } from "../../types-old.ts";
 
 import "./notifications.css";
 

@@ -1,9 +1,7 @@
 import { atom, createStore } from "jotai";
-import { atomFamily } from "jotai/utils";
-import { makeDefaultState } from "./default-state.ts";
+import { GameState } from "../types-old.ts";
 import { withDefaults } from "../util/with-defaults.ts";
-import { GameState, MessengerId, PlaceId } from "../types.ts";
-import { CONFIG_PLACE_LIST } from "../places/config.ts";
+import { makeDefaultState } from "./default-state.ts";
 
 export const LOCAL_STORAGE_KEY = "state";
 
@@ -35,40 +33,42 @@ export function setGameState(reducer: (state: GameState) => GameState) {
   STORE.set($GameState, state);
 }
 
-export const $Ui = atom((get) => get($GameState).ui);
+export const $Money = atom((get) => get($GameState).money);
 
-export const $Places = atom((get) => get($GameState).places);
+// export const $Ui = atom((get) => get($GameState).ui);
 
-export const $Place = atomFamily((placeId: PlaceId) =>
-  atom((get) => get($Places)[placeId])
-);
+// export const $Places = atom((get) => get($GameState).places);
 
-export const $SelectedPlace = atom((get) => {
-  const { selectedPlaceId } = get($Ui);
-  return get($Place(selectedPlaceId));
-});
+// export const $Place = atomFamily((placeId: PlaceId) =>
+//   atom((get) => get($Places)[placeId])
+// );
 
-export const $UnlockedPlaceIdList = atom((get) => {
-  const places = get($Places);
-  return CONFIG_PLACE_LIST.filter((c) => places[c.id].unlocked).map(
-    (c) => c.id
-  );
-});
+// export const $SelectedPlace = atom((get) => {
+//   const { selectedPlaceId } = get($Ui);
+//   return get($Place(selectedPlaceId));
+// });
 
-export const $Messengers = atom((get) => get($GameState).messengers);
+// export const $UnlockedPlaceIdList = atom((get) => {
+//   const places = get($Places);
+//   return CONFIG_PLACE_LIST.filter((c) => places[c.id].unlocked).map(
+//     (c) => c.id
+//   );
+// });
 
-// TODO will this work?
-export const $MessengerIdList = atom((get) => {
-  return Object.values(get($GameState).messengers).map(
-    (messenger) => messenger.id
-  );
-});
+// export const $Messengers = atom((get) => get($GameState).messengers);
 
-export const $Messenger = atomFamily((id: MessengerId) =>
-  atom((get) => get($Messengers)[id])
-);
+// // TODO will this work?
+// export const $MessengerIdList = atom((get) => {
+//   return Object.values(get($GameState).messengers).map(
+//     (messenger) => messenger.id
+//   );
+// });
 
-export const $SelectedMessenger = atom((get) => {
-  const { selectedMessengerId } = get($Ui);
-  return get($Messenger(selectedMessengerId));
-});
+// export const $Messenger = atomFamily((id: MessengerId) =>
+//   atom((get) => get($Messengers)[id])
+// );
+
+// export const $SelectedMessenger = atom((get) => {
+//   const { selectedMessengerId } = get($Ui);
+//   return get($Messenger(selectedMessengerId));
+// });

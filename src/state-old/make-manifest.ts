@@ -1,4 +1,4 @@
-import { Manifest } from "../types.ts";
+import { Manifest } from "../types-old.ts";
 import { CONFIG_MANIFESTS, type ManifestId } from "./config-checkpoint.ts";
 
 export function makeManifest({

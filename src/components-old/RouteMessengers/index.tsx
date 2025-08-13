@@ -5,7 +5,7 @@ import { $MessengerIds, $State, $Ui, setGameState } from "../../state/index.ts";
 import { buyMessengerCost } from "../../state/messenger.ts";
 import { addRandomMessenger } from "../../state/reducers/add-messenger.ts";
 import { setSelectedMessengerId } from "../../state/reducers/route.ts";
-import { type MessengerId, Page } from "../../types.ts";
+import { type MessengerId, Page } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { SelectedMessenger } from "./SelectedMessenger.tsx";
 

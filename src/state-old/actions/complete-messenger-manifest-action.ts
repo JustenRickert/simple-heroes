@@ -2,13 +2,13 @@ import {
   GameActionType,
   MessengerUpgradeType,
   type MessengerId,
-} from "../../types.ts";
+} from "../../types-old.ts";
 import { chance } from "../../util/chance.ts";
 import { deviationInt } from "../../util/deviation-int.ts";
 import { invariant } from "../../util/invariant.ts";
 import { randomFloat } from "../../util/random-float.ts";
 import { CONFIG_MANIFESTS } from "../config-checkpoint.ts";
-import { ManifestId } from "../../types.ts";
+import { ManifestId } from "../../types-old.ts";
 import { getGameState } from "../index.ts";
 import {
   messengerManifestExperienceGain,

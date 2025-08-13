@@ -6,7 +6,7 @@ import {
   Messenger,
   MessengerUpgradeType,
   Traveling,
-} from "../types.ts";
+} from "../types-old.ts";
 import { logistic } from "../util/logistic.ts";
 import { uniqueId } from "../util/unique-id.ts";
 import { CONFIG_CHECKPOINTS, CONFIG_MANIFESTS } from "./config-checkpoint.ts";

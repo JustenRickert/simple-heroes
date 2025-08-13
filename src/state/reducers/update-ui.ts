@@ -1,5 +1,5 @@
 import { mergeRight, DeepPartial } from "../../util/merge-right.ts";
-import { GameStateReducer, Ui } from "../../types.ts";
+import { GameStateReducer, Ui } from "../../types-old.ts";
 
 export function updateUi(ui: DeepPartial<Ui>): GameStateReducer {
   return (state) => {

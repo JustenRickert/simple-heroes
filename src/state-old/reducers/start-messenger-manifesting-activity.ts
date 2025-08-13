@@ -1,4 +1,4 @@
-import { GameStateReducer, MessengerId } from "../../types.ts";
+import { GameStateReducer, MessengerId } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { updateId } from "../../util/update-id.ts";
 import { ManifestId } from "../config-checkpoint.ts";

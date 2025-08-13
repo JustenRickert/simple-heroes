@@ -5,7 +5,7 @@ import {
   ManifestId,
   MessengerId,
   Page,
-} from "../../types.ts";
+} from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import {
   CONFIG_CHECKPOINTS,

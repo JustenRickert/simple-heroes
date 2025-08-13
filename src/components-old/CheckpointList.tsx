@@ -12,7 +12,7 @@ import {
   setGameState,
 } from "../state/index.ts";
 import { levelUpCheckpoint } from "../state/reducers/checkpoint-leveling.ts";
-import { CheckpointId, ManifestId } from "../types.ts";
+import { CheckpointId, ManifestId } from "../types-old.ts";
 import { messengerManifestSuccessChance } from "../state/messenger.ts";
 import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
 

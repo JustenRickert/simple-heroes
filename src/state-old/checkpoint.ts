@@ -1,4 +1,4 @@
-import type { Checkpoint, GameState } from "../types.ts";
+import type { Checkpoint, GameState } from "../types-old.ts";
 
 export function buyCheckpointCost(state: GameState) {
   const BASE = 100;

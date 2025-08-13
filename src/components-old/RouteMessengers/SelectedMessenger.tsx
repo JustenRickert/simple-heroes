@@ -4,7 +4,7 @@ import { useAtomValue } from "jotai";
 import { $Messenger, $Ui, setGameState } from "../../state/index.ts";
 import { levelUpExperienceCost } from "../../state/messenger.ts";
 import { levelUpMessenger } from "../../state/reducers/level-up-messenger.ts";
-import { MessengerUpgradeType, MessengerId } from "../../types.ts";
+import { MessengerUpgradeType, MessengerId } from "../../types-old.ts";
 import { MessengerActivity } from "../MessengerActivity.tsx";
 
 function MessengerLeveling({ id }: { id: MessengerId }) {

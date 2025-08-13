@@ -1,7 +1,8 @@
 import { CONFIG_PLACE_LIST } from "../../places/config.ts";
 import { levelUpExperienceCost } from "../../state/messenger/level-up-experience-cost.ts";
-import { GameState, GameStateReducer, MessengerId } from "../../types.ts";
+import { GameState, GameStateReducer, MessengerId } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
+import { randomInt } from "../../util/random-int.ts";
 import { sample } from "../../util/sample.ts";
 import { setById } from "../../util/set-by-id.ts";
 
@@ -15,6 +16,10 @@ function rollTerrainAdaptation(state: GameState) {
   };
 }
 
+function rollEnergyIncrement() {
+  return randomInt(1, 2);
+}
+
 export function levelUpMessenger(messengerId: MessengerId): GameStateReducer {
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
@@ -22,6 +27,7 @@ export function levelUpMessenger(messengerId: MessengerId): GameStateReducer {
     invariant(messenger.experience >= experience);
     messenger.level += 1;
     messenger.experience -= experience;
+    messenger.energyMax += rollEnergyIncrement();
     if (messenger.level === 3) {
       messenger.terrainAdaptation = rollTerrainAdaptation(state);
     }

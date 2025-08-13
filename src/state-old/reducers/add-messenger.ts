@@ -1,4 +1,4 @@
-import { GameStateReducer, Messenger } from "../../types.ts";
+import { GameStateReducer, Messenger } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { buyMessengerCost, makeMessenger } from "../messenger.ts";
 

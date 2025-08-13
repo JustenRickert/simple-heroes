@@ -7,7 +7,7 @@ import {
   setGameState,
 } from "../../state/index.ts";
 import { updateUi } from "../../state/reducers/update-ui.ts";
-import { MessengerId } from "../../types.ts";
+import { MessengerId } from "../../types-old.ts";
 import { styles } from "../../util/styles.ts";
 
 function SideNavItem({ messengerId }: { messengerId: MessengerId }) {

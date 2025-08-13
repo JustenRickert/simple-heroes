@@ -4,7 +4,7 @@ import {
   type GameState,
   ManifestId,
   Page,
-} from "../types.ts";
+} from "../types-old.ts";
 import { makeRecord } from "../util/make-record.ts";
 import { CONFIG_MANIFEST_LIST } from "./config-checkpoint.ts";
 import { LOCAL_STORAGE_KEY } from "./constant.ts";

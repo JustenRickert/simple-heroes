@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { interval } from "rxjs";
 
 import {
-  messengerActivityDurationJob,
-  messengerActivityDurationRace,
-  messengerActivityDurationTravel,
+  activityDurationJob,
+  activityDurationRace,
+  activityDurationTravel,
 } from "../../state/messenger/activity-duration.ts";
-import { ActivityType, Messenger } from "../../types.ts";
+import { ActivityType, Messenger } from "../../types-old.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { NearbyActivityList } from "./NearbyActivityList.tsx";
 
@@ -32,7 +32,7 @@ export function MessengerActivity({ messenger }: { messenger: Messenger }) {
   switch (messenger.activity.type) {
     case ActivityType.Job: {
       const since = Date.now() - messenger.activity.startTime;
-      const duration = messengerActivityDurationJob(messenger);
+      const duration = activityDurationJob(messenger);
       return (
         <>
           <p>Working</p>
@@ -42,7 +42,7 @@ export function MessengerActivity({ messenger }: { messenger: Messenger }) {
     }
     case ActivityType.Race: {
       const since = Date.now() - messenger.activity.startTime;
-      const duration = messengerActivityDurationRace(messenger);
+      const duration = activityDurationRace(messenger);
       return (
         <>
           <p>
@@ -65,7 +65,7 @@ export function MessengerActivity({ messenger }: { messenger: Messenger }) {
     case ActivityType.Travel: {
       const { placeIdTo, startTime, activityName } = messenger.activity;
       const since = Date.now() - startTime;
-      const duration = messengerActivityDurationTravel(messenger);
+      const duration = activityDurationTravel(messenger);
       return (
         <>
           <p>

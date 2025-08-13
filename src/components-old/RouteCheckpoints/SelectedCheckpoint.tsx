@@ -9,7 +9,7 @@ import {
   setGameState,
 } from "../../state/index.ts";
 import { setSelectedManifestId } from "../../state/reducers/route.ts";
-import { Checkpoint, ManifestId } from "../../types.ts";
+import { Checkpoint, ManifestId } from "../../types-old.ts";
 
 function CheckpointManifestTable({ checkpoint }: { checkpoint: Checkpoint }) {
   const manifests = useAtomValue($ManifestListByCheckpoint(checkpoint.id));

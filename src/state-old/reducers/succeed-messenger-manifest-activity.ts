@@ -1,4 +1,4 @@
-import { GameStateReducer } from "../../types.ts";
+import { GameStateReducer } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { mergeRight } from "../../util/merge-right.ts";
 import { setId } from "../../util/set-id.ts";

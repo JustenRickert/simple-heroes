@@ -1,4 +1,9 @@
-import { ActivityName, ActivityType, PlaceId, TerrainType } from "../types.ts";
+import {
+  ActivityName,
+  ActivityType,
+  PlaceId,
+  TerrainType,
+} from "../types-old.ts";
 import { makeNameRecord, makeRecord } from "../util/make-record.ts";
 
 export type ConfigActivityJob = {
@@ -13,11 +18,11 @@ export type ConfigActivityJob = {
 export type ConfigActivityRace = {
   type: ActivityType.Race;
   name: ActivityName;
-  // TODO(!)
-  // ccostost: number
-  level: number;
-  energy: number;
+  //
+  cost: number;
   duration: number;
+  energy: number;
+  level: number;
   placeId: PlaceId;
   placeIdTo: PlaceId;
 };
@@ -81,8 +86,9 @@ export const CONFIG_PLACE_LIST: ConfigPlace[] = [
         placeId: PlaceId.Downtown,
         placeIdTo: PlaceId.Uptown,
         type: ActivityType.Race,
+        cost: 10,
         energy: 3,
-        duration: 25e3,
+        duration: 15e3,
         level: 1,
       },
     ]),
@@ -98,6 +104,16 @@ export const CONFIG_PLACE_LIST: ConfigPlace[] = [
         energy: 2,
         duration: 18e3,
         level: 2,
+      },
+      {
+        type: ActivityType.Race,
+        name: "Gravel Grinder",
+        cost: 50,
+        duration: 35e3,
+        energy: 8,
+        level: 3,
+        placeId: PlaceId.Uptown,
+        placeIdTo: PlaceId.Luce,
       },
     ]),
   },

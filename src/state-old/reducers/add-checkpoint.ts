@@ -1,4 +1,4 @@
-import { GameStateReducer } from "../../types.ts";
+import { GameStateReducer } from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { updateId } from "../../util/update-id.ts";
 import { CONFIG_CHECKPOINT_LIST } from "../config-checkpoint.ts";

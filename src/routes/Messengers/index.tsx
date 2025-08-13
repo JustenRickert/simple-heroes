@@ -5,7 +5,7 @@ import { useAtomValue } from "jotai";
 import { $SelectedMessenger, setGameState } from "../../state/index.ts";
 import { levelUpExperienceCost } from "../../state/messenger/level-up-experience-cost.ts";
 import { levelUpMessenger } from "../../state/reducers/level-up-messenger.ts";
-import { Messenger } from "../../types.ts";
+import { Messenger } from "../../types-old.ts";
 import { MessengerActivity } from "./MessengerActivity.tsx";
 import { MessengersSideNav } from "./MessengersSideNav.tsx";
 
@@ -14,14 +14,16 @@ function MessengerUpgrade({ messenger }: { messenger: Messenger }) {
     setGameState(levelUpMessenger(messenger.id));
   };
 
+  const cost = levelUpExperienceCost(messenger);
+
   return (
     <div>
       <button
         type="button"
-        disabled={messenger.experience < levelUpExperienceCost(messenger)}
+        disabled={messenger.experience < cost}
         onClick={() => handleLevelup()}
       >
-        level up
+        level up ({cost})
       </button>
     </div>
   );
@@ -43,9 +45,7 @@ function SelectedMessenger() {
       <p>
         Energy {messenger.energy}/{messenger.energyMax}
       </p>
-      <p>
-        ${messenger.money}, {messenger.experience} exp
-      </p>
+      <p>{messenger.experience} exp</p>
 
       <MessengerActivity messenger={messenger} />
     </section>

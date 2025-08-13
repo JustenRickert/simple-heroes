@@ -2,7 +2,7 @@ import { Box, Button, Text } from "@mantine/core";
 import { useAtomValue } from "jotai";
 
 import { $Points, setGameState } from "../state/index.ts";
-import { GameStateReducer } from "../types.ts";
+import { GameStateReducer } from "../types-old.ts";
 
 function addPoints(points: number): GameStateReducer {
   return (state) => {

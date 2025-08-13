@@ -1,6 +1,6 @@
 import { EMPTY, Observable } from "rxjs";
 
-import { GameState } from "../../types.ts";
+import { GameState } from "../../types-old.ts";
 
 // function unlockCheckpoint(checkpointId: CheckpointId) {
 //   return (state: GameState): GameState => {

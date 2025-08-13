@@ -1,4 +1,4 @@
-import { ActivityType, Messenger, PlaceId } from "../../types.ts";
+import { ActivityType, Messenger, PlaceId } from "../../types-old.ts";
 import { uniqueId } from "../../util/unique-id.ts";
 
 export function makeMessenger(): Messenger {

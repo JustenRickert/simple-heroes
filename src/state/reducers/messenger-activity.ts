@@ -9,19 +9,19 @@ import {
   ActivityRest,
   ActivityTravel,
   ActivityType,
+  GameNotification,
+  GameNotificationType,
   GameState,
   GameStateReducer,
   MessengerId,
-  GameNotificationType,
-  GameNotification,
-} from "../../types.ts";
-import { chance } from "../../util/chance.ts";
+} from "../../types-old.ts";
 import { clamp } from "../../util/clamp.ts";
 import { deviationInt } from "../../util/deviation-int.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { uniqueId } from "../../util/unique-id.ts";
 import { updateById } from "../../util/update-by-id.ts";
+import { raceWinChance } from "../messenger/race-win-chance.ts";
 
 export function incrementMessengerActivityRest(
   messengerId: MessengerId
@@ -83,6 +83,8 @@ export function setMessengerActivityRace(
   const messenger = state.messengers[messengerId];
   const energy = messenger.energy - config.energy;
   invariant(energy >= 0, "Can't go negative energy");
+  const money = state.money - config.cost;
+  invariant(money >= 0, "No negative money", { money: state.money, config });
   const activity: ActivityRace = {
     name: config.name,
     type: ActivityType.Race,
@@ -91,6 +93,7 @@ export function setMessengerActivityRace(
   };
   return {
     ...state,
+    money,
     messengers: setById(
       {
         ...messenger,
@@ -109,6 +112,9 @@ export function setMessengerActivityTravelFor(
   config: ConfigActivity,
   state: GameState
 ): GameState {
+  const travelMoney = config.type === ActivityType.Race ? config.cost : 0;
+  const money = state.money - travelMoney;
+  invariant(money >= 0);
   const messenger = state.messengers[messengerId];
   const activity: ActivityTravel = {
     type: ActivityType.Travel,
@@ -116,9 +122,11 @@ export function setMessengerActivityTravelFor(
     placeId: messenger.activity.placeId,
     placeIdTo: config.placeId,
     activityName: config.name,
+    travelMoney,
   };
   return {
     ...state,
+    money,
     messengers: setById(
       {
         ...messenger,
@@ -129,6 +137,7 @@ export function setMessengerActivityTravelFor(
   };
 }
 
+// Probably didn't need this variant behavior :sigh:
 export function setMessengerActivity(
   messengerId: MessengerId,
   config: ConfigActivity
@@ -171,8 +180,7 @@ export function completeMessengerActivityRace(
       0.1
     );
 
-    // TODO configured win chance?
-    const won = chance(0.1);
+    const won = raceWinChance(messenger, config);
     if (won) {
       messenger.activity = {
         type: ActivityType.Rest,
@@ -254,10 +262,10 @@ export function completeMessengerActivityJob(
     );
     return {
       ...state,
+      money: state.money + money,
       messengers: setById(
         {
           ...messenger,
-          money: messenger.money + money,
           experience: messenger.experience + experience,
           activity: nextActivity,
         },

@@ -2,7 +2,7 @@ import {
   GameStateReducer,
   MessengerId,
   MessengerUpgradeType,
-} from "../../types.ts";
+} from "../../types-old.ts";
 import { invariant } from "../../util/invariant.ts";
 import { sample } from "../../util/sample.ts";
 import { setId } from "../../util/set-id.ts";

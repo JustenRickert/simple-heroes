@@ -1,7 +1,7 @@
 import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 
-import { CheckpointId, GameState, MessengerId } from "../types.ts";
+import { CheckpointId, GameState, MessengerId } from "../types-old.ts";
 import { invariant } from "../util/invariant.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { MANIFEST_IDS_BY_CHECKPOINT, ManifestId } from "./config-checkpoint.ts";

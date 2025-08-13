@@ -1,4 +1,4 @@
-import { GameStateReducer, GameNotification } from "../../types.ts";
+import { GameStateReducer, GameNotification } from "../../types-old.ts";
 
 export function addNotification(
   ...notifications: GameNotification[]

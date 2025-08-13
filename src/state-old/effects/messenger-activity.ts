@@ -9,7 +9,7 @@ import {
   tap,
 } from "rxjs";
 
-import { GameActionType, type GameState } from "../../types.ts";
+import { GameActionType, type GameState } from "../../types-old.ts";
 import { deviatingTimer } from "../../util/deviating-timer.ts";
 import { pipe } from "../../util/pipe.ts";
 import { uniqueId } from "../../util/unique-id.ts";

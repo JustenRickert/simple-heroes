@@ -1,4 +1,4 @@
-import { CheckpointId, ManifestId } from "../types.ts";
+import { CheckpointId, ManifestId } from "../types-old.ts";
 import { makeRecord } from "../util/make-record.ts";
 
 export interface ConfigManifest {

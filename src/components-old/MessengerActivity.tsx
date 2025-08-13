@@ -16,7 +16,7 @@ import {
   messengerManifestSuccessChance,
 } from "../state/messenger.ts";
 import { startMessengerManifestingActivity } from "../state/reducers/start-messenger-manifesting-activity.ts";
-import { MessengerId, ManifestId } from "../types.ts";
+import { MessengerId, ManifestId } from "../types-old.ts";
 
 function ManifestItem({
   id,

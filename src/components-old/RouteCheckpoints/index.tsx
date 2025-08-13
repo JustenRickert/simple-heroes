@@ -10,7 +10,7 @@ import {
 } from "../../state/index.ts";
 import { addNextCheckpoint } from "../../state/reducers/add-checkpoint.ts";
 import { setSelectedCheckpointId } from "../../state/reducers/route.ts";
-import { Checkpoint } from "../../types.ts";
+import { Checkpoint } from "../../types-old.ts";
 import { SelectedCheckpoint } from "./SelectedCheckpoint.tsx";
 
 function CheckpointLink({ checkpoint }: { checkpoint: Checkpoint }) {

@@ -10,14 +10,14 @@ import {
   timer,
 } from "rxjs";
 
-import { ActivityType, GameState } from "../../types.ts";
+import { ActivityType, GameState } from "../../types-old.ts";
 import { deviatingTimer } from "../../util/deviating-timer.ts";
 import { setGameState } from "../index.ts";
 import {
-  messengerActivityDurationJob,
-  messengerActivityDurationRace,
-  messengerActivityDurationRest,
-  messengerActivityDurationTravel,
+  activityDurationJob,
+  activityDurationRace,
+  activityDurationRest,
+  activityDurationTravel,
 } from "../messenger/activity-duration.ts";
 import {
   completeMessengerActivityJob,
@@ -25,6 +25,8 @@ import {
   completeMessengerActivityTravel,
   incrementMessengerActivityRest,
 } from "../reducers/messenger-activity.ts";
+import { pipe } from "../../util/pipe.ts";
+import { incrementMoney } from "../reducers/increment-money.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -39,7 +41,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
               const now = Date.now();
               const { startTime } = messenger.activity;
               const since = now - startTime;
-              const duration = messengerActivityDurationJob(messenger);
+              const duration = activityDurationJob(messenger);
               return timer(duration - since).pipe(
                 tap(() => {
                   setGameState(completeMessengerActivityJob(messenger.id));
@@ -47,7 +49,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
               );
             }
             case ActivityType.Rest: {
-              const duration = messengerActivityDurationRest(messenger);
+              const duration = activityDurationRest(messenger);
               if (messenger.energy === messenger.energyMax) return EMPTY;
               return timer(duration).pipe(
                 tap(() => {
@@ -59,8 +61,8 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
               const now = Date.now();
               const { startTime } = messenger.activity;
               const since = now - startTime;
-              const duration = messengerActivityDurationRace(messenger);
-              return deviatingTimer(duration - since).pipe(
+              const duration = activityDurationRace(messenger);
+              return deviatingTimer(duration - since, 0.25).pipe(
                 tap(() => {
                   // TODO chance to win?
                   // chance(0.1);
@@ -70,12 +72,17 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
             }
             case ActivityType.Travel: {
               const now = Date.now();
-              const { startTime } = messenger.activity;
+              const { startTime, travelMoney } = messenger.activity;
               const since = now - startTime;
-              const duration = messengerActivityDurationTravel(messenger);
+              const duration = activityDurationTravel(messenger);
               return timer(duration - since).pipe(
                 tap(() => {
-                  setGameState(completeMessengerActivityTravel(messenger.id));
+                  setGameState(
+                    pipe(
+                      incrementMoney(travelMoney ?? 0),
+                      completeMessengerActivityTravel(messenger.id)
+                    )
+                  );
                 })
               );
             }

@@ -13,7 +13,7 @@ import {
   timeInterval,
 } from "rxjs";
 
-import { GameState } from "../../types.ts";
+import { GameState } from "../../types-old.ts";
 import { deviatingTimer } from "../../util/deviating-timer.ts";
 import { shallowEquals } from "../../util/shallow-equals.ts";
 import { CONFIG_MANIFESTS } from "../config-checkpoint.ts";

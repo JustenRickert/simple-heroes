@@ -8,7 +8,7 @@ import {
   setGameState,
 } from "../state/index.ts";
 import { setSelectedMessengerId } from "../state/reducers/route.ts";
-import type { MessengerId, Messenger as MessengerItem } from "../types.ts";
+import type { MessengerId, Messenger as MessengerItem } from "../types-old.ts";
 
 const MessengerItem = memo(function ({ id }: { id: MessengerId }) {
   console.log("huh?");

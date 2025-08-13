@@ -1,60 +1,68 @@
 import { useAtomValue } from "jotai";
 
-import { MessengersRoute } from "./routes/Messengers/index.tsx";
-import { PlacesRoute } from "./routes/Places/index.tsx";
-import { $Ui, setGameState } from "./state/index.ts";
-import { RouteId } from "./types.ts";
-import { updateUi } from "./state/reducers/update-ui.ts";
-import { styles } from "./util/styles.ts";
+import { $Money, setGameState } from "./state/index.ts";
+import { incrementMoney } from "./state/reducers/increment-money.ts";
 
-function RouteNav() {
-  const ui = useAtomValue($Ui);
-  const routes = [RouteId.Messengers, RouteId.Places];
+// function RouteNav() {
+//   const ui = useAtomValue($Ui);
+//   const routes = [RouteId.Messengers, RouteId.Places];
+//   return (
+//     <nav className="route-nav">
+//       {routes.map((routeId) => (
+//         <a
+//           tabIndex={0}
+//           className={styles({
+//             selected: ui.routeId === routeId,
+//           })}
+//           key={routeId}
+//           onClick={() =>
+//             setGameState(
+//               updateUi({
+//                 routeId,
+//               })
+//             )
+//           }
+//         >
+//           {routeId}
+//         </a>
+//       ))}
+//     </nav>
+//   );
+// }
+
+// function Route() {
+//   const ui = useAtomValue($Ui);
+//   switch (ui.routeId) {
+//     case RouteId.Messengers:
+//       return <MessengersRoute />;
+//     case RouteId.Places:
+//       return <PlacesRoute />;
+//   }
+// }
+
+export function Money() {
+  const money = useAtomValue($Money);
   return (
-    <nav className="route-nav">
-      {routes.map((routeId) => (
-        <a
-          tabIndex={0}
-          className={styles({
-            selected: ui.routeId === routeId,
-          })}
-          key={routeId}
-          onClick={() =>
-            setGameState(
-              updateUi({
-                routeId,
-              })
-            )
-          }
-        >
-          {routeId}
-        </a>
-      ))}
-    </nav>
+    <div className="header-stats">
+      <p>${money}</p>
+      <button type="button" onClick={() => setGameState(incrementMoney(1))}>
+        More
+      </button>
+    </div>
   );
-}
-
-function Route() {
-  const ui = useAtomValue($Ui);
-  switch (ui.routeId) {
-    case RouteId.Messengers:
-      return <MessengersRoute />;
-    case RouteId.Places:
-      return <PlacesRoute />;
-  }
 }
 
 export function App() {
   return (
-    <div>
+    <>
       <header>
-        <h1>The Game</h1>
-        <RouteNav />
+        <div>
+          <h1>The Game</h1>
+        </div>
       </header>
-
-      <div className="route">
-        <Route />
+      <div>
+        <Money />
       </div>
-    </div>
+    </>
   );
 }
