@@ -1,7 +1,14 @@
 import { atom, createStore } from "jotai";
-import { GameState } from "../types-old.ts";
+import { atomFamily } from "jotai/utils";
+import { Subject } from "rxjs";
+import { GameState, MessengerId } from "../types.ts";
+import { keys } from "../util/keys.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { makeDefaultState } from "./default-state.ts";
+import {
+  activityDurationRange,
+  activityMoneyRange,
+} from "./player/activity.ts";
 
 export const LOCAL_STORAGE_KEY = "state";
 
@@ -20,6 +27,16 @@ function makeInitialState() {
   return makeDefaultState();
 }
 
+const STATE$ = new Subject<GameState>();
+
+export function getGameStateSubject() {
+  return STATE$;
+}
+
+export function getGameStateStream() {
+  return STATE$.asObservable();
+}
+
 export const $GameState = atom<GameState>(makeInitialState());
 
 console.log($GameState.init);
@@ -35,7 +52,25 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 
 export const $Money = atom((get) => get($GameState).money);
 
-// export const $Ui = atom((get) => get($GameState).ui);
+export const $Activity = atom((get) => get($GameState).activity);
+
+export const $Messengers = atom((get) => get($GameState).messengers);
+
+export const $MessengerIds = atom((get) => keys(get($Messengers)));
+
+export const $Messenger = atomFamily((id: MessengerId) =>
+  atom((get) => get($Messengers)[id])
+);
+
+export const $Ui = atom((get) => get($GameState).ui);
+
+export const $PlayerActivityMoneyRange = atom((get) =>
+  activityMoneyRange(get($GameState))
+);
+
+export const $PlayerActivityDurationRange = atom((get) =>
+  activityDurationRange(get($GameState))
+);
 
 // export const $Places = atom((get) => get($GameState).places);
 

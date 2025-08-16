@@ -1,0 +1,16 @@
+.route-messengers {
+  display: flex;
+}
+
+.messenger-overview {
+  margin: 0 0.5em;
+}
+
+.messenger-activity-card {
+  display: inline-block;
+
+  .stats-table {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}

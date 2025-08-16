@@ -1,0 +1,49 @@
+.route-activities {
+  margin: 0 1em;
+}
+
+.player-messenger {
+  width: 300px;
+}
+
+.player-messenger-content {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5em;
+}
+
+.player-messenger-stats {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-table {
+  border-radius: 5px;
+  background-color: #eeeeee;
+  padding: 0.25em;
+
+  th {
+    text-align: left;
+  }
+
+  td {
+    text-align: right;
+  }
+}
+
+.messenger-card-list-wrapper {
+  margin: 0.5em 0 0 0;
+}
+
+.messenger-card-list {
+  display: flex;
+  flex-flow: row wrap;
+
+  li {
+    margin: 0 0.5em 0.5em 0;
+  }
+}
+
+.messenger-list-item {
+  padding: 0.5em;
+}

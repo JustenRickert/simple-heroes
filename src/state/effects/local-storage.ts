@@ -1,10 +1,12 @@
-import { interval, type Observable, tap, withLatestFrom } from "rxjs";
+import { delay, Observable, tap, throttleTime } from "rxjs";
 import type { GameState } from "../../types-old.ts";
 
 export function makeLocalStorageEffect(state$: Observable<GameState>) {
-  return interval(5e3).pipe(
-    withLatestFrom(state$),
-    tap(([, state]) => {
+  const TIMEOUT = 15e3;
+  return state$.pipe(
+    delay(TIMEOUT),
+    throttleTime(TIMEOUT),
+    tap((state) => {
       localStorage.setItem("state", JSON.stringify(state));
     })
   );

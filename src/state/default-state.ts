@@ -1,10 +1,13 @@
-import { GameState } from "../types.ts";
+import { GameState, Route } from "../types.ts";
 
 export function makeDefaultState(): GameState {
   return {
     money: 0,
-    moneyActivity: {
-      lastTimestamp: Date.now(),
+    activity: null,
+    messengers: {},
+    ui: {
+      route: Route.Activities,
+      selectedMessengerId: "",
     },
   };
 }

@@ -9,24 +9,7 @@ import {
 import { ActivityType, Messenger } from "../../types-old.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { NearbyActivityList } from "./NearbyActivityList.tsx";
-
-function Timer({ duration }: { duration: number }) {
-  const [remaining, setRemaining] = useState(duration);
-  useEffect(() => {
-    setRemaining(duration);
-  }, [duration]);
-  useEffect(() => {
-    const start = Date.now();
-    const sub = interval(100).subscribe(() => {
-      const since = Date.now() - start;
-      setRemaining(duration - since);
-    });
-    return () => {
-      sub.unsubscribe();
-    };
-  }, [duration]);
-  return formatTime(remaining);
-}
+import { Timer } from "../../components/Timer.tsx";
 
 export function MessengerActivity({ messenger }: { messenger: Messenger }) {
   switch (messenger.activity.type) {

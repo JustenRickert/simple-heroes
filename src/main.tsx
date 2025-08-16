@@ -2,11 +2,13 @@ import "./index.css";
 
 import { Provider as JotaiProvider } from "jotai";
 import { createRoot } from "react-dom/client";
-import { merge, Subject } from "rxjs";
+import { merge } from "rxjs";
 
 import { App } from "./app.tsx";
-import { $GameState, STORE } from "./state/index.ts";
-import { GameState } from "./types-old.ts";
+import { makeActivityEffect } from "./state/effects/make-activity-effect.ts";
+import { $GameState, getGameStateSubject, STORE } from "./state/index.ts";
+import { makeMessengerActivityEffect } from "./state/effects/make-messenger-activity-effect.ts";
+import { makeLocalStorageEffect } from "./state/effects/local-storage.ts";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
 
@@ -16,13 +18,13 @@ root.render(
   </JotaiProvider>
 );
 
-export const state$ = new Subject<GameState>();
+const state$ = getGameStateSubject();
 
-const sub = merge().subscribe();
-// makeLocalStorageEffect(state$),
-// makeMessengerActivityEffect(state$),
-// makeCheckpointEffect(state$),
-// makeCheckpointManifestsEffect(state$)
+const sub = merge(
+  makeLocalStorageEffect(state$),
+  makeActivityEffect(state$),
+  makeMessengerActivityEffect(state$)
+).subscribe();
 
 state$.next(STORE.get($GameState));
 STORE.sub($GameState, () => {

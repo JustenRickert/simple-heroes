@@ -1,62 +1,95 @@
+import { useAtomValue } from "jotai";
+import {
+  $MessengerIds,
+  $Messengers,
+  $Ui,
+  setGameState,
+} from "../../state/index.ts";
+import { invariant } from "../../util/invariant.ts";
+import {
+  Messenger,
+  MessengerActivity,
+  MessengerActivityType,
+  MessengerId,
+  Route,
+} from "../../types.ts";
+import { updateUi } from "../../state/reducers/update-ui.ts";
+import { Progress } from "../Activities/Progress.tsx";
+import { formatTime } from "../../util/format-time.ts";
+
 import "./index.css";
 
-import { useAtomValue } from "jotai";
-
-import { $SelectedMessenger, setGameState } from "../../state/index.ts";
-import { levelUpExperienceCost } from "../../state/messenger/level-up-experience-cost.ts";
-import { levelUpMessenger } from "../../state/reducers/level-up-messenger.ts";
-import { Messenger } from "../../types-old.ts";
-import { MessengerActivity } from "./MessengerActivity.tsx";
-import { MessengersSideNav } from "./MessengersSideNav.tsx";
-
-function MessengerUpgrade({ messenger }: { messenger: Messenger }) {
-  const handleLevelup = () => {
-    setGameState(levelUpMessenger(messenger.id));
-  };
-
-  const cost = levelUpExperienceCost(messenger);
-
+function MessengerActivityStatsTable({
+  activity,
+}: {
+  activity: MessengerActivity;
+}) {
+  invariant(activity.type === MessengerActivityType.Generation);
   return (
-    <div>
-      <button
-        type="button"
-        disabled={messenger.experience < cost}
-        onClick={() => handleLevelup()}
-      >
-        level up ({cost})
-      </button>
+    <table className="stats-table">
+      <tbody>
+        <tr>
+          <th>Time</th>
+          <td>{formatTime(activity.duration)}</td>
+        </tr>
+        <tr>
+          <th>Money</th>
+          <td>${activity.money}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function MessengerActivityCard({ messenger }: { messenger: Messenger }) {
+  return (
+    <div className="card messenger-activity-card">
+      <MessengerActivityStatsTable activity={messenger.activity} />
+      <Progress activity={messenger.activity} />
     </div>
   );
 }
 
-function SelectedMessenger() {
-  const messenger = useAtomValue($SelectedMessenger);
-
+function MessengerOverview({ id }: { id: MessengerId }) {
+  const messengers = useAtomValue($Messengers);
+  const messenger = messengers[id];
   return (
-    <section>
-      <h3>{messenger.id}</h3>
-      <p>level {messenger.level}</p>
-
-      <h4>Upgrades</h4>
-      <MessengerUpgrade messenger={messenger} />
-
-      <h4>Stats</h4>
-      <p>{messenger.activity.placeId}</p>
-      <p>
-        Energy {messenger.energy}/{messenger.energyMax}
-      </p>
-      <p>{messenger.experience} exp</p>
-
-      <MessengerActivity messenger={messenger} />
+    <section className="messenger-overview">
+      <h2>{messenger.id.slice(10)}</h2>
+      <MessengerActivityCard messenger={messenger} />
     </section>
   );
 }
 
-export function MessengersRoute() {
+function SideNav() {
+  const messengerIds = useAtomValue($MessengerIds);
   return (
-    <>
-      <MessengersSideNav />
-      <SelectedMessenger />
-    </>
+    <nav className="side-nav">
+      <a
+        onClick={() =>
+          setGameState(
+            updateUi({
+              route: Route.Activities,
+            })
+          )
+        }
+      >
+        &lt; Activities
+      </a>
+      {messengerIds.map((id) => (
+        <a>{id.slice(10)}</a>
+      ))}
+    </nav>
+  );
+}
+
+export function RouteMessengers() {
+  const ui = useAtomValue($Ui);
+  invariant(ui.selectedMessengerId, "Should have selectedMessengerId(?)");
+  return (
+    <div className="route-messengers">
+      <SideNav />
+      <MessengerOverview id={ui.selectedMessengerId} />
+    </div>
   );
 }

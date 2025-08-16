@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai";
 
 import {
   $Messenger,
-  $MessengerIdList,
+  $MessengerIds,
   $Ui,
   setGameState,
 } from "../../state/index.ts";
@@ -35,7 +35,7 @@ function SideNavItem({ messengerId }: { messengerId: MessengerId }) {
 }
 
 export function MessengersSideNav() {
-  const messengerIds = useAtomValue($MessengerIdList);
+  const messengerIds = useAtomValue($MessengerIds);
   return (
     <nav className="side-nav">
       {messengerIds.map((id) => (
