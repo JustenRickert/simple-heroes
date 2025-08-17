@@ -1,12 +1,19 @@
-import { GameStateReducer, MessengerId } from "../../types.ts";
-import { invariant } from "../../util/invariant.ts";
-import { randomInt } from "../../util/random-int.ts";
-import { setById } from "../../util/set-by-id.ts";
-import { nextMessengerCost } from "../messenger/cost.ts";
+import { identity } from "rxjs";
+import { nextMessengerCost } from "../../messenger/cost.ts";
 import {
   makeMessenger,
   makeMessengerActivityGeneration,
-} from "../messenger/make.ts";
+  makeMessengerActivityPlace,
+} from "../../messenger/make.ts";
+import { ConfigPlaceActivity } from "../../places/config.ts";
+import {
+  GameStateReducer,
+  MessengerActivityType,
+  MessengerId,
+} from "../../types.ts";
+import { invariant } from "../../util/invariant.ts";
+import { randomInt } from "../../util/random-int.ts";
+import { setById } from "../../util/set-by-id.ts";
 
 export function addMessenger(): GameStateReducer {
   return (state) => {
@@ -26,6 +33,9 @@ export function stepGenerationActivity(
   messengerId: MessengerId,
   steps = 1
 ): GameStateReducer {
+  if (steps === 0) return identity;
+
+  // TODO more dynamic money amount
   const MONEY_LOW = steps * 3;
   const MONEY_HIGH = steps * 7;
 
@@ -36,6 +46,35 @@ export function stepGenerationActivity(
     return {
       ...state,
       money,
+      messengers: setById(messenger, state.messengers),
+    };
+  };
+}
+
+export function startMessengerActivityPlace(
+  messengerId: MessengerId,
+  config: ConfigPlaceActivity
+): GameStateReducer {
+  return (state) => {
+    const messenger = { ...state.messengers[messengerId] };
+    messenger.activity = makeMessengerActivityPlace(config);
+    return {
+      ...state,
+      messengers: setById(messenger, state.messengers),
+    };
+  };
+}
+
+export function completeMessengerActivityPlace(
+  messengerId: MessengerId
+): GameStateReducer {
+  return (state) => {
+    const messenger = { ...state.messengers[messengerId] };
+    invariant(messenger.activity.type === MessengerActivityType.Place);
+    messenger.experience += messenger.activity.experience;
+    messenger.activity = makeMessengerActivityGeneration();
+    return {
+      ...state,
       messengers: setById(messenger, state.messengers),
     };
   };

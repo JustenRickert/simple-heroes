@@ -1,5 +1,8 @@
+import "./index.css";
+
 import { useEffect, useRef } from "react";
-import { invariant } from "../../util/invariant.ts";
+
+import { invariant } from "../util/invariant.ts";
 
 export function Progress({
   activity,
@@ -16,6 +19,7 @@ export function Progress({
     const since = Date.now() - activity.startTime;
 
     const div = document.createElement("div");
+    div.style.width = 100 * (since / activity.duration) + "%";
     div.style.animation = `${activity.duration - since}ms linear load-progress-bar 1`;
 
     parent.appendChild(div);

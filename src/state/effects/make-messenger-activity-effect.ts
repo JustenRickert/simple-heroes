@@ -12,8 +12,16 @@ import {
 
 import { GameState, MessengerActivityType } from "../../types.ts";
 import { setGameState } from "../index.ts";
-import { stepGenerationActivity } from "../reducers/messengers.ts";
+import {
+  completeMessengerActivityPlace,
+  stepGenerationActivity,
+} from "../reducers/messengers.ts";
 import { invariant } from "../../util/invariant.ts";
+import {
+  MESSENGER_ACTIVITY_DURATION_MAX,
+  MESSENGER_ACTIVITY_DURATION_MIN,
+} from "../../messenger/make.ts";
+import { pipe } from "../../util/pipe.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -23,6 +31,10 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
       messenger$.pipe(
         distinctUntilChanged(),
         switchMap((messenger) => {
+          const generationDurationAvg =
+            (MESSENGER_ACTIVITY_DURATION_MAX +
+              MESSENGER_ACTIVITY_DURATION_MIN) /
+            2;
           switch (messenger.activity.type) {
             case MessengerActivityType.Generation: {
               const since = Date.now() - messenger.activity.startTime;
@@ -31,7 +43,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                 tap(({ interval }) => {
                   const steps = Math.max(
                     1,
-                    Math.floor(interval / messenger.activity.durationAvg)
+                    Math.floor(interval / generationDurationAvg)
                   );
                   if (steps !== 1)
                     console.warn("non zero value seen", {
@@ -44,7 +56,29 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                 })
               );
             }
-            case MessengerActivityType.Race:
+            case MessengerActivityType.Place: {
+              const since = Date.now() - messenger.activity.startTime;
+              const timeout = messenger.activity.duration - since;
+              return timer(timeout).pipe(
+                timeInterval(),
+                tap(({ interval }) => {
+                  const steps = Math.floor(
+                    (interval - timeout) / generationDurationAvg
+                  );
+                  if (steps > 0)
+                    console.warn(
+                      "fitting in some extra generations after a MessengerActivityPlace event",
+                      { steps, messenger, interval, timeout }
+                    );
+                  setGameState(
+                    pipe(
+                      completeMessengerActivityPlace(messenger.id),
+                      stepGenerationActivity(messenger.id, steps)
+                    )
+                  );
+                })
+              );
+            }
           }
           throw new Error("not impl");
         })

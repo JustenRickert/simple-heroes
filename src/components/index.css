@@ -1,0 +1,16 @@
+.progress-bar {
+  height: 3px;
+  width: 100%;
+
+  & > div {
+    height: 100%;
+    background-color: gray;
+    border-radius: 0 0 5px 5px;
+  }
+}
+
+@keyframes load-progress-bar {
+  100% {
+    width: 100%;
+  }
+}

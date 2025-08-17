@@ -1,7 +1,7 @@
-import { GameState } from "../../types.ts";
+import { GameState } from "../types.ts";
 
 const BASE = 25;
-const RATE = 2.5;
+const RATE = 99;
 
 export function nextMessengerCost(state: GameState) {
   const count = Object.keys(state.messengers).length;

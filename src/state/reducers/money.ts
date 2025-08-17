@@ -1,10 +1,10 @@
-import { GameStateReducer } from "../../types.ts";
-import { invariant } from "../../util/invariant.ts";
-import { randomInt } from "../../util/random-int.ts";
 import {
   activityDurationRange,
   activityMoneyRange,
-} from "../player/activity.ts";
+} from "../../player/activity.ts";
+import { GameStateReducer } from "../../types.ts";
+import { invariant } from "../../util/invariant.ts";
+import { randomInt } from "../../util/random-int.ts";
 
 export function setActivity(): GameStateReducer {
   return (state) => {

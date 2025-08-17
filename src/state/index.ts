@@ -1,14 +1,16 @@
 import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { Subject } from "rxjs";
+
+import {
+  activityDurationRange,
+  activityMoneyRange,
+} from "../player/activity.ts";
 import { GameState, MessengerId } from "../types.ts";
 import { keys } from "../util/keys.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { makeDefaultState } from "./default-state.ts";
-import {
-  activityDurationRange,
-  activityMoneyRange,
-} from "./player/activity.ts";
+import { invariant } from "../util/invariant.ts";
 
 export const LOCAL_STORAGE_KEY = "state";
 
@@ -62,6 +64,16 @@ export const $Messenger = atomFamily((id: MessengerId) =>
   atom((get) => get($Messengers)[id])
 );
 
+export const $SelectedMessenger = atom((get) => {
+  const { selectedMessengerId } = get($Ui);
+  invariant(
+    selectedMessengerId,
+    "There should be a selected messenger id basically as soon as there are messengers able to be selected"
+  );
+  const messengers = get($Messengers);
+  return messengers[selectedMessengerId];
+});
+
 export const $Ui = atom((get) => get($GameState).ui);
 
 export const $PlayerActivityMoneyRange = atom((get) =>
@@ -72,7 +84,7 @@ export const $PlayerActivityDurationRange = atom((get) =>
   activityDurationRange(get($GameState))
 );
 
-// export const $Places = atom((get) => get($GameState).places);
+export const $Places = atom((get) => get($GameState).places);
 
 // export const $Place = atomFamily((placeId: PlaceId) =>
 //   atom((get) => get($Places)[placeId])

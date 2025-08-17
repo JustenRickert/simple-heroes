@@ -14,7 +14,7 @@ import { setActivity } from "../../state/reducers/money.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { invariant } from "../../util/invariant.ts";
 import { tween } from "../../util/tween.ts";
-import { Progress } from "./Progress.tsx";
+import { Progress } from "../../components/Progress.tsx";
 
 const startingMoney = getGameState().money;
 
@@ -62,7 +62,7 @@ function Button() {
       disabled={Boolean(activity)}
       onClick={() => setGameState(setActivity())}
     >
-      Okay
+      Courier
     </button>
   );
 }

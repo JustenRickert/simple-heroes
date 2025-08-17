@@ -1,4 +1,4 @@
-import { GameState } from "../../types.ts";
+import { GameState } from "../types.ts";
 
 const DURATION_DEVIATION = 0.5;
 const DURATION_ACTIVITY = 3e3;

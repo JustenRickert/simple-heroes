@@ -1,52 +1,76 @@
 export type MessengerId = `messenger-${number}`;
 
+export enum PlaceId {
+  Downtown = "Downtown",
+  Uptown = "Uptown",
+  Midtown = "Midtown",
+}
+
+export type PlaceActivityName = string;
+
 export enum Route {
   Activities = "Activities",
   Messengers = "Messengers",
 }
 
+export type PlayerActivity = {
+  startTime: number;
+  duration: number;
+  money: number;
+};
+
 export enum MessengerActivityType {
   Generation = "GENERATION",
-  Race = "RACE",
+  Place = "PLACE",
 }
 
 export type MessengerActivityGeneration = {
   type: MessengerActivityType.Generation;
   startTime: number;
-  // TODO(?) computed duration range instead?
-  durationAvg: number;
   duration: number;
   money: number;
 };
 
-export type MessengerActivityRace = {
-  type: MessengerActivityType.Race;
+export type MessengerActivityPlace = {
+  type: MessengerActivityType.Place;
+  activityPlaceId: PlaceId;
+  activityName: PlaceActivityName;
   startTime: number;
-  durationAvg: number;
   duration: number;
+  experience: number;
 };
 
 export type MessengerActivity =
   | MessengerActivityGeneration
-  | MessengerActivityRace;
+  | MessengerActivityPlace;
 
 export type Messenger = {
   id: MessengerId;
   activity: MessengerActivity;
+  experience: number;
 };
+
+export enum MessengerPanelType {
+  Upgrades = "UPGRADES",
+  Places = "PLACES",
+}
 
 export type Ui = {
   route: Route;
   selectedMessengerId: "" | MessengerId;
+  selectedMessengerPanel: MessengerPanelType;
+  selectedPlaceId: PlaceId;
+};
+
+export type Place = {
+  id: PlaceId;
+  unlocked: boolean;
 };
 
 export type GameState = {
   money: number;
-  activity: null | {
-    startTime: number;
-    duration: number;
-    money: number;
-  };
+  activity: null | PlayerActivity;
+  places: Record<PlaceId, Place>;
   messengers: Record<MessengerId, Messenger>;
   ui: Ui;
 };

@@ -22,7 +22,6 @@
     "puppeteer": "npm:puppeteer@^24.10.0",
     "react": "npm:react@^19.1.0",
     "react-dom": "npm:react-dom@^19.1.0",
-    "reagraph": "npm:reagraph@^4.25.0",
     "rxjs": "npm:rxjs@^7.8.2",
     "ts-pattern": "npm:ts-pattern@^5.8.0",
     "typescript": "npm:typescript@^5.8.3",

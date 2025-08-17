@@ -7,11 +7,11 @@ import {
   $MessengerIds,
   setGameState,
 } from "../../state/index.ts";
-import { nextMessengerCost } from "../../state/messenger/cost.ts";
 import { addMessenger } from "../../state/reducers/messengers.ts";
 import { MessengerId, Route } from "../../types.ts";
-import { Progress } from "./Progress.tsx";
+import { Progress } from "../../components/Progress.tsx";
 import { updateUi } from "../../state/reducers/update-ui.ts";
+import { nextMessengerCost } from "../../messenger/cost.ts";
 
 function MessengerItem({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
