@@ -2,7 +2,7 @@ import { EMPTY, map, Observable, switchMap, tap, timer } from "rxjs";
 
 import { GameState } from "../../types.ts";
 import { setGameState } from "../index.ts";
-import { completeActivity } from "../reducers/money.ts";
+import { completeActivity } from "../reducers/player-messenger.ts";
 
 export function makeActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(

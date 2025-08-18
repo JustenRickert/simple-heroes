@@ -6,7 +6,7 @@ export const PLACE_ID_LIST = Object.values(PlaceId);
 export type ConfigPlaceActivity = {
   placeId: PlaceId;
   name: PlaceActivityName;
-  duration: number;
+  duration: [number, number]; // [min, max]
 };
 
 export type ConfigPlace = {
@@ -32,7 +32,7 @@ export const CONFIG_PLACE_LIST: ConfigPlace[] = [
     activities: makeNameRecordWithPlaceId(PlaceId.Downtown, [
       {
         name: "Downtown Alleycat",
-        duration: 30e3,
+        duration: [25e3, 35e3],
       },
     ]),
   },

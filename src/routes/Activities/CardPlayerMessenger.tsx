@@ -10,7 +10,7 @@ import {
   getGameStateStream,
   setGameState,
 } from "../../state/index.ts";
-import { setActivity } from "../../state/reducers/money.ts";
+import { setActivity } from "../../state/reducers/player-messenger.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { invariant } from "../../util/invariant.ts";
 import { tween } from "../../util/tween.ts";

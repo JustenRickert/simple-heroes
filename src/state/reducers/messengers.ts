@@ -1,5 +1,7 @@
 import { identity } from "rxjs";
+
 import { nextMessengerCost } from "../../messenger/cost.ts";
+import { levelUpExperienceCost } from "../../messenger/level-up-experience-cost.ts";
 import {
   makeMessenger,
   makeMessengerActivityGeneration,
@@ -42,7 +44,7 @@ export function stepGenerationActivity(
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
     const money = state.money + randomInt(MONEY_LOW, MONEY_HIGH);
-    messenger.activity = makeMessengerActivityGeneration();
+    messenger.activity = makeMessengerActivityGeneration(messengerId, state);
     return {
       ...state,
       money,
@@ -57,7 +59,7 @@ export function startMessengerActivityPlace(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
-    messenger.activity = makeMessengerActivityPlace(config);
+    messenger.activity = makeMessengerActivityPlace(messengerId, config, state);
     return {
       ...state,
       messengers: setById(messenger, state.messengers),
@@ -72,7 +74,21 @@ export function completeMessengerActivityPlace(
     const messenger = { ...state.messengers[messengerId] };
     invariant(messenger.activity.type === MessengerActivityType.Place);
     messenger.experience += messenger.activity.experience;
-    messenger.activity = makeMessengerActivityGeneration();
+    messenger.activity = makeMessengerActivityGeneration(messengerId, state);
+    return {
+      ...state,
+      messengers: setById(messenger, state.messengers),
+    };
+  };
+}
+
+export function levelUpMessenger(messengerId: MessengerId): GameStateReducer {
+  return (state) => {
+    const messenger = { ...state.messengers[messengerId] };
+    const experience = levelUpExperienceCost(messenger);
+    messenger.level += 1;
+    messenger.experience -= experience;
+    invariant(messenger.experience >= 0);
     return {
       ...state,
       messengers: setById(messenger, state.messengers),

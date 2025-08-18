@@ -54,21 +54,27 @@ function MessengerPanelPlacesSelectedPlace() {
     <div>
       <h4>{selectedPlaceId}</h4>
       <ul>
-        {CONFIG_ACTIVITY_LIST_BY_PLACE_ID[selectedPlaceId].map((activity) => (
-          <li key={activity.name}>
-            <button
-              disabled={disabled}
-              type="button"
-              onClick={() =>
-                setGameState(
-                  startMessengerActivityPlace(selectedMessengerId, activity)
-                )
-              }
-            >
-              {activity.name} (~{formatTime(activity.duration)})
-            </button>
-          </li>
-        ))}
+        {CONFIG_ACTIVITY_LIST_BY_PLACE_ID[selectedPlaceId].map((activity) => {
+          const [durationMin, durationMax] = activity.duration;
+          return (
+            <li key={activity.name}>
+              <button
+                disabled={disabled}
+                type="button"
+                onClick={() =>
+                  setGameState(
+                    startMessengerActivityPlace(selectedMessengerId, activity)
+                  )
+                }
+              >
+                {activity.name})
+              </button>
+              <span>
+                {formatTime(durationMin)}–{formatTime(durationMax)}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

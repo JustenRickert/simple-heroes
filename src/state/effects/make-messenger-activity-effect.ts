@@ -46,7 +46,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                     Math.floor(interval / generationDurationAvg)
                   );
                   if (steps !== 1)
-                    console.warn("non zero value seen", {
+                    console.warn("%s Non-zero value seen", new Date(), {
                       steps,
                       interval,
                       messenger,

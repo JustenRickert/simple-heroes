@@ -48,6 +48,7 @@ export type Messenger = {
   id: MessengerId;
   activity: MessengerActivity;
   experience: number;
+  level: number;
 };
 
 export enum MessengerPanelType {

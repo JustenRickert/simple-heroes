@@ -11,6 +11,8 @@ import { keys } from "../util/keys.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { makeDefaultState } from "./default-state.ts";
 import { invariant } from "../util/invariant.ts";
+import { mapRecord } from "../util/map-record.ts";
+import { makeMessenger } from "../messenger/make.ts";
 
 export const LOCAL_STORAGE_KEY = "state";
 
@@ -24,7 +26,12 @@ function makeInitialState() {
   const storedState = getStoredState();
   if (storedState) {
     const defaultState = makeDefaultState();
-    return withDefaults(storedState, defaultState);
+    const state = withDefaults(storedState, defaultState);
+    state.messengers = mapRecord(
+      (messenger) => withDefaults(messenger, makeMessenger()),
+      state.messengers
+    );
+    return state;
   }
   return makeDefaultState();
 }

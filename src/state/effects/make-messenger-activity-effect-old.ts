@@ -26,7 +26,7 @@ import {
   incrementMessengerActivityRest,
 } from "../reducers/messenger-activity.ts";
 import { pipe } from "../../util/pipe.ts";
-import { setActivity } from "../reducers/money.ts";
+import { setActivity } from "../reducers/player-messenger.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(

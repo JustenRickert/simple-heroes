@@ -1,4 +1,4 @@
-import { Messenger } from "../../types-old.ts";
+import { Messenger } from "../types.ts";
 
 const BASE = 10;
 const RATE = 0.5;

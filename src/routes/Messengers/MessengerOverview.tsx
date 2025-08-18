@@ -11,6 +11,8 @@ import { formatTime } from "../../util/format-time.ts";
 import { styles } from "../../util/styles.ts";
 import { Progress } from "../../components/Progress.tsx";
 import { MessengerPanelPlaces } from "./MessengerPanelPlaces.tsx";
+import { levelUpExperienceCost } from "../../messenger/level-up-experience-cost.ts";
+import { levelUpMessenger } from "../../state/reducers/messengers.ts";
 
 function MessengerActivityStatsTable({
   activity,
@@ -50,6 +52,39 @@ function MessengerActivityStatsTable({
         </table>
       );
   }
+}
+
+function MessengerLevelCard() {
+  const messenger = useAtomValue($SelectedMessenger);
+  const cost = levelUpExperienceCost(messenger);
+  return (
+    <div className="card messenger-level-card">
+      <table className="stats-table">
+        <tbody>
+          <tr>
+            <th>Level</th>
+            <td>{messenger.level}</td>
+          </tr>
+          <tr>
+            <th>Experience</th>
+            <td>{messenger.experience}</td>
+          </tr>
+          <tr>
+            <th>to level</th>
+            <td>{cost}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <button
+        disabled={messenger.experience < cost}
+        type="button"
+        onClick={() => setGameState(levelUpMessenger(messenger.id))}
+      >
+        Level up
+      </button>
+    </div>
+  );
 }
 
 function MessengerActivityCard() {
@@ -115,7 +150,7 @@ export function MessengerOverview() {
     <section className="messenger-overview">
       <h3>{messenger.id.slice(10)}</h3>
       <div className="messenger-stats">
-        <p>{messenger.experience}xp</p>
+        <MessengerLevelCard />
         <MessengerActivityCard />
       </div>
       <MessengerPanel />
