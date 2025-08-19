@@ -11,8 +11,9 @@ import { formatTime } from "../../util/format-time.ts";
 import { styles } from "../../util/styles.ts";
 import { Progress } from "../../components/Progress.tsx";
 import { MessengerPanelPlaces } from "./MessengerPanelPlaces.tsx";
+import { MessengerPanelUpgrades } from "./MessengerPanelUpgrades.tsx";
 import { levelUpExperienceCost } from "../../messenger/level-up-experience-cost.ts";
-import { levelUpMessenger } from "../../state/reducers/messengers.ts";
+import { levelUpMessenger } from "../../messenger/reducers/index.ts";
 
 function MessengerActivityStatsTable({
   activity,
@@ -129,7 +130,7 @@ function MessengerPanelSwitch() {
   const ui = useAtomValue($Ui);
   switch (ui.selectedMessengerPanel) {
     case MessengerPanelType.Upgrades:
-      return <div>TODO</div>;
+      return <MessengerPanelUpgrades />;
     case MessengerPanelType.Places:
       return <MessengerPanelPlaces />;
   }
@@ -149,6 +150,7 @@ export function MessengerOverview() {
   return (
     <section className="messenger-overview">
       <h3>{messenger.id.slice(10)}</h3>
+      {Object.keys(messenger.upgrades)}
       <div className="messenger-stats">
         <MessengerLevelCard />
         <MessengerActivityCard />

@@ -26,6 +26,12 @@ function makeNameRecordWithPlaceId<T extends { name: string }>(
   );
 }
 
+/**
+ * TODO Do we really care about the places? Honestly, I think we could just use
+ * reasonable filters instead. It makes this a bit less confusing. We would also
+ * no longer need this weird utility function. Yeah let's do that when we come
+ * back this.
+ */
 export const CONFIG_PLACE_LIST: ConfigPlace[] = [
   {
     id: PlaceId.Downtown,

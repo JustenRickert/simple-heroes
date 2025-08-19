@@ -1,12 +1,12 @@
 import { identity } from "rxjs";
 
-import { nextMessengerCost } from "../../messenger/cost.ts";
-import { levelUpExperienceCost } from "../../messenger/level-up-experience-cost.ts";
+import { nextMessengerCost } from "../cost.ts";
+import { levelUpExperienceCost } from "../level-up-experience-cost.ts";
 import {
   makeMessenger,
   makeMessengerActivityGeneration,
   makeMessengerActivityPlace,
-} from "../../messenger/make.ts";
+} from "../make.ts";
 import { ConfigPlaceActivity } from "../../places/config.ts";
 import {
   GameStateReducer,
@@ -16,6 +16,8 @@ import {
 import { invariant } from "../../util/invariant.ts";
 import { randomInt } from "../../util/random-int.ts";
 import { setById } from "../../util/set-by-id.ts";
+import { ConfigMessengerUpgrade } from "../config.ts";
+import { withDefaults } from "../../util/with-defaults.ts";
 
 export function addMessenger(): GameStateReducer {
   return (state) => {
@@ -91,6 +93,27 @@ export function levelUpMessenger(messengerId: MessengerId): GameStateReducer {
     invariant(messenger.experience >= 0);
     return {
       ...state,
+      messengers: setById(messenger, state.messengers),
+    };
+  };
+}
+
+export function setMessengerUpgrade(
+  messengerId: MessengerId,
+  config: ConfigMessengerUpgrade
+): GameStateReducer {
+  return (state) => {
+    const messenger = state.messengers[messengerId];
+    invariant(messenger.level >= config.levelRequired);
+    const money = state.money - config.moneyCost;
+    invariant(money >= 0);
+    messenger.upgrades = {
+      ...messenger.upgrades,
+      [config.id]: true,
+    };
+    return {
+      ...state,
+      money,
       messengers: setById(messenger, state.messengers),
     };
   };

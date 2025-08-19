@@ -3,6 +3,11 @@
   src: url("../assets/Space_Mono/SpaceMono-Regular.ttf");
 }
 
+@font-face {
+  font-family: "Host Grotesk";
+  src: url("../assets/Host_Grotesk/HostGrotesk-VariableFont_wght.ttf");
+}
+
 body {
   font-family: "Space Mono", monospace;
   font-weight: 400;
@@ -11,7 +16,14 @@ body {
   margin: 0;
 }
 
+button {
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+}
+
 p {
+  font-family: "Host Grotesk";
+  font-weight: 300;
   margin-block-start: 0;
   margin-block-end: 0;
 }

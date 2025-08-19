@@ -1,3 +1,5 @@
+import { ConfigMessengerUpgradeId } from "./messenger/config.ts";
+
 export type MessengerId = `messenger-${number}`;
 
 export enum PlaceId {
@@ -49,6 +51,7 @@ export type Messenger = {
   activity: MessengerActivity;
   experience: number;
   level: number;
+  upgrades: Partial<Record<ConfigMessengerUpgradeId, true>>;
 };
 
 export enum MessengerPanelType {

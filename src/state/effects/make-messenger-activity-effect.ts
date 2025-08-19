@@ -15,7 +15,7 @@ import { setGameState } from "../index.ts";
 import {
   completeMessengerActivityPlace,
   stepGenerationActivity,
-} from "../reducers/messengers.ts";
+} from "../../messenger/reducers/index.ts";
 import { invariant } from "../../util/invariant.ts";
 import {
   MESSENGER_ACTIVITY_DURATION_MAX,

@@ -1,5 +1,6 @@
 import { useAtomValue } from "jotai";
 
+import { startMessengerActivityPlace } from "../../messenger/reducers/index.ts";
 import {
   CONFIG_ACTIVITY_LIST_BY_PLACE_ID,
   PLACE_ID_LIST,
@@ -10,12 +11,11 @@ import {
   $Ui,
   setGameState,
 } from "../../state/index.ts";
-import { startMessengerActivityPlace } from "../../state/reducers/messengers.ts";
 import { updateUi } from "../../state/reducers/update-ui.ts";
+import { MessengerActivityType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { invariant } from "../../util/invariant.ts";
 import { styles } from "../../util/styles.ts";
-import { MessengerActivityType } from "../../types.ts";
 
 function MessengerPanelRacesSideNav() {
   const ui = useAtomValue($Ui);
@@ -67,7 +67,7 @@ function MessengerPanelPlacesSelectedPlace() {
                   )
                 }
               >
-                {activity.name})
+                {activity.name}
               </button>
               <span>
                 {formatTime(durationMin)}–{formatTime(durationMax)}
@@ -82,7 +82,7 @@ function MessengerPanelPlacesSelectedPlace() {
 
 export function MessengerPanelPlaces() {
   return (
-    <div className="messenger-panel-races">
+    <div className="messenger-panel-places">
       <MessengerPanelRacesSideNav />
       <MessengerPanelPlacesSelectedPlace />
     </div>

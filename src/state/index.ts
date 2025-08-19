@@ -92,37 +92,3 @@ export const $PlayerActivityDurationRange = atom((get) =>
 );
 
 export const $Places = atom((get) => get($GameState).places);
-
-// export const $Place = atomFamily((placeId: PlaceId) =>
-//   atom((get) => get($Places)[placeId])
-// );
-
-// export const $SelectedPlace = atom((get) => {
-//   const { selectedPlaceId } = get($Ui);
-//   return get($Place(selectedPlaceId));
-// });
-
-// export const $UnlockedPlaceIdList = atom((get) => {
-//   const places = get($Places);
-//   return CONFIG_PLACE_LIST.filter((c) => places[c.id].unlocked).map(
-//     (c) => c.id
-//   );
-// });
-
-// export const $Messengers = atom((get) => get($GameState).messengers);
-
-// // TODO will this work?
-// export const $MessengerIdList = atom((get) => {
-//   return Object.values(get($GameState).messengers).map(
-//     (messenger) => messenger.id
-//   );
-// });
-
-// export const $Messenger = atomFamily((id: MessengerId) =>
-//   atom((get) => get($Messengers)[id])
-// );
-
-// export const $SelectedMessenger = atom((get) => {
-//   const { selectedMessengerId } = get($Ui);
-//   return get($Messenger(selectedMessengerId));
-// });

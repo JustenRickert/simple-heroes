@@ -7,7 +7,7 @@ import {
   $MessengerIds,
   setGameState,
 } from "../../state/index.ts";
-import { addMessenger } from "../../state/reducers/messengers.ts";
+import { addMessenger } from "../../messenger/reducers/index.ts";
 import { MessengerId, Route } from "../../types.ts";
 import { Progress } from "../../components/Progress.tsx";
 import { updateUi } from "../../state/reducers/update-ui.ts";
