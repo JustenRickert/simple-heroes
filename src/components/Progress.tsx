@@ -1,6 +1,6 @@
 import "./index.css";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { invariant } from "../util/invariant.ts";
 
@@ -11,7 +11,7 @@ export function Progress({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const parent = ref.current;
     invariant(parent);
     if (!activity) return;

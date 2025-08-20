@@ -2,33 +2,27 @@
   margin: 0 1em;
 }
 
-.player-messenger {
-  width: 300px;
-}
+.card-player-messenger {
+  width: max-content;
 
-.player-messenger-content {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5em;
+  .stats-table {
+    border-radius: 5px;
+    background-color: #eeeeee;
+    padding: 0.25em;
+
+    th {
+      text-align: left;
+    }
+
+    td {
+      text-align: right;
+    }
+  }
 }
 
 .player-messenger-stats {
   display: flex;
   flex-direction: column;
-}
-
-.stats-table {
-  border-radius: 5px;
-  background-color: #eeeeee;
-  padding: 0.25em;
-
-  th {
-    text-align: left;
-  }
-
-  td {
-    text-align: right;
-  }
 }
 
 .messenger-card-list-wrapper {

@@ -7,7 +7,7 @@ import {
   $MessengerIds,
   setGameState,
 } from "../../state/index.ts";
-import { addMessenger } from "../../messenger/reducers/index.ts";
+import { buyMessenger } from "../../messenger/reducers/index.ts";
 import { MessengerId, Route } from "../../types.ts";
 import { Progress } from "../../components/Progress.tsx";
 import { updateUi } from "../../state/reducers/update-ui.ts";
@@ -60,7 +60,7 @@ export function MessengerCardList() {
           <button
             disabled={cost > state.money}
             type="button"
-            onClick={() => setGameState(addMessenger())}
+            onClick={() => setGameState(buyMessenger())}
           >
             Buy another
           </button>{" "}

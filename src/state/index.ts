@@ -2,10 +2,7 @@ import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { Subject } from "rxjs";
 
-import {
-  activityDurationRange,
-  activityMoneyRange,
-} from "../player/activity.ts";
+import { activityRanges } from "../player/activity.ts";
 import { GameState, MessengerId } from "../types.ts";
 import { keys } from "../util/keys.ts";
 import { withDefaults } from "../util/with-defaults.ts";
@@ -61,6 +58,8 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 
 export const $Money = atom((get) => get($GameState).money);
 
+export const $Stats = atom((get) => get($GameState).stats);
+
 export const $Activity = atom((get) => get($GameState).activity);
 
 export const $Messengers = atom((get) => get($GameState).messengers);
@@ -83,12 +82,10 @@ export const $SelectedMessenger = atom((get) => {
 
 export const $Ui = atom((get) => get($GameState).ui);
 
-export const $PlayerActivityMoneyRange = atom((get) =>
-  activityMoneyRange(get($GameState))
-);
-
-export const $PlayerActivityDurationRange = atom((get) =>
-  activityDurationRange(get($GameState))
+export const $PlayerActivityRanges = atom((get) =>
+  activityRanges(get($GameState))
 );
 
 export const $Places = atom((get) => get($GameState).places);
+
+export const $Upgrades = atom((get) => get($GameState).upgrades);

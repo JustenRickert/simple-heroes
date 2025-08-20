@@ -1,4 +1,5 @@
 import { ConfigMessengerUpgradeId } from "./messenger/config.ts";
+import { ConfigPlayerUpgradeId } from "./player/config.ts";
 
 export type MessengerId = `messenger-${number}`;
 
@@ -11,7 +12,7 @@ export enum PlaceId {
 export type PlaceActivityName = string;
 
 export enum Route {
-  Activities = "Activities",
+  Player = "Player",
   Messengers = "Messengers",
 }
 
@@ -73,6 +74,10 @@ export type Place = {
 
 export type GameState = {
   money: number;
+  stats: {
+    money_alltime: number;
+  };
+  upgrades: Record<ConfigPlayerUpgradeId, boolean>;
   activity: null | PlayerActivity;
   places: Record<PlaceId, Place>;
   messengers: Record<MessengerId, Messenger>;

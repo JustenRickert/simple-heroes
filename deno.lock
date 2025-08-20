@@ -10,11 +10,13 @@
     "npm:monotonic-timestamp@^0.0.9": "0.0.9",
     "npm:puppeteer@^24.10.0": "24.12.1_devtools-protocol@0.0.1464554_typescript@5.8.3",
     "npm:react-dom@^19.1.0": "19.1.0_react@19.1.0",
+    "npm:react@*": "18.3.1",
     "npm:react@18": "18.3.1",
     "npm:react@^19.1.0": "19.1.0",
     "npm:rxjs@^7.8.2": "7.8.2",
     "npm:ts-pattern@^5.8.0": "5.8.0",
     "npm:typescript@^5.8.3": "5.8.3",
+    "npm:vite-bundle-analyzer@^1.2.1": "1.2.1",
     "npm:vite@*": "6.3.5_picomatch@4.0.2_@types+node@22.15.15",
     "npm:vite@^6.1.1": "6.3.5_picomatch@4.0.2_@types+node@22.15.15"
   },
@@ -1204,6 +1206,10 @@
       ],
       "bin": true
     },
+    "vite-bundle-analyzer@1.2.1": {
+      "integrity": "sha512-dpJMQBnVjieMirpHILmgGsZAWU8fGyqK3ckj6O48wdy3fARlH7Mnz7BfYFUsd3ZdbuXjsYe7t5I/q2zsMOd5ig==",
+      "bin": true
+    },
     "vite@6.3.5_picomatch@4.0.2": {
       "integrity": "sha512-cZn6NDFE7wdTpINgs++ZJ4N49W2vRp8LCKrn3Ob1kYNtOo21vfDoaV5GzBfLU4MovSAB8uNRm4jgzVQZ+mBzPQ==",
       "dependencies": [
@@ -1298,6 +1304,7 @@
       "npm:rxjs@^7.8.2",
       "npm:ts-pattern@^5.8.0",
       "npm:typescript@^5.8.3",
+      "npm:vite-bundle-analyzer@^1.2.1",
       "npm:vite@^6.1.1"
     ]
   }

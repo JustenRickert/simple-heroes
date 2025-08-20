@@ -1,12 +1,5 @@
 import { identity } from "rxjs";
 
-import { nextMessengerCost } from "../cost.ts";
-import { levelUpExperienceCost } from "../level-up-experience-cost.ts";
-import {
-  makeMessenger,
-  makeMessengerActivityGeneration,
-  makeMessengerActivityPlace,
-} from "../make.ts";
 import { ConfigPlaceActivity } from "../../places/config.ts";
 import {
   GameStateReducer,
@@ -17,9 +10,15 @@ import { invariant } from "../../util/invariant.ts";
 import { randomInt } from "../../util/random-int.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { ConfigMessengerUpgrade } from "../config.ts";
-import { withDefaults } from "../../util/with-defaults.ts";
+import { nextMessengerCost } from "../cost.ts";
+import { levelUpExperienceCost } from "../level-up-experience-cost.ts";
+import {
+  makeMessenger,
+  makeMessengerActivityGeneration,
+  makeMessengerActivityPlace,
+} from "../make.ts";
 
-export function addMessenger(): GameStateReducer {
+export function buyMessenger(): GameStateReducer {
   return (state) => {
     const cost = nextMessengerCost(state);
     const money = state.money - cost;
@@ -45,11 +44,15 @@ export function stepGenerationActivity(
 
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
-    const money = state.money + randomInt(MONEY_LOW, MONEY_HIGH);
+    const money = randomInt(MONEY_LOW, MONEY_HIGH);
     messenger.activity = makeMessengerActivityGeneration(messengerId, state);
     return {
       ...state,
-      money,
+      money: state.money + money,
+      stats: {
+        ...state.stats,
+        money_alltime: state.stats.money_alltime + money,
+      },
       messengers: setById(messenger, state.messengers),
     };
   };

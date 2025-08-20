@@ -25,7 +25,8 @@
     "rxjs": "npm:rxjs@^7.8.2",
     "ts-pattern": "npm:ts-pattern@^5.8.0",
     "typescript": "npm:typescript@^5.8.3",
-    "vite": "npm:vite@^6.1.1"
+    "vite": "npm:vite@^6.1.1",
+    "vite-bundle-analyzer": "npm:vite-bundle-analyzer@^1.2.1"
   },
   "lint": {
     "rules": {

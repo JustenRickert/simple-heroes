@@ -1,4 +1,5 @@
 import { CONFIG_PLACE_LIST } from "../places/config.ts";
+import { CONFIG_PLAYER_UPGRADES } from "../player/config.ts";
 import {
   GameState,
   MessengerPanelType,
@@ -7,10 +8,15 @@ import {
   Route,
 } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
+import { mapRecord } from "../util/map-record.ts";
 
 export function makeDefaultState(): GameState {
   return {
     money: 0,
+    stats: {
+      money_alltime: 0,
+    },
+    upgrades: mapRecord(() => false, CONFIG_PLAYER_UPGRADES),
     activity: null,
     messengers: {},
     places: makeRecord<PlaceId, Place>(
