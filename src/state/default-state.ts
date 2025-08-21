@@ -1,13 +1,5 @@
-import { CONFIG_PLACE_LIST } from "../places/config.ts";
 import { CONFIG_PLAYER_UPGRADES } from "../player/config.ts";
-import {
-  GameState,
-  MessengerPanelType,
-  Place,
-  PlaceId,
-  Route,
-} from "../types.ts";
-import { makeRecord } from "../util/make-record.ts";
+import { GameState, Route } from "../types.ts";
 import { mapRecord } from "../util/map-record.ts";
 
 export function makeDefaultState(): GameState {
@@ -19,17 +11,9 @@ export function makeDefaultState(): GameState {
     upgrades: mapRecord(() => false, CONFIG_PLAYER_UPGRADES),
     activity: null,
     messengers: {},
-    places: makeRecord<PlaceId, Place>(
-      CONFIG_PLACE_LIST.map((config) => ({
-        id: config.id,
-        unlocked: config.id === PlaceId.Downtown,
-      }))
-    ),
     ui: {
-      route: Route.Activities,
+      route: Route.Player,
       selectedMessengerId: "",
-      selectedMessengerPanel: MessengerPanelType.Places,
-      selectedPlaceId: PlaceId.Downtown,
     },
   };
 }

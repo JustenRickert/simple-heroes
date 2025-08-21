@@ -7,7 +7,7 @@ import { distinctUntilChanged, map, switchMap, tap } from "rxjs";
 import { Progress } from "./components/Progress.tsx";
 import { $NextMessengerCost } from "./messenger/cost.ts";
 import { buyMessenger } from "./messenger/reducers/index.ts";
-import { RouteMessengers } from "./routes/Messengers/index.tsx";
+import { RouteMessenger } from "./routes/Messenger/index.tsx";
 import { RoutePlayer } from "./routes/Player/index.tsx";
 import {
   $Activity,
@@ -62,10 +62,8 @@ function AnimatedMoneyValue() {
 function SwitchGameRoute() {
   const ui = useAtomValue($Ui);
   switch (ui.route) {
-    // case Route.Activities:
-    //   return <RouteActivities />;
-    case Route.Messengers:
-      return <RouteMessengers />;
+    case Route.Messenger:
+      return <RouteMessenger />;
     case Route.Player:
       return <RoutePlayer />;
   }
@@ -102,7 +100,7 @@ function MessengerLink({ id }: { id: MessengerId }) {
         onClick={() =>
           setGameState(
             updateUi({
-              route: Route.Messengers,
+              route: Route.Messenger,
               selectedMessengerId: id,
             })
           )
@@ -125,7 +123,7 @@ function BigSidebarNav() {
     <>
       <h4>Messengers</h4>
       {messengerIds.map((id) => (
-        <MessengerLink id={id} />
+        <MessengerLink id={id} key={id} />
       ))}
       <button
         type="button"

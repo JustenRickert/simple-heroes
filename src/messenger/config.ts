@@ -1,72 +1,71 @@
+import { MessengerActivityType } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 
-export enum ConfigMessengerUpgradeId {
-  FasterDeliveries = "Faster Deliveries",
-  FreakyFastDeliveries = "Freaky Fast Deliveries",
-
-  BiggerDeliveries = "Bigger Deliveries",
-  CargoBicycleDeliveries = "Cargo Bicycle Upgrade",
+export enum ConfigMessengerEventId {
+  NeighborhoodAlleycat = "Neighborhood Alleycat",
+  UptownAlleycat = "Uptown Alleycat",
+  DowntownAlleycat = "Downtown Alleycat",
 }
 
-export type ConfigMessengerUpgrade = {
-  id: ConfigMessengerUpgradeId;
-  flavortext: string;
+export type ConfigMessengerEvent = {
+  id: ConfigMessengerEventId;
+  level: number;
+  experience: [number, number];
+  duration: [number, number];
+};
+
+export const CONFIG_MESSENGER_ACTIVITY_LIST: ConfigMessengerEvent[] = [
+  {
+    id: ConfigMessengerEventId.NeighborhoodAlleycat,
+    level: 1,
+    experience: [5, 10],
+    duration: [15e3, 30e3],
+  },
+  {
+    id: ConfigMessengerEventId.UptownAlleycat,
+    level: 2,
+    experience: [10, 15],
+    duration: [20e3, 35e3],
+  },
+  {
+    id: ConfigMessengerEventId.DowntownAlleycat,
+    level: 3,
+    experience: [15, 20],
+    duration: [25e3, 40e3],
+  },
+];
+
+export const CONFIG_MESSENGER_ACTIVITIES = makeRecord(
+  CONFIG_MESSENGER_ACTIVITY_LIST
+);
+
+export enum ConfigMessengerMutationId {
+  FreakyFast = "Freaky Fast",
+}
+
+export type ConfigMessengerMutation = {
+  id: ConfigMessengerMutationId;
   levelRequired: number;
-  moneyCost: number;
-  requires: ConfigMessengerUpgradeId[];
-  multiplier: {
-    duration?: number;
-    money?: number;
+  multiplier?: {
+    [MessengerActivityType.Work]?: {
+      duration?: number;
+      money?: number;
+    };
   };
 };
 
-export const CONFIG_MESSENGER_UPGRADE_LIST: ConfigMessengerUpgrade[] = [
+export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
   {
-    id: ConfigMessengerUpgradeId.FasterDeliveries,
-    levelRequired: 2,
-    moneyCost: 100,
-    flavortext: "The messenger becomes faster.",
-    requires: [],
+    id: ConfigMessengerMutationId.FreakyFast,
+    levelRequired: 3,
     multiplier: {
-      duration: 0.95,
-    },
-  },
-  {
-    id: ConfigMessengerUpgradeId.FreakyFastDeliveries,
-    levelRequired: 4,
-    moneyCost: 1e3,
-    flavortext: "The messenger becomes freaky fast.",
-    requires: [ConfigMessengerUpgradeId.FasterDeliveries],
-    multiplier: {
-      duration: 0.95,
-    },
-  },
-  {
-    id: ConfigMessengerUpgradeId.BiggerDeliveries,
-    levelRequired: 2,
-    moneyCost: 100,
-    flavortext:
-      "The messenger gets a big backpack. More money per delivery, but it takes them longer.",
-    requires: [],
-    multiplier: {
-      money: 1.05,
-      duration: 1.04,
-    },
-  },
-  {
-    id: ConfigMessengerUpgradeId.CargoBicycleDeliveries,
-    levelRequired: 4,
-    moneyCost: 1e3,
-    flavortext:
-      "The messenger gets a cargo bicycle. Slower, but more lucrative deliveries abound.",
-    requires: [ConfigMessengerUpgradeId.BiggerDeliveries],
-    multiplier: {
-      money: 1.05,
-      duration: 1.04,
+      [MessengerActivityType.Work]: {
+        duration: 0.9,
+      },
     },
   },
 ];
 
-export const CONFIG_MESSENGER_UPGRADES = makeRecord(
-  CONFIG_MESSENGER_UPGRADE_LIST
+export const CONFIG_MESSENGER_MUTATIONS = makeRecord(
+  CONFIG_MESSENGER_MUTATION_LIST
 );

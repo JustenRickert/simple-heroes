@@ -1,85 +1,59 @@
-import { ConfigMessengerUpgradeId } from "./messenger/config.ts";
+import { ConfigMessengerMutationId } from "./messenger/config.ts";
 import { ConfigPlayerUpgradeId } from "./player/config.ts";
 
 export type MessengerId = `messenger-${number}`;
 
-export enum PlaceId {
-  Downtown = "Downtown",
-  Uptown = "Uptown",
-  Midtown = "Midtown",
-}
-
-export type PlaceActivityName = string;
-
 export enum Route {
   Player = "Player",
-  Messengers = "Messengers",
+  Messenger = "Messenger",
 }
 
 export type PlayerActivity = {
   startTime: number;
   duration: number;
   money: number;
+  queued: number;
 };
 
 export enum MessengerActivityType {
-  Generation = "GENERATION",
-  Place = "PLACE",
+  Work = "WORK",
+  Event = "EVENT",
 }
 
-export type MessengerActivityGeneration = {
-  type: MessengerActivityType.Generation;
+export type MessengerActivityWork = {
+  type: MessengerActivityType.Work;
   startTime: number;
   duration: number;
   money: number;
 };
 
-export type MessengerActivityPlace = {
-  type: MessengerActivityType.Place;
-  activityPlaceId: PlaceId;
-  activityName: PlaceActivityName;
+export type MessengerActivityEvent = {
+  type: MessengerActivityType.Event;
   startTime: number;
   duration: number;
   experience: number;
 };
 
-export type MessengerActivity =
-  | MessengerActivityGeneration
-  | MessengerActivityPlace;
+export type MessengerActivity = MessengerActivityWork | MessengerActivityEvent;
 
 export type Messenger = {
   id: MessengerId;
   activity: MessengerActivity;
   experience: number;
   level: number;
-  upgrades: Partial<Record<ConfigMessengerUpgradeId, true>>;
+  mutations: Record<ConfigMessengerMutationId, boolean>;
 };
-
-export enum MessengerPanelType {
-  Upgrades = "UPGRADES",
-  Places = "PLACES",
-}
 
 export type Ui = {
   route: Route;
   selectedMessengerId: "" | MessengerId;
-  selectedMessengerPanel: MessengerPanelType;
-  selectedPlaceId: PlaceId;
-};
-
-export type Place = {
-  id: PlaceId;
-  unlocked: boolean;
 };
 
 export type GameState = {
   money: number;
-  stats: {
-    money_alltime: number;
-  };
+  stats: { money_alltime: number };
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;
   activity: null | PlayerActivity;
-  places: Record<PlaceId, Place>;
   messengers: Record<MessengerId, Messenger>;
   ui: Ui;
 };

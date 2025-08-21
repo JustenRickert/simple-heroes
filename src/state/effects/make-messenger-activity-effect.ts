@@ -13,14 +13,14 @@ import {
 import { GameState, MessengerActivityType } from "../../types.ts";
 import { setGameState } from "../index.ts";
 import {
-  completeMessengerActivityPlace,
-  stepGenerationActivity,
+  completeMessengerActivityEvent,
+  stepActivityWork,
 } from "../../messenger/reducers/index.ts";
 import { invariant } from "../../util/invariant.ts";
 import {
   MESSENGER_ACTIVITY_DURATION_MAX,
   MESSENGER_ACTIVITY_DURATION_MIN,
-} from "../../messenger/make.ts";
+} from "../../messenger/make-messenger-activity-work.ts";
 import { pipe } from "../../util/pipe.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
@@ -36,7 +36,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
               MESSENGER_ACTIVITY_DURATION_MIN) /
             2;
           switch (messenger.activity.type) {
-            case MessengerActivityType.Generation: {
+            case MessengerActivityType.Work: {
               const since = Date.now() - messenger.activity.startTime;
               return timer(messenger.activity.duration - since).pipe(
                 timeInterval(),
@@ -52,11 +52,11 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                       messenger,
                     });
                   invariant(steps > 0, { steps, messenger });
-                  setGameState(stepGenerationActivity(messenger.id, steps));
+                  setGameState(stepActivityWork(messenger.id, steps));
                 })
               );
             }
-            case MessengerActivityType.Place: {
+            case MessengerActivityType.Event: {
               const since = Date.now() - messenger.activity.startTime;
               const timeout = messenger.activity.duration - since;
               return timer(timeout).pipe(
@@ -72,8 +72,8 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                     );
                   setGameState(
                     pipe(
-                      completeMessengerActivityPlace(messenger.id),
-                      stepGenerationActivity(messenger.id, steps)
+                      completeMessengerActivityEvent(messenger.id),
+                      stepActivityWork(messenger.id, steps)
                     )
                   );
                 })

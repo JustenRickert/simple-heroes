@@ -1,7 +1,7 @@
-import { GameStateReducer } from "../types.ts";
+import { GameState, GameStateReducer } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { randomInt } from "../util/random-int.ts";
-import { activityRanges } from "./activity.ts";
+import { activityQueueCountMax, activityRanges } from "./activity.ts";
 import { CONFIG_PLAYER_UPGRADES, ConfigPlayerUpgradeId } from "./config.ts";
 
 export function buyUpgrade(id: ConfigPlayerUpgradeId): GameStateReducer {
@@ -19,16 +19,39 @@ export function buyUpgrade(id: ConfigPlayerUpgradeId): GameStateReducer {
   };
 }
 
-export function setActivity(): GameStateReducer {
+function nextActivity(state: GameState) {
+  if (state.activity?.queued === 0) return null;
+  const {
+    money: [moneyMin, moneyMax],
+    duration: [durationMin, durationMax],
+  } = activityRanges(state);
+  return {
+    startTime: Date.now(),
+    duration: randomInt(durationMin, durationMax),
+    money: randomInt(moneyMin, moneyMax),
+    queued: state.activity?.queued ? state.activity.queued - 1 : 0,
+  };
+}
+
+export function setOrQueueActivity(): GameStateReducer {
   return (state) => {
-    const { money, duration } = activityRanges(state);
+    if (state.activity) {
+      const queued = state.activity.queued + 1;
+      invariant(queued <= activityQueueCountMax(state), {
+        queued,
+        max: activityQueueCountMax(state),
+      });
+      return {
+        ...state,
+        activity: {
+          ...state.activity,
+          queued,
+        },
+      };
+    }
     return {
       ...state,
-      activity: {
-        startTime: Date.now(),
-        duration: randomInt(...duration),
-        money: randomInt(...money),
-      },
+      activity: nextActivity(state),
     };
   };
 }
@@ -37,15 +60,16 @@ export function completeActivity(): GameStateReducer {
   return (state) => {
     const { activity } = state;
     invariant(activity);
-    const money = activity.money;
+    const money = state.money + activity.money;
+    const stats = {
+      ...state.stats,
+      money_alltime: state.stats.money_alltime + money,
+    };
     return {
       ...state,
-      activity: null,
-      money: state.money + money,
-      stats: {
-        ...state.stats,
-        money_alltime: state.stats.money_alltime + money,
-      },
+      activity: nextActivity(state),
+      money,
+      stats,
     };
   };
 }

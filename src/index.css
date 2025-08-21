@@ -1,3 +1,9 @@
+html {
+  --border-radius: 5px;
+  --button-hover-color: rgb(247, 247, 247);
+  --button-color: rgb(239, 239, 239);
+}
+
 @font-face {
   font-family: "Space Mono";
   src: url("../assets/Space_Mono/SpaceMono-Regular.ttf");
@@ -19,6 +25,14 @@ body {
 button {
   font-family: "Space Mono", monospace;
   font-weight: 700;
+  border-radius: var(--border-radius);
+  border: 1px solid slategrey;
+  background-color: var(--button-color);
+}
+
+button:hover {
+  background-color: var(--button-hover-color);
+  cursor: pointer;
 }
 
 p {
@@ -86,7 +100,9 @@ header {
     0px 3px 4px 0px rgba(0, 0, 0, 0.14),
     0px 1px 8px 0px rgba(0, 0, 0, 0.12);
 
-  border-radius: 5px;
+  border-radius: var(--border-radius);
+
+  margin: 0 0 0.5em 0;
 }
 
 .selectable:hover {

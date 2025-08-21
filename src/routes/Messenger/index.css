@@ -1,0 +1,18 @@
+.route-messenger {
+}
+
+.messenger-activity-table {
+  width: fit-content;
+}
+
+.messenger-activities {
+  padding: 0.5em;
+}
+
+.messenger-details-table {
+  width: fit-content;
+
+  button {
+    margin: 0 0.5em 0.5em 0.5em;
+  }
+}

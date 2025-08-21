@@ -1,5 +1,18 @@
+import { atom } from "jotai";
 import { GameState } from "../types.ts";
-import { CONFIG_PLAYER_UPGRADE_LIST } from "./config.ts";
+import { CONFIG_PLAYER_UPGRADE_LIST, ConfigPlayerUpgradeId } from "./config.ts";
+import { $Upgrades } from "../state/index.ts";
+
+export function activityQueueCountMax(state: Pick<GameState, "upgrades">) {
+  return (
+    1 + [state.upgrades[ConfigPlayerUpgradeId.Clipboard]].filter(Boolean).length
+  );
+}
+
+export const $ActivityQueueCountMax = atom((get) => {
+  const upgrades = get($Upgrades);
+  return activityQueueCountMax({ upgrades });
+});
 
 const DURATION_MIN = 5e3;
 const DURATION_MAX = 10e3;

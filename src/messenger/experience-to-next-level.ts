@@ -3,7 +3,7 @@ import { Messenger } from "../types.ts";
 const BASE = 10;
 const RATE = 0.5;
 
-export function levelUpExperienceCost(messenger: Messenger) {
+export function experienceToNextLevel(messenger: Messenger) {
   const { level } = messenger;
   return Math.floor(BASE * (1 + RATE) ** (level - 1));
 }

@@ -1,6 +1,5 @@
 import { identity } from "rxjs";
 
-import { ConfigPlaceActivity } from "../../places/config.ts";
 import {
   GameStateReducer,
   MessengerActivityType,
@@ -9,14 +8,11 @@ import {
 import { invariant } from "../../util/invariant.ts";
 import { randomInt } from "../../util/random-int.ts";
 import { setById } from "../../util/set-by-id.ts";
-import { ConfigMessengerUpgrade } from "../config.ts";
+import { ConfigMessengerEvent } from "../config.ts";
 import { nextMessengerCost } from "../cost.ts";
-import { levelUpExperienceCost } from "../level-up-experience-cost.ts";
-import {
-  makeMessenger,
-  makeMessengerActivityGeneration,
-  makeMessengerActivityPlace,
-} from "../make.ts";
+import { makeMessengerActivityEvent } from "../make-messenger-activity-event.ts";
+import { makeMessenger } from "../make.ts";
+import { makeMessengerActivityWork } from "../make-messenger-activity-work.ts";
 
 export function buyMessenger(): GameStateReducer {
   return (state) => {
@@ -32,7 +28,7 @@ export function buyMessenger(): GameStateReducer {
   };
 }
 
-export function stepGenerationActivity(
+export function stepActivityWork(
   messengerId: MessengerId,
   steps = 1
 ): GameStateReducer {
@@ -45,7 +41,7 @@ export function stepGenerationActivity(
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
     const money = randomInt(MONEY_LOW, MONEY_HIGH);
-    messenger.activity = makeMessengerActivityGeneration(messengerId, state);
+    messenger.activity = makeMessengerActivityWork(messengerId, state);
     return {
       ...state,
       money: state.money + money,
@@ -58,13 +54,13 @@ export function stepGenerationActivity(
   };
 }
 
-export function startMessengerActivityPlace(
+export function startMessengerActivityEvent(
   messengerId: MessengerId,
-  config: ConfigPlaceActivity
+  config: ConfigMessengerEvent
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
-    messenger.activity = makeMessengerActivityPlace(messengerId, config, state);
+    messenger.activity = makeMessengerActivityEvent(messengerId, config, state);
     return {
       ...state,
       messengers: setById(messenger, state.messengers),
@@ -72,51 +68,16 @@ export function startMessengerActivityPlace(
   };
 }
 
-export function completeMessengerActivityPlace(
+export function completeMessengerActivityEvent(
   messengerId: MessengerId
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
-    invariant(messenger.activity.type === MessengerActivityType.Place);
+    invariant(messenger.activity.type === MessengerActivityType.Event);
     messenger.experience += messenger.activity.experience;
-    messenger.activity = makeMessengerActivityGeneration(messengerId, state);
+    messenger.activity = makeMessengerActivityWork(messengerId, state);
     return {
       ...state,
-      messengers: setById(messenger, state.messengers),
-    };
-  };
-}
-
-export function levelUpMessenger(messengerId: MessengerId): GameStateReducer {
-  return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    const experience = levelUpExperienceCost(messenger);
-    messenger.level += 1;
-    messenger.experience -= experience;
-    invariant(messenger.experience >= 0);
-    return {
-      ...state,
-      messengers: setById(messenger, state.messengers),
-    };
-  };
-}
-
-export function setMessengerUpgrade(
-  messengerId: MessengerId,
-  config: ConfigMessengerUpgrade
-): GameStateReducer {
-  return (state) => {
-    const messenger = state.messengers[messengerId];
-    invariant(messenger.level >= config.levelRequired);
-    const money = state.money - config.moneyCost;
-    invariant(money >= 0);
-    messenger.upgrades = {
-      ...messenger.upgrades,
-      [config.id]: true,
-    };
-    return {
-      ...state,
-      money,
       messengers: setById(messenger, state.messengers),
     };
   };

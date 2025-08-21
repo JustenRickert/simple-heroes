@@ -5,7 +5,7 @@ import { useAtomValue } from "jotai";
 import { CONFIG_PLAYER_UPGRADE_LIST } from "../../player/config.ts";
 import { buyUpgrade } from "../../player/reducers.ts";
 import { $Money, $Stats, $Upgrades, setGameState } from "../../state/index.ts";
-import { CardPlayerMessenger } from "./CardPlayerMessenger.tsx";
+import { PlayerActivityTable } from "./PlayerActivityTable.tsx";
 
 function CardPlayerUpgrades() {
   const upgrades = useAtomValue($Upgrades);
@@ -35,7 +35,6 @@ function CardPlayerUpgrades() {
 
   return (
     <div className="card card-player-upgrades">
-      <h3>Upgrades</h3>
       {upgradesEl.length ? <ul>{upgradesEl}</ul> : <p>None available</p>}
     </div>
   );
@@ -45,7 +44,9 @@ export function RoutePlayer() {
   return (
     <div>
       <h2>Player</h2>
-      <CardPlayerMessenger />
+      <PlayerActivityTable />
+
+      <h3>Upgrades</h3>
       <CardPlayerUpgrades />
     </div>
   );
