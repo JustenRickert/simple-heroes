@@ -1,5 +1,3 @@
-import { identity } from "rxjs";
-
 import {
   GameStateReducer,
   MessengerActivityType,
@@ -8,15 +6,16 @@ import {
 import { invariant } from "../../util/invariant.ts";
 import { randomInt } from "../../util/random-int.ts";
 import { setById } from "../../util/set-by-id.ts";
-import { ConfigMessengerEvent } from "../config.ts";
-import { nextMessengerCost } from "../cost.ts";
-import { makeMessengerActivityEvent } from "../make-messenger-activity-event.ts";
+import {
+  makeMessengerActivityWork,
+  MESSENGER_ACTIVITY_DURATION_MAX,
+} from "../make-messenger-activity-work.ts";
 import { makeMessenger } from "../make.ts";
-import { makeMessengerActivityWork } from "../make-messenger-activity-work.ts";
+import { messengerNextCost } from "../next-cost.ts";
 
 export function buyMessenger(): GameStateReducer {
   return (state) => {
-    const cost = nextMessengerCost(state);
+    const cost = messengerNextCost(state);
     const money = state.money - cost;
     invariant(money >= 0);
     const messenger = makeMessenger();
@@ -28,19 +27,20 @@ export function buyMessenger(): GameStateReducer {
   };
 }
 
-export function stepActivityWork(
-  messengerId: MessengerId,
-  steps = 1
-): GameStateReducer {
-  if (steps === 0) return identity;
-
+export function stepActivityWork(messengerId: MessengerId): GameStateReducer {
   // TODO more dynamic money amount
-  const MONEY_LOW = steps * 3;
-  const MONEY_HIGH = steps * 7;
+  const MONEY_LOW = 3;
+  const MONEY_HIGH = 7;
 
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
-    const money = randomInt(MONEY_LOW, MONEY_HIGH);
+    invariant(messenger.activity.type === MessengerActivityType.Work);
+    const since = Date.now() - messenger.activity.startTime;
+    const steps = Math.max(
+      1,
+      Math.floor(since / MESSENGER_ACTIVITY_DURATION_MAX)
+    );
+    const money = randomInt(steps * MONEY_LOW, steps * MONEY_HIGH);
     messenger.activity = makeMessengerActivityWork(messengerId, state);
     return {
       ...state,
@@ -49,35 +49,6 @@ export function stepActivityWork(
         ...state.stats,
         money_alltime: state.stats.money_alltime + money,
       },
-      messengers: setById(messenger, state.messengers),
-    };
-  };
-}
-
-export function startMessengerActivityEvent(
-  messengerId: MessengerId,
-  config: ConfigMessengerEvent
-): GameStateReducer {
-  return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    messenger.activity = makeMessengerActivityEvent(messengerId, config, state);
-    return {
-      ...state,
-      messengers: setById(messenger, state.messengers),
-    };
-  };
-}
-
-export function completeMessengerActivityEvent(
-  messengerId: MessengerId
-): GameStateReducer {
-  return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    invariant(messenger.activity.type === MessengerActivityType.Event);
-    messenger.experience += messenger.activity.experience;
-    messenger.activity = makeMessengerActivityWork(messengerId, state);
-    return {
-      ...state,
       messengers: setById(messenger, state.messengers),
     };
   };

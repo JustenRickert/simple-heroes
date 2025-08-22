@@ -1,27 +1,81 @@
+import { atom } from "jotai";
+import { atomFamily } from "jotai/utils";
+
+import { $Messengers, STORE } from "../state/index.ts";
 import {
   GameState,
   MessengerActivityEvent,
   MessengerActivityType,
   MessengerId,
 } from "../types.ts";
+import { gompertz } from "../util/logistic.ts";
 import { randomFloat } from "../util/random-float.ts";
-import { ConfigMessengerEvent } from "./config.ts";
+import { randomInt } from "../util/random-int.ts";
+import { CONFIG_MESSENGER_EVENTS, ConfigMessengerEventId } from "./config.ts";
+
+function messengerActivityEventDetails(
+  messengerId: MessengerId,
+  configId: ConfigMessengerEventId,
+  state: Pick<GameState, "messengers">
+) {
+  const config = CONFIG_MESSENGER_EVENTS[configId];
+  const messenger = state.messengers[messengerId];
+  const l = messenger.level - config.level;
+  const winChance = gompertz(-25, 0.06, -l);
+  const duration = [
+    0.85 ** l * config.duration[0],
+    0.85 ** l * config.duration[1],
+  ] as const;
+  const experience = [
+    Math.ceil(0.9 ** Math.max(0, l) * config.experience[0]),
+    Math.ceil(0.9 ** Math.max(0, l) * config.experience[1]),
+  ] as const;
+  return {
+    winChance,
+    duration,
+    experience,
+  };
+}
+
+export const $MessengerActivityEventDetails = atomFamily(
+  ({
+    messengerId,
+    configId,
+  }: {
+    messengerId: MessengerId;
+    configId: ConfigMessengerEventId;
+  }) =>
+    atom((get) => {
+      const messengers = get($Messengers);
+      return messengerActivityEventDetails(messengerId, configId, {
+        messengers,
+      });
+    }),
+  (a, b) => a.configId === b.configId && a.messengerId === b.messengerId
+);
+
+$MessengerActivityEventDetails.setShouldRemove(
+  (_, { messengerId }) => !(messengerId in STORE.get($Messengers))
+);
 
 export function makeMessengerActivityEvent(
   messengerId: MessengerId,
-  config: ConfigMessengerEvent,
-  state: GameState
+  configId: ConfigMessengerEventId,
+  state: GameState,
+  { queuedIds = [] }: { queuedIds?: ConfigMessengerEventId[] } = {}
 ): MessengerActivityEvent {
-  const messenger = state.messengers[messengerId];
-  const duration =
-    0.95 ** (messenger.level - config.level) * randomFloat(...config.duration);
-  const experience = Math.ceil(
-    0.9 ** (messenger.level - config.level) * randomFloat(...config.experience)
+  const { winChance, duration, experience } = messengerActivityEventDetails(
+    messengerId,
+    configId,
+    state
   );
   return {
     type: MessengerActivityType.Event,
+    configId: configId,
     startTime: Date.now(),
-    duration,
-    experience,
+    winChance,
+    duration: randomFloat(...duration),
+    experience: randomInt(...experience),
+    queuedIds,
   };
 }

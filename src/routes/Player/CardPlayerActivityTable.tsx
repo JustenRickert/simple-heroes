@@ -19,7 +19,9 @@ function ActivityButton() {
   return (
     <button
       type="button"
-      disabled={(activity?.queued ?? 0) >= activityQueueCountMax}
+      disabled={Boolean(
+        activity && (activity.queued ?? 0) >= activityQueueCountMax
+      )}
       onClick={() => setGameState(setOrQueueActivity())}
     >
       Courier{activity?.queued ? ` (${activity.queued})` : ""}
@@ -27,20 +29,20 @@ function ActivityButton() {
   );
 }
 
-export function PlayerActivityTable() {
+export function CardPlayerActivityTable() {
   const {
     money: [moneyMin, moneyMax],
     duration: [durationMin, durationMax],
   } = useAtomValue($PlayerActivityRanges);
   const activity = useAtomValue($Activity);
   return (
-    <div className="card">
+    <div className="card player-activity-table">
       <div className="player-messenger-stats">
-        <table className="stats-table">
+        <table>
           <tbody>
             <tr>
-              <th>Time</th>
-              <td>
+              <th align="left">Time</th>
+              <td align="right">
                 {activity ? (
                   <>{formatTime(activity.duration)}</>
                 ) : (
@@ -50,9 +52,10 @@ export function PlayerActivityTable() {
                 )}
               </td>
             </tr>
+
             <tr>
-              <th>Money</th>
-              <td>
+              <th align="left">Money</th>
+              <td align="right">
                 {activity ? (
                   <>${activity.money}</>
                 ) : (

@@ -5,9 +5,37 @@
 .player-messenger-stats {
   display: flex;
   flex-direction: column;
-  width: 200px;
 
   button {
     margin: 0 0.5em 0.5em 0.5em;
+  }
+}
+
+.player-activity-table {
+  width: fit-content;
+}
+
+.card-player-upgrades table {
+  tbody {
+    th {
+      vertical-align: top;
+    }
+  }
+
+  tr {
+    height: 3em;
+  }
+
+  .description {
+    text-align: start;
+    vertical-align: bottom;
+  }
+
+  .cost {
+    vertical-align: bottom;
+  }
+
+  .action {
+    vertical-align: bottom;
   }
 }

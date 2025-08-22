@@ -1,4 +1,7 @@
-import { ConfigMessengerMutationId } from "./messenger/config.ts";
+import {
+  ConfigMessengerEventId,
+  ConfigMessengerMutationId,
+} from "./messenger/config.ts";
 import { ConfigPlayerUpgradeId } from "./player/config.ts";
 
 export type MessengerId = `messenger-${number}`;
@@ -6,6 +9,8 @@ export type MessengerId = `messenger-${number}`;
 export enum Route {
   Player = "Player",
   Messenger = "Messenger",
+  // TODO
+  // Achievements = 'Achievements'
 }
 
 export type PlayerActivity = {
@@ -29,9 +34,12 @@ export type MessengerActivityWork = {
 
 export type MessengerActivityEvent = {
   type: MessengerActivityType.Event;
+  configId: ConfigMessengerEventId;
+  winChance: number;
   startTime: number;
   duration: number;
   experience: number;
+  queuedIds: ConfigMessengerEventId[];
 };
 
 export type MessengerActivity = MessengerActivityWork | MessengerActivityEvent;

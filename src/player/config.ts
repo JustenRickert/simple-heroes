@@ -10,6 +10,8 @@ export enum ConfigPlayerUpgradeId {
   MessengerBackpack = "Messenger Backpack",
 
   Clipboard = "Clipboard",
+  FileFolder = "File Folder",
+  FileFolderBagInsert = "File Folder Bag Insert",
 }
 
 export type ConfigPlayerUpgrade = {
@@ -32,6 +34,24 @@ export type ConfigPlayerUpgrade = {
 
 export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
   {
+    id: ConfigPlayerUpgradeId.Clipboard,
+    cost: 10,
+    flavortext: "A tool for taking notes. One more activity queueable.",
+  },
+  {
+    id: ConfigPlayerUpgradeId.FileFolder,
+    cost: 100,
+    flavortext: "A tool for organizing notes. One more activity queueable.",
+  },
+  {
+    id: ConfigPlayerUpgradeId.FileFolderBagInsert,
+    cost: 2.5e3,
+    flavortext:
+      "A sleeve to hold a file folder in a backpack. One more activity queueable.",
+    unlockedBy: [ConfigPlayerUpgradeId.MessengerBackpack],
+  },
+
+  {
     id: ConfigPlayerUpgradeId.JustFaster,
     cost: 25,
     flavortext: "You just become faster.",
@@ -52,7 +72,7 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
   },
   {
     id: ConfigPlayerUpgradeId.IntervalTraining,
-    cost: 10e3,
+    cost: 5e3,
     flavortext: "A good exercise routine does wonders.",
     unlockedBy: [ConfigPlayerUpgradeId.AerobicBase],
     multiplier: {
@@ -80,18 +100,12 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
   },
   {
     id: ConfigPlayerUpgradeId.MessengerBackpack,
-    cost: 10e3,
+    cost: 5e3,
     flavortext: "A professional messenger backpack for any hauling need.",
     unlockedBy: [ConfigPlayerUpgradeId.LargerBackpack],
     multiplier: {
       money: 1.25,
     },
-  },
-
-  {
-    id: ConfigPlayerUpgradeId.Clipboard,
-    cost: 500,
-    flavortext: "A handy tool for taking notes.",
   },
 ];
 

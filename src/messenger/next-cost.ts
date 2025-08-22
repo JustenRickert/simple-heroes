@@ -4,9 +4,9 @@ import { GameState } from "../types.ts";
 import { $Messengers } from "../state/index.ts";
 
 const BASE = 25;
-const RATE = 99;
+const RATE = 75;
 
-export function nextMessengerCost({
+export function messengerNextCost({
   messengers,
 }: Pick<GameState, "messengers">) {
   const count = Object.keys(messengers).length;
@@ -15,5 +15,5 @@ export function nextMessengerCost({
 
 export const $NextMessengerCost = atom((get) => {
   const messengers = get($Messengers);
-  return nextMessengerCost({ messengers });
+  return messengerNextCost({ messengers });
 });

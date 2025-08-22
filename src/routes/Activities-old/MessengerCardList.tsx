@@ -11,7 +11,7 @@ import { buyMessenger } from "../../messenger/reducers/index.ts";
 import { MessengerId, Route } from "../../types.ts";
 import { Progress } from "../../components/Progress.tsx";
 import { updateUi } from "../../state/reducers/update-ui.ts";
-import { nextMessengerCost } from "../../messenger/cost.ts";
+import { messengerNextCost } from "../../messenger/next-cost.ts";
 
 function MessengerItem({ id }: { id: MessengerId }) {
   const messenger = useAtomValue($Messenger(id));
@@ -33,7 +33,7 @@ function MessengerItem({ id }: { id: MessengerId }) {
 export function MessengerCardList() {
   const messengerIds = useAtomValue($MessengerIds);
   const state = useAtomValue($GameState);
-  const cost = nextMessengerCost(state);
+  const cost = messengerNextCost(state);
   return (
     <section className="messenger-card-list-wrapper">
       <h3>Messengers</h3>

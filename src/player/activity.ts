@@ -4,9 +4,11 @@ import { CONFIG_PLAYER_UPGRADE_LIST, ConfigPlayerUpgradeId } from "./config.ts";
 import { $Upgrades } from "../state/index.ts";
 
 export function activityQueueCountMax(state: Pick<GameState, "upgrades">) {
-  return (
-    1 + [state.upgrades[ConfigPlayerUpgradeId.Clipboard]].filter(Boolean).length
-  );
+  return [
+    state.upgrades[ConfigPlayerUpgradeId.Clipboard],
+    state.upgrades[ConfigPlayerUpgradeId.FileFolder],
+    state.upgrades[ConfigPlayerUpgradeId.FileFolderBagInsert],
+  ].filter(Boolean).length;
 }
 
 export const $ActivityQueueCountMax = atom((get) => {

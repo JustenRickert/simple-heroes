@@ -1,18 +1,43 @@
 .route-messenger {
 }
 
+.messenger-activity-section {
+  display: flex;
+
+  .card:not(:last-child) {
+    margin-right: 0.5em;
+  }
+}
+
+.messenger-queued-events {
+  padding: 0.5em;
+}
+
 .messenger-activity-table {
   width: fit-content;
 }
 
 .messenger-activities {
   padding: 0.5em;
+
+  table {
+    tr:not(:last-child) td {
+      border-bottom: 1px solid lightgray;
+    }
+  }
 }
 
 .messenger-details-table {
+  display: flex;
   width: fit-content;
 
   button {
     margin: 0 0.5em 0.5em 0.5em;
   }
+}
+
+.mutation-details {
+  border-left: 1px solid black;
+  margin: 0.5em 0;
+  padding: 0 0.5em;
 }

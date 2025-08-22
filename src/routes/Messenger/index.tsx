@@ -3,12 +3,11 @@ import "./index.css";
 import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
-import { experienceToNextLevel } from "../../messenger/experience-to-next-level.ts";
-import { levelUpMessenger } from "../../messenger/reducers/level-up-messenger.ts";
-import { $SelectedMessenger, setGameState } from "../../state/index.ts";
+import { $SelectedMessenger } from "../../state/index.ts";
 import { MessengerActivity, MessengerActivityType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
-import { MessengerActivities } from "./CardMessengerActivities.tsx";
+import { CardMessengerDetailsTable } from "./CardMessengerDetailsTable.tsx";
+import { CardMessengerEventsTable } from "./CardMessengerEventsTable.tsx";
 
 function ActivityTableSwitch({ activity }: { activity: MessengerActivity }) {
   switch (activity.type) {
@@ -17,12 +16,16 @@ function ActivityTableSwitch({ activity }: { activity: MessengerActivity }) {
         <table className="stats-table">
           <tbody>
             <tr>
+              <th>Work</th>
+              <td />
+            </tr>
+            <tr>
               <th>Time</th>
-              <td>{formatTime(activity.duration)}</td>
+              <td className="number">{formatTime(activity.duration)}</td>
             </tr>
             <tr>
               <th>Money</th>
-              <td>${activity.money}</td>
+              <td className="number">${activity.money}</td>
             </tr>
           </tbody>
         </table>
@@ -33,12 +36,16 @@ function ActivityTableSwitch({ activity }: { activity: MessengerActivity }) {
         <table className="stats-table">
           <tbody>
             <tr>
+              <th>Event</th>
+              <td>{activity.configId}</td>
+            </tr>
+            <tr>
               <th>Time</th>
-              <td>{formatTime(activity.duration)}</td>
+              <td className="number">{formatTime(activity.duration)}</td>
             </tr>
             <tr>
               <th>Experience</th>
-              <td>{activity.experience}xp</td>
+              <td className="number">{activity.experience}xp</td>
             </tr>
           </tbody>
         </table>
@@ -56,35 +63,20 @@ function CardMessengerActivityTable() {
   );
 }
 
-function CardMessengerDetailsTable() {
+function CardMessengerQueuedEvents() {
   const messenger = useAtomValue($SelectedMessenger);
-  const experienceNeeded = experienceToNextLevel(messenger);
+  const queuedIds =
+    messenger.activity.type === MessengerActivityType.Event
+      ? messenger.activity.queuedIds
+      : [];
+  if (!queuedIds.length) return null;
+  // TODO make removeable?
   return (
-    <div className="card messenger-details-table">
-      <table className="stats-table">
-        <tbody>
-          <tr>
-            <th>Level</th>
-            <td>{messenger.level}</td>
-          </tr>
-          <tr>
-            <th>Experience</th>
-            <td>{messenger.experience}xp</td>
-          </tr>
-          <tr>
-            <th align="right">until next</th>
-            <td>{Math.max(0, experienceNeeded - messenger.experience)}xp</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <button
-        type="button"
-        disabled={experienceNeeded > messenger.experience}
-        onClick={() => setGameState(levelUpMessenger(messenger.id))}
-      >
-        level up
-      </button>
+    <div className="card messenger-queued-events">
+      <h4>Queue</h4>
+      {queuedIds.map((id, i) => (
+        <p key={id + i}>{id}</p>
+      ))}
     </div>
   );
 }
@@ -94,13 +86,18 @@ export function RouteMessenger() {
   return (
     <div className="route-messenger">
       <h2>Messenger {messenger.id.slice(10)}</h2>
-      <CardMessengerActivityTable />
 
       <h3>Details</h3>
       <CardMessengerDetailsTable />
 
-      <h3>Activities</h3>
-      <MessengerActivities />
+      <h3>Activity</h3>
+      <section className="messenger-activity-section">
+        <CardMessengerActivityTable />
+        <CardMessengerQueuedEvents />
+      </section>
+
+      <h3>Events</h3>
+      <CardMessengerEventsTable />
     </div>
   );
 }

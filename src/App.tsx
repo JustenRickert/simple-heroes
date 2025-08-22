@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { distinctUntilChanged, map, switchMap, tap } from "rxjs";
 
 import { Progress } from "./components/Progress.tsx";
-import { $NextMessengerCost } from "./messenger/cost.ts";
+import { $NextMessengerCost } from "./messenger/next-cost.ts";
 import { buyMessenger } from "./messenger/reducers/index.ts";
 import { RouteMessenger } from "./routes/Messenger/index.tsx";
 import { RoutePlayer } from "./routes/Player/index.tsx";
