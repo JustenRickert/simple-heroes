@@ -20,24 +20,24 @@ export const CONFIG_MESSENGER_EVENT_LIST: ConfigMessengerEvent[] = [
     id: ConfigMessengerEventId.NeighborhoodAlleycat,
     level: 1,
     experience: [5, 10],
-    duration: [15e3, 25e3],
+    duration: [23e3, 25e3],
   },
   {
     id: ConfigMessengerEventId.UptownAlleycat,
     level: 5,
-    experience: [10, 15],
+    experience: [15, 20],
     duration: [20e3, 30e3],
   },
   {
     id: ConfigMessengerEventId.DowntownAlleycat,
     level: 10,
-    experience: [15, 20],
+    experience: [25, 35],
     duration: [25e3, 35e3],
   },
   {
     id: ConfigMessengerEventId.SuburbanGravelGrinder,
     level: 15,
-    experience: [25, 30],
+    experience: [40, 45],
     duration: [30e3, 40e3],
   },
 ];

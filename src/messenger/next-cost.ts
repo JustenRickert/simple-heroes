@@ -4,7 +4,7 @@ import { GameState } from "../types.ts";
 import { $Messengers } from "../state/index.ts";
 
 const BASE = 25;
-const RATE = 75;
+const RATE = 34;
 
 export function messengerNextCost({
   messengers,

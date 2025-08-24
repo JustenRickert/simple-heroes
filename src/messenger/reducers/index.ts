@@ -10,7 +10,7 @@ import {
   makeMessengerActivityWork,
   MESSENGER_ACTIVITY_DURATION_MAX,
 } from "../make-messenger-activity-work.ts";
-import { makeMessenger } from "../make.ts";
+import { makeMessenger } from "../make-messenger.ts";
 import { messengerNextCost } from "../next-cost.ts";
 
 export function buyMessenger(): GameStateReducer {

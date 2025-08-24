@@ -55,7 +55,6 @@ table {
 
   th {
     font-family: var(--font-text);
-    padding: 0 0 0 0.5em;
   }
 
   td {
@@ -64,12 +63,19 @@ table {
 
   .text {
     font-family: var(--font-text);
+    font-style: normal;
+    font-weight: normal;
   }
 
   .number {
     font-size: 0.9rem;
     vertical-align: bottom;
     padding: 0.125em 0 0.125em 0.5em;
+    white-space: nowrap;
+  }
+
+  .action {
+    vertical-align: bottom;
   }
 }
 

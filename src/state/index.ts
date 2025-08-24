@@ -2,7 +2,7 @@ import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { Subject } from "rxjs";
 
-import { makeMessenger } from "../messenger/make.ts";
+import { makeMessenger } from "../messenger/make-messenger.ts";
 import { activityRanges } from "../player/activity.ts";
 import { GameState, MessengerId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
@@ -91,3 +91,5 @@ export const $PlayerActivityRanges = atom((get) =>
 );
 
 export const $Upgrades = atom((get) => get($GameState).upgrades);
+
+export const $Achievements = atom((get) => get($GameState).achievements);

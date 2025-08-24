@@ -8,10 +8,18 @@ export enum ConfigPlayerUpgradeId {
   LargeBackpack = "Large Backpack",
   LargerBackpack = "Larger Backpack",
   MessengerBackpack = "Messenger Backpack",
+  Racks = "Bicycle Racks",
+  PorteurPack = "Porteur Pack",
 
   Clipboard = "Clipboard",
   FileFolder = "File Folder",
+  FeedBag = "Feed Bag",
+  CityMap = "City Map",
   FileFolderBagInsert = "File Folder Bag Insert",
+
+  BusinessRelationships = "Business Relationships",
+
+  ConsistentPerformance = "Consistent Performance",
 }
 
 export type ConfigPlayerUpgrade = {
@@ -27,21 +35,40 @@ export type ConfigPlayerUpgrade = {
    */
   unlockedBy?: ConfigPlayerUpgradeId[];
   multiplier?: {
+    durationMax?: number;
+    moneyMax?: number;
     money?: number;
     duration?: number;
   };
+  activitiesQueueable?: number;
 };
 
 export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
   {
     id: ConfigPlayerUpgradeId.Clipboard,
     cost: 10,
-    flavortext: "A tool for taking notes. One more activity queueable.",
+    flavortext: "A tool for taking notes. One more delivery queueable.",
+    activitiesQueueable: 1,
   },
   {
     id: ConfigPlayerUpgradeId.FileFolder,
     cost: 100,
-    flavortext: "A tool for organizing notes. One more activity queueable.",
+    flavortext: "A tool for organizing notes. One more delivery queueable.",
+    activitiesQueueable: 1,
+  },
+  {
+    id: ConfigPlayerUpgradeId.FeedBag,
+    cost: 500,
+    flavortext:
+      "Holds food. Keeps you on the bike letting you queue up more deliveries.",
+    activitiesQueueable: 1,
+  },
+  {
+    id: ConfigPlayerUpgradeId.CityMap,
+    cost: 1e3,
+    flavortext:
+      "A map of the city to help navigate more simultaneous deliveries.",
+    activitiesQueueable: 1,
   },
   {
     id: ConfigPlayerUpgradeId.FileFolderBagInsert,
@@ -49,6 +76,7 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext:
       "A sleeve to hold a file folder in a backpack. One more activity queueable.",
     unlockedBy: [ConfigPlayerUpgradeId.MessengerBackpack],
+    activitiesQueueable: 1,
   },
 
   {
@@ -105,6 +133,46 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     unlockedBy: [ConfigPlayerUpgradeId.LargerBackpack],
     multiplier: {
       money: 1.25,
+    },
+  },
+
+  {
+    id: ConfigPlayerUpgradeId.Racks,
+    cost: 10e3,
+    flavortext: "Strap stuff to it.",
+    unlockedBy: [],
+    multiplier: {
+      money: 1.25,
+      duration: 1.1,
+    },
+  },
+  {
+    id: ConfigPlayerUpgradeId.PorteurPack,
+    cost: 25e3,
+    flavortext:
+      "Attaches to a rack. Protects whatever's inside from the elements. Has straps for compression.",
+    multiplier: {
+      money: 1.35,
+      duration: 1.1,
+    },
+    unlockedBy: [ConfigPlayerUpgradeId.Racks],
+  },
+
+  {
+    id: ConfigPlayerUpgradeId.BusinessRelationships,
+    cost: 10e3,
+    flavortext: "Businesses pay more for the work.",
+    multiplier: {
+      moneyMax: 1.25,
+    },
+  },
+
+  {
+    id: ConfigPlayerUpgradeId.ConsistentPerformance,
+    cost: 15e3,
+    flavortext: "Doing it for long enough you get constistent.",
+    multiplier: {
+      durationMax: 0.9,
     },
   },
 ];

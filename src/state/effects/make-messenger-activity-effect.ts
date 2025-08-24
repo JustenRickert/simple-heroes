@@ -12,7 +12,7 @@ import {
 import { stepActivityWork } from "../../messenger/reducers/index.ts";
 import {
   makeMessengerActivityEventResult,
-  reduceMessengerActivityEventResults,
+  reduceMessengerActivityEventResult,
 } from "../../messenger/messenger-activity-event.ts";
 import { GameState, MessengerActivityType } from "../../types.ts";
 import { getGameState, setGameState } from "../index.ts";
@@ -53,7 +53,7 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                   // we refactor this T_T
 
                   setGameState(
-                    reduceMessengerActivityEventResults(messenger.id, result)
+                    reduceMessengerActivityEventResult(messenger.id, result)
                   );
                 })
               );

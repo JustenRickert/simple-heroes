@@ -1,14 +1,13 @@
 import { atom } from "jotai";
-import { GameState } from "../types.ts";
-import { CONFIG_PLAYER_UPGRADE_LIST, ConfigPlayerUpgradeId } from "./config.ts";
+
 import { $Upgrades } from "../state/index.ts";
+import { GameState } from "../types.ts";
+import { CONFIG_PLAYER_UPGRADE_LIST } from "./config.ts";
 
 export function activityQueueCountMax(state: Pick<GameState, "upgrades">) {
-  return [
-    state.upgrades[ConfigPlayerUpgradeId.Clipboard],
-    state.upgrades[ConfigPlayerUpgradeId.FileFolder],
-    state.upgrades[ConfigPlayerUpgradeId.FileFolderBagInsert],
-  ].filter(Boolean).length;
+  return CONFIG_PLAYER_UPGRADE_LIST.filter(
+    (config) => config.activitiesQueueable && state.upgrades[config.id]
+  ).length;
 }
 
 export const $ActivityQueueCountMax = atom((get) => {
@@ -25,24 +24,28 @@ export function activityRanges(state: GameState) {
   const multiplier = CONFIG_PLAYER_UPGRADE_LIST.reduce(
     (multiplier, config) => {
       if (!state.upgrades[config.id]) return multiplier;
-      multiplier.money *= config.multiplier?.money ?? 1;
       multiplier.duration *= config.multiplier?.duration ?? 1;
+      multiplier.durationMax *= config.multiplier?.durationMax ?? 1;
+      multiplier.money *= config.multiplier?.money ?? 1;
+      multiplier.moneyMax *= config.multiplier?.moneyMax ?? 1;
       return multiplier;
     },
     {
-      money: 1,
       duration: 1,
+      durationMax: 1,
+      money: 1,
+      moneyMax: 1,
     }
   );
 
   return {
-    money: [
-      multiplier.money * MONEY_MIN,
-      multiplier.money * MONEY_MAX,
-    ] as const,
     duration: [
       multiplier.duration * DURATION_MIN,
       multiplier.duration * DURATION_MAX,
+    ] as const,
+    money: [
+      multiplier.money * MONEY_MIN,
+      multiplier.money * multiplier.moneyMax * MONEY_MAX,
     ] as const,
   };
 }

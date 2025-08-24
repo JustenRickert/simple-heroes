@@ -9,6 +9,7 @@ import { makeActivityEffect } from "./state/effects/make-activity-effect.ts";
 import { $GameState, getGameStateSubject, STORE } from "./state/index.ts";
 import { makeMessengerActivityEffect } from "./state/effects/make-messenger-activity-effect.ts";
 import { makeLocalStorageEffect } from "./state/effects/local-storage.ts";
+import { makeAchievementAcquisitionEffect } from "./state/effects/make-achievement-acquisition-effect.ts";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
 
@@ -23,7 +24,8 @@ const state$ = getGameStateSubject();
 const sub = merge(
   makeLocalStorageEffect(state$),
   makeActivityEffect(state$),
-  makeMessengerActivityEffect(state$)
+  makeMessengerActivityEffect(state$),
+  makeAchievementAcquisitionEffect(state$)
 ).subscribe();
 
 state$.next(STORE.get($GameState));

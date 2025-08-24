@@ -27,8 +27,8 @@ function messengerActivityEventDetails(
     0.85 ** l * config.duration[1],
   ] as const;
   const experience = [
-    Math.ceil(0.9 ** Math.max(0, l) * config.experience[0]),
-    Math.ceil(0.9 ** Math.max(0, l) * config.experience[1]),
+    Math.ceil(0.8 ** Math.max(0, l) * config.experience[0]),
+    Math.ceil(0.8 ** Math.max(0, l) * config.experience[1]),
   ] as const;
   return {
     winChance,
@@ -62,7 +62,10 @@ export function makeMessengerActivityEvent(
   messengerId: MessengerId,
   configId: ConfigMessengerEventId,
   state: GameState,
-  { queuedIds = [] }: { queuedIds?: ConfigMessengerEventId[] } = {}
+  {
+    startTime = Date.now(),
+    queuedIds = [],
+  }: { queuedIds?: ConfigMessengerEventId[]; startTime?: number } = {}
 ): MessengerActivityEvent {
   const { winChance, duration, experience } = messengerActivityEventDetails(
     messengerId,
@@ -72,7 +75,7 @@ export function makeMessengerActivityEvent(
   return {
     type: MessengerActivityType.Event,
     configId: configId,
-    startTime: Date.now(),
+    startTime,
     winChance,
     duration: randomFloat(...duration),
     experience: randomInt(...experience),

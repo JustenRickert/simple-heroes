@@ -22,13 +22,24 @@
   margin: 0.25em 0 0 0;
   border-radius: var(--border-radius);
   background-color: var(--button-color);
+
+  &:hover {
+    background-color: var(--button-hover-color);
+  }
 }
-.link:hover {
-  background-color: var(--button-hover-color);
+.link.selected {
+  background-color: #d0e8c5;
+  &:hover {
+    background-color: #dfefd7;
+  }
 }
 
 .content {
   display: flex;
+}
+
+.content-route {
+  margin: 0 1em 0 0;
 }
 
 .stats-table {

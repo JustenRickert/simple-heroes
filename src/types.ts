@@ -1,3 +1,4 @@
+import { ConfigAchievementId } from "./achievements/config.ts";
 import {
   ConfigMessengerEventId,
   ConfigMessengerMutationId,
@@ -9,8 +10,7 @@ export type MessengerId = `messenger-${number}`;
 export enum Route {
   Player = "Player",
   Messenger = "Messenger",
-  // TODO
-  // Achievements = 'Achievements'
+  Achievements = "Achievements",
 }
 
 export type PlayerActivity = {
@@ -57,9 +57,15 @@ export type Ui = {
   selectedMessengerId: "" | MessengerId;
 };
 
+export type Achievement = {
+  id: ConfigAchievementId;
+  timestamp: number;
+};
+
 export type GameState = {
   money: number;
   stats: { money_alltime: number };
+  achievements: Record<ConfigAchievementId, null | Achievement>;
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;
   activity: null | PlayerActivity;
   messengers: Record<MessengerId, Messenger>;
