@@ -2,7 +2,21 @@ import { useAtomValue } from "jotai";
 
 import { CONFIG_PLAYER_UPGRADE_LIST } from "../../player/config.ts";
 import { buyUpgrade } from "../../player/reducers.ts";
-import { $Upgrades, $Money, $Stats, setGameState } from "../../state/index.ts";
+import { $Money, $Stats, $Upgrades, setGameState } from "../../state/index.ts";
+import { intersperse } from "../../util/intersperse.ts";
+
+function formatMultiplierDuration(n: number) {
+  if (n < 1) {
+    const s = (100 * (1 - n)).toPrecision(2);
+    return `${s}% faster`;
+  }
+  const s = (100 * (n - 1)).toPrecision(2);
+  return `${s}% slower`;
+}
+
+function formatMultiplierMoney(n: number) {
+  return (100 * (n - 1)).toPrecision(2) + "% more $";
+}
 
 export function CardPlayerUpgradesTable() {
   const upgrades = useAtomValue($Upgrades);
@@ -21,14 +35,33 @@ export function CardPlayerUpgradesTable() {
     .map((config) => (
       <tr key={config.id}>
         <th className="text" align="left">
-          {config.id}
+          <span className="bold">{config.id}</span>
+          <p className="description">{config.flavortext}</p>
         </th>
 
-        <td className="description">
-          <p>{config.flavortext}</p>
-        </td>
+        {config.excludedBy ? (
+          <td>
+            <p className="description">
+              Incompatible with{" "}
+              {intersperse(
+                config.excludedBy.map((id) => (
+                  <span key={id} className="bold">
+                    {id}
+                  </span>
+                )),
+                <>, </>
+              )}
+            </p>
+          </td>
+        ) : null}
 
         <td className="cost" align="right">
+          {config.multiplier?.duration && (
+            <p>{formatMultiplierDuration(config.multiplier.duration)}</p>
+          )}
+          {config.multiplier?.money && (
+            <p>{formatMultiplierMoney(config.multiplier.money)}</p>
+          )}
           ${config.cost}
         </td>
 

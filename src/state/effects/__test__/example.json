@@ -1,0 +1,148 @@
+{
+  "money": 349487,
+  "stats": {
+    "money_alltime": 165852039,
+    "wins": {
+      "First Messenger": null,
+      "undefined": null,
+      "First Event": null,
+      "Neighborhood Alleycat": {
+        "id": "Neighborhood Alleycat",
+        "timestamp_firstTime": 1756056122885,
+        "count": 7
+      },
+      "Regular Event Winner": null,
+      "Downtown Champion": null,
+      "Metropolitan Contender": null,
+      "Uptown Alleycat": {
+        "id": "Uptown Alleycat",
+        "timestamp_firstTime": 1756056646422,
+        "count": 1
+      },
+      "Milk Money": null,
+      "Time for a W2": null,
+      "Bank Account Money": null,
+      "Downtown Alleycat": {
+        "id": "Downtown Alleycat",
+        "timestamp_firstTime": 1756057450292,
+        "count": 3
+      }
+    }
+  },
+  "upgrades": {
+    "Just Faster": true,
+    "Aerobic Base": true,
+    "Interval Training": true,
+    "Large Backpack": false,
+    "Larger Backpack": false,
+    "Messenger Backpack": false,
+    "Clipboard": true,
+    "File Folder": true,
+    "File Folder Bag Insert": false,
+    "undefined": false,
+    "Porteur Pack": true,
+    "Bicycle Racks": true,
+    "Business Relationships": true,
+    "Consistent Performance": true,
+    "Feed Bag": true,
+    "City Map": true
+  },
+  "activity": null,
+  "messengers": {
+    "messenger-1755830719882": {
+      "id": "messenger-1755830719882",
+      "activity": {
+        "type": "WORK",
+        "startTime": 1756174597608,
+        "duration": 4492.5288684061425,
+        "money": 23
+      },
+      "experience": 1022,
+      "level": 15,
+      "mutations": {
+        "Neighborhood Alleycat": false,
+        "Uptown Alleycat": false,
+        "Downtown Alleycat": false,
+        "Money Handler": true,
+        "Freaky Fast": true,
+        "Money Handling Experience": true,
+        "Suburban Gravel Grinder": false,
+        "Money Counting Tricks": true,
+        "Optimized Gear Ratio": true
+      }
+    },
+    "messenger-1755883352138": {
+      "id": "messenger-1755883352138",
+      "activity": {
+        "type": "EVENT",
+        "configId": "Suburban Gravel Grinder",
+        "startTime": 1756174590699.783,
+        "winChance": 0.008575712104360242,
+        "duration": 45763.46060927215,
+        "experience": 40,
+        "queuedIds": [
+          "Suburban Gravel Grinder",
+          "Suburban Gravel Grinder",
+          "Suburban Gravel Grinder"
+        ]
+      },
+      "experience": 786,
+      "level": 14,
+      "mutations": {
+        "Neighborhood Alleycat": false,
+        "Uptown Alleycat": false,
+        "Downtown Alleycat": false,
+        "Suburban Gravel Grinder": false,
+        "Freaky Fast": true,
+        "Money Counting Tricks": true,
+        "Optimized Gear Ratio": true,
+        "Money Handling Experience": true
+      }
+    },
+    "messenger-1755989828877": {
+      "id": "messenger-1755989828877",
+      "activity": {
+        "type": "WORK",
+        "startTime": 1756174598122,
+        "duration": 4080.002035711519,
+        "money": 27
+      },
+      "experience": 685,
+      "level": 13,
+      "mutations": {
+        "Neighborhood Alleycat": false,
+        "Uptown Alleycat": false,
+        "Downtown Alleycat": false,
+        "Suburban Gravel Grinder": false,
+        "Money Handling Experience": true,
+        "Freaky Fast": true,
+        "Optimized Gear Ratio": true,
+        "Money Counting Tricks": true
+      }
+    }
+  },
+  "ui": {
+    "route": "Messenger",
+    "selectedMessengerId": "messenger-1755883352138"
+  },
+  "achievements": {
+    "First Messenger": { "id": "First Messenger", "timestamp": 1755992267341 },
+    "undefined": null,
+    "First Event": { "id": "First Event", "timestamp": 1756056122886 },
+    "Regular Event Winner": {
+      "id": "Regular Event Winner",
+      "timestamp": 1756056646423
+    },
+    "Downtown Champion": {
+      "id": "Downtown Champion",
+      "timestamp": 1756057450293
+    },
+    "Metropolitan Contender": null,
+    "Milk Money": { "id": "Milk Money", "timestamp": 1756056825539 },
+    "Time for a W2": { "id": "Time for a W2", "timestamp": 1756056995103 },
+    "Bank Account Money": {
+      "id": "Bank Account Money",
+      "timestamp": 1756057075048
+    }
+  }
+}

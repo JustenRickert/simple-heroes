@@ -12,7 +12,7 @@
 }
 
 .player-activity-table {
-  width: fit-content;
+  width: 200px;
 }
 
 .card-player-upgrades table {
@@ -22,8 +22,10 @@
     }
   }
 
-  tr {
-    height: 3em;
+  tr:not(:last-child) td,
+  tr:not(:last-child) th {
+    border-bottom: 1px solid lightgray;
+    padding-bottom: 4px;
   }
 
   .description {
@@ -32,6 +34,7 @@
   }
 
   .cost {
+    white-space: nowrap;
     vertical-align: bottom;
   }
 }

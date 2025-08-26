@@ -29,15 +29,14 @@ const sub = merge(
 ).subscribe();
 
 state$.next(STORE.get($GameState));
-STORE.sub($GameState, () => {
+const disposeStore = STORE.sub($GameState, () => {
   state$.next(STORE.get($GameState));
 });
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    root.unmount();
-  });
-  import.meta.hot.accept(() => {
+    disposeStore();
     sub.unsubscribe();
+    root.unmount();
   });
 }

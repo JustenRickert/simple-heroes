@@ -18,7 +18,7 @@ export const $ActivityQueueCountMax = atom((get) => {
 const DURATION_MIN = 5e3;
 const DURATION_MAX = 10e3;
 const MONEY_MIN = 5;
-const MONEY_MAX = 15;
+const MONEY_MAX = 10;
 
 export function activityRanges(state: GameState) {
   const multiplier = CONFIG_PLAYER_UPGRADE_LIST.reduce(

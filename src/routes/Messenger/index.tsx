@@ -8,6 +8,7 @@ import { MessengerActivity, MessengerActivityType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { CardMessengerDetailsTable } from "./CardMessengerDetailsTable.tsx";
 import { CardMessengerEventsTable } from "./CardMessengerEventsTable.tsx";
+import { CardMessengerChatWindow } from "./CardMessengerChatWindow.tsx";
 
 function ActivityTableSwitch({ activity }: { activity: MessengerActivity }) {
   switch (activity.type) {
@@ -98,6 +99,9 @@ export function RouteMessenger() {
 
       <h3>Events</h3>
       <CardMessengerEventsTable />
+
+      <h4>Chat</h4>
+      <CardMessengerChatWindow />
     </div>
   );
 }

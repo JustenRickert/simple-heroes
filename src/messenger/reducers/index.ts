@@ -4,6 +4,7 @@ import {
   MessengerId,
 } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
+import { mergeRight } from "../../util/merge-right.ts";
 import { randomInt } from "../../util/random-int.ts";
 import { setById } from "../../util/set-by-id.ts";
 import {
@@ -21,6 +22,7 @@ export function buyMessenger(): GameStateReducer {
     const messenger = makeMessenger();
     return {
       ...state,
+      ui: mergeRight(state.ui, { selectedMessengerId: messenger.id }),
       money,
       messengers: setById(messenger, state.messengers),
     };

@@ -1,0 +1,51 @@
+.game-notification-overlay {
+  position: absolute;
+  top: 50px;
+  right: 0;
+
+  .more-notifications-indicator {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    position: absolute;
+    transform: translate(calc(-100% - 8px), -22px);
+    text-align: center;
+
+    span {
+      display: block;
+      transform: translateY(-4px);
+    }
+  }
+
+  .notification-item {
+    padding: 8px;
+    width: fit-content;
+    cursor: pointer;
+
+    position: absolute;
+    transition: transform 750ms;
+
+    background: white;
+
+    &:hover {
+      z-index: 1;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .achievement {
+      width: 250px;
+
+      p {
+        font-size: 16px;
+      }
+
+      .subtitle {
+        text-align: right;
+        font-style: italic;
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ export function makeDefaultState(): GameState {
     money: 0,
     stats: {
       money_alltime: 0,
+      wins: mapRecord(() => null, CONFIG_ACHIEVEMENTS),
     },
     achievements: mapRecord(() => null, CONFIG_ACHIEVEMENTS),
     upgrades: mapRecord(() => false, CONFIG_PLAYER_UPGRADES),

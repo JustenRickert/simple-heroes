@@ -1,9 +1,9 @@
 import "./app.css";
 
 import { useAtomValue } from "jotai";
-import { useEffect, useRef } from "react";
-import { distinctUntilChanged, map, switchMap, tap } from "rxjs";
 
+import { CONFIG_ACHIEVEMENT_LIST } from "./achievements/config.ts";
+import { GameNotificationOverlay } from "./components/GameNotificationOverlay.tsx";
 import { Progress } from "./components/Progress.tsx";
 import { $NextMessengerCost } from "./messenger/next-cost.ts";
 import { buyMessenger } from "./messenger/reducers/index.ts";
@@ -18,50 +18,14 @@ import {
   $Money,
   $Stats,
   $Ui,
-  getGameState,
-  getGameStateStream,
   setGameState,
 } from "./state/index.ts";
 import { updateUi } from "./state/reducers/update-ui.ts";
 import { MessengerId, Route } from "./types.ts";
 import { invariant } from "./util/invariant.ts";
-import { tween } from "./util/tween.ts";
 import { styles } from "./util/styles.ts";
-import { CONFIG_ACHIEVEMENT_LIST } from "./achievements/config.ts";
-
-const startingMoney = getGameState().money;
-
-function AnimatedMoneyValue() {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const DURATION = 250;
-    const span = ref.current;
-    invariant(span);
-    const sub = getGameStateStream()
-      .pipe(
-        map((state) => state.money),
-        distinctUntilChanged(),
-        switchMap((money) => {
-          const startingMoney = Number(span.innerHTML);
-          return tween(startingMoney, money, DURATION).pipe(
-            map(Math.round),
-            tap((money) => {
-              span.innerHTML = String(money);
-            })
-          );
-        })
-      )
-      .subscribe();
-    return () => {
-      sub.unsubscribe();
-    };
-  }, []);
-  return (
-    <>
-      $<span ref={ref}>{startingMoney}</span>
-    </>
-  );
-}
+import { AnimatedMoneyValue } from "./components/AnimatedMoneyValue.tsx";
+import { Tooltip } from "./components/Tooltip.tsx";
 
 function SwitchGameRoute() {
   const ui = useAtomValue($Ui);
@@ -157,7 +121,7 @@ function MessengerLink({ id }: { id: MessengerId }) {
   );
 }
 
-function BigSidebarNav() {
+function SidebarNav() {
   const messengerIds = useAtomValue($MessengerIds);
   const nextMessengerCost = useAtomValue($NextMessengerCost);
   const money = useAtomValue($Money);
@@ -174,13 +138,14 @@ function BigSidebarNav() {
         disabled={money < nextMessengerCost}
         onClick={() => setGameState(buyMessenger())}
       >
-        Hire messenger (${nextMessengerCost})
+        Hire messenger
+        <Tooltip text={`$${nextMessengerCost}`} direction="right" />
       </button>
     </>
   );
 
   return (
-    <nav className="big-sidebar-nav">
+    <nav className="sidebar-nav">
       <h3>Links</h3>
       <PlayerLink />
       <AchievementsLink />
@@ -192,24 +157,33 @@ function BigSidebarNav() {
   );
 }
 
+function Money() {
+  const money = useAtomValue($Money);
+  return (
+    <p>
+      <AnimatedMoneyValue money={money} />
+    </p>
+  );
+}
+
 export function App() {
   return (
     <>
       <header>
         <div>
           <h1>The Game</h1>
-          <p>
-            <AnimatedMoneyValue />
-          </p>
+          <Money />
         </div>
       </header>
 
       <div className="content">
-        <BigSidebarNav />
+        <SidebarNav />
         <div className="content-route">
           <SwitchGameRoute />
         </div>
       </div>
+
+      <GameNotificationOverlay />
     </>
   );
 }

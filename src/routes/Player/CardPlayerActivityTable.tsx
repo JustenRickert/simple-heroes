@@ -24,7 +24,11 @@ function ActivityButton() {
       )}
       onClick={() => setGameState(setOrQueueActivity())}
     >
-      Courier{activity?.queued ? ` (${activity.queued})` : ""}
+      {activity ? (
+        <>{activity.queued ? `Queue (${activity.queued})` : `Queue`}</>
+      ) : (
+        "Courier"
+      )}
     </button>
   );
 }
@@ -38,7 +42,7 @@ export function CardPlayerActivityTable() {
   return (
     <div className="card player-activity-table">
       <div className="player-messenger-stats">
-        <table>
+        <table className="stats-table">
           <tbody>
             <tr>
               <th align="left">Time</th>
@@ -61,6 +65,26 @@ export function CardPlayerActivityTable() {
                 ) : (
                   <>
                     {formatMoney(moneyMin)}–{formatMoney(moneyMax)}
+                  </>
+                )}
+              </td>
+            </tr>
+
+            <tr>
+              <th align="left">$/s</th>
+              <td align="right">
+                {activity ? (
+                  <>
+                    $
+                    {((1e3 * activity.money) / activity.duration).toPrecision(
+                      2
+                    )}
+                    /s
+                  </>
+                ) : (
+                  <>
+                    {((1e3 * moneyMin) / durationMax).toPrecision(2)}–
+                    {((1e3 * moneyMax) / durationMin).toPrecision(2)}
                   </>
                 )}
               </td>

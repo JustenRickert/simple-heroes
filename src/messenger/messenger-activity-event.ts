@@ -7,6 +7,7 @@ import {
   GameStateReducer,
   MessengerActivityType,
   MessengerId,
+  StatWins,
 } from "../types.ts";
 import { chance } from "../util/chance.ts";
 import { invariant } from "../util/invariant.ts";
@@ -82,10 +83,25 @@ export function reduceMessengerActivityEventResult(
       });
     }
 
-    return {
+    state = {
       ...state,
       messengers: setById(messenger, state.messengers),
     };
+
+    if (result.won) {
+      const statWins: StatWins = state.stats.wins[result.configId] ?? {
+        id: result.configId,
+        timestamp_firstTime: Date.now(),
+        count: 0,
+      };
+      statWins.count++;
+      state.stats = {
+        ...state.stats,
+        wins: setById(statWins, state.stats.wins),
+      };
+    }
+
+    return state;
   };
 }
 

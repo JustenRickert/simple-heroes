@@ -9,5 +9,6 @@ export function styles(...ss: (string | { [className: string]: boolean })[]) {
         .map(([k]) => k)
         .join(" ");
     })
+    .filter(Boolean)
     .join(" ");
 }

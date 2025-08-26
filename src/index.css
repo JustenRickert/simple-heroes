@@ -85,9 +85,14 @@ ul {
   padding-inline: 0;
 }
 
+h1 {
+  margin: 0;
+}
+
 h2,
 h3,
-h4 {
+h4,
+h5 {
   font-family: var(--font-text);
   margin: 0 0 0 0;
 }
@@ -96,6 +101,14 @@ header {
   display: flex;
   justify-content: space-between;
   margin: 0 1em;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+.italic {
+  font-style: italic;
 }
 
 .route {

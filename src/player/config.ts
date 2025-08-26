@@ -55,13 +55,15 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     cost: 100,
     flavortext: "A tool for organizing notes. One more delivery queueable.",
     activitiesQueueable: 1,
+    unlockedBy: [ConfigPlayerUpgradeId.Clipboard],
   },
   {
     id: ConfigPlayerUpgradeId.FeedBag,
     cost: 500,
     flavortext:
-      "Holds food. Keeps you on the bike letting you queue up more deliveries.",
+      "Holds food. Eating on the bike keeps you on the bike letting you queue up more deliveries.",
     activitiesQueueable: 1,
+    unlockedBy: [ConfigPlayerUpgradeId.FileFolder],
   },
   {
     id: ConfigPlayerUpgradeId.CityMap,
@@ -69,13 +71,17 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext:
       "A map of the city to help navigate more simultaneous deliveries.",
     activitiesQueueable: 1,
+    unlockedBy: [ConfigPlayerUpgradeId.FeedBag],
   },
   {
     id: ConfigPlayerUpgradeId.FileFolderBagInsert,
     cost: 2.5e3,
     flavortext:
       "A sleeve to hold a file folder in a backpack. One more activity queueable.",
-    unlockedBy: [ConfigPlayerUpgradeId.MessengerBackpack],
+    unlockedBy: [
+      ConfigPlayerUpgradeId.FileFolder,
+      ConfigPlayerUpgradeId.MessengerBackpack,
+    ],
     activitiesQueueable: 1,
   },
 
@@ -114,6 +120,7 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext: "A large backpack helps to do large deliveries.",
     excludedBy: [ConfigPlayerUpgradeId.JustFaster],
     multiplier: {
+      duration: 1.1,
       money: 1.25,
     },
   },
@@ -123,6 +130,7 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext: "A larger backpack helps to do larger deliveries.",
     unlockedBy: [ConfigPlayerUpgradeId.LargeBackpack],
     multiplier: {
+      duration: 1.1,
       money: 1.25,
     },
   },

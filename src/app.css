@@ -1,5 +1,7 @@
-.big-sidebar-nav {
+.sidebar-nav {
   padding: 0 1em;
+  width: 200px;
+  min-width: 200px;
 
   a {
     padding: 0.25em;
@@ -45,7 +47,7 @@
 .stats-table {
   /* border-radius: var(--border-radius);
   background-color: #eeeeee; */
-  padding: 0.25em;
+  padding: 0.5em;
 
   th:not([align="right"]) {
     text-align: left;

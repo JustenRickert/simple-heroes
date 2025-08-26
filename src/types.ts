@@ -62,9 +62,18 @@ export type Achievement = {
   timestamp: number;
 };
 
+export type StatWins = {
+  id: ConfigMessengerEventId;
+  timestamp_firstTime: number;
+  count: number;
+};
+
 export type GameState = {
   money: number;
-  stats: { money_alltime: number };
+  stats: {
+    money_alltime: number;
+    wins: Record<ConfigMessengerEventId, null | StatWins>;
+  };
   achievements: Record<ConfigAchievementId, null | Achievement>;
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;
   activity: null | PlayerActivity;

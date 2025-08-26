@@ -19,7 +19,7 @@ export function Progress({
     const since = Date.now() - activity.startTime;
 
     const div = document.createElement("div");
-    div.style.width = 100 * (since / activity.duration) + "%";
+    div.style.width = Math.min(100, 100 * (since / activity.duration)) + "%";
     div.style.animation = `${activity.duration - since}ms linear load-progress-bar 1`;
 
     parent.appendChild(div);

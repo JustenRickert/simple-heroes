@@ -20,6 +20,23 @@
   margin-left: -60px; /* Use half of the width (120/2 = 60), to center the tooltip */
 }
 
+.tooltip .tooltip-text.right {
+  top: -5px;
+  left: 125%;
+  height: 24px;
+
+  &::after {
+    content: " ";
+    position: absolute;
+    top: 50%;
+    right: 100%; /* To the left of the tooltip */
+    margin-top: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: transparent black transparent transparent;
+  }
+}
+
 .tooltip:hover .tooltip-text {
   visibility: visible;
 }

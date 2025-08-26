@@ -9,13 +9,17 @@ import {
   timer,
 } from "rxjs";
 
-import { stepActivityWork } from "../../messenger/reducers/index.ts";
 import {
   makeMessengerActivityEventResult,
   reduceMessengerActivityEventResult,
 } from "../../messenger/messenger-activity-event.ts";
+import { stepActivityWork } from "../../messenger/reducers/index.ts";
 import { GameState, MessengerActivityType } from "../../types.ts";
 import { getGameState, setGameState } from "../index.ts";
+import {
+  GameNotificationType,
+  sendGameNotificationMessenger,
+} from "../game-notification.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -44,13 +48,13 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                     getGameState()
                   );
 
-                  console.log("DONE result", {
+                  sendGameNotificationMessenger({
+                    type: GameNotificationType.MessengerActivityEventResult,
+                    configId: result.configId,
                     messengerId: messenger.id,
-                    result,
+                    experience: result.experience,
+                    won: result.won,
                   });
-
-                  // TODO add some notifications about results(?) Else why did
-                  // we refactor this T_T
 
                   setGameState(
                     reduceMessengerActivityEventResult(messenger.id, result)

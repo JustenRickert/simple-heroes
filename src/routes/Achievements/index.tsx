@@ -10,14 +10,16 @@ export function RouteAchievements() {
   const acquired = CONFIG_ACHIEVEMENT_LIST.filter((config) =>
     Boolean(achievements[config.id])
   );
-
   invariant(acquired.length);
 
   return (
     <div>
       <ul>
         {acquired.map((config) => (
-          <li key={config.id}>{config.id} acquired</li>
+          <li key={config.id}>
+            <h3>{config.id} acquired</h3>
+            <p>{config.flavortext}</p>
+          </li>
         ))}
       </ul>
     </div>
