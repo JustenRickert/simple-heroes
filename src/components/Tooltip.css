@@ -1,6 +1,6 @@
 .tooltip {
-  position: relative;
-  display: inline-block;
+  /* position: relative;
+  display: inline-block; */
 }
 
 .tooltip .tooltip-text {

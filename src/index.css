@@ -10,8 +10,13 @@
 
 html {
   --border-radius: 5px;
-  --button-hover-color: rgb(247, 247, 247);
-  --button-color: rgb(239, 239, 239);
+  --color-yellow: rgb(255, 248, 222);
+  --color-light-gray: rgb(247, 247, 247);
+  --color-gray: rgb(239, 239, 239);
+  --color-green: #d0e8c5;
+  --color-light-green: #dfefd7;
+  --button-hover-color: var(--color-light-gray);
+  --button-color: var(--color-gray);
   --font-mono: "Space Mono";
   --font-text: "Host Grotesk";
 }
@@ -23,6 +28,10 @@ body {
 
   margin: 0;
   cursor: default;
+
+  /* I shouldn't need this... but I fucked up somewhere T_T' */
+  overflow-x: hidden;
+  user-select: none;
 }
 
 #app {
@@ -76,6 +85,11 @@ table {
 
   .action {
     vertical-align: bottom;
+  }
+
+  .empty {
+    padding: 0;
+    margin: 0;
   }
 }
 

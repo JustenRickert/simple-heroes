@@ -2,12 +2,12 @@ import {
   MessengerId,
   GameStateReducer,
   MessengerActivityType,
-} from "../types.ts";
-import { invariant } from "../util/invariant.ts";
-import { setById } from "../util/set-by-id.ts";
-import { ConfigMessengerEvent } from "./config.ts";
-import { makeMessengerActivityEvent } from "./make-messenger-activity-event.ts";
-import { messengerActivityQueueCountMax } from "./messenger-activity-event.ts";
+} from "../../types.ts";
+import { invariant } from "../../util/invariant.ts";
+import { setById } from "../../util/set-by-id.ts";
+import { ConfigMessengerEvent } from "../config-events.ts";
+import { makeMessengerActivityEvent } from "../make-messenger-activity-event.ts";
+import { messengerActivityQueueCountMax } from "../messenger-activity-event.ts";
 
 export function startOrQueueMessengerActivityEvent(
   messengerId: MessengerId,

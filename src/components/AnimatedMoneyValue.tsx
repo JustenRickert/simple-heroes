@@ -11,12 +11,12 @@ export function AnimatedMoneyValue({ money }: { money: number }) {
     const span = ref.current;
     invariant(span);
 
-    if (startingMoney.current === money) return;
-    const sub = tween(startingMoney.current, money, DURATION).subscribe(
-      (money) => {
-        span.innerHTML = String(Math.round(money));
-      }
-    );
+    const oldMoney = Number(span.innerHTML);
+
+    if (oldMoney === money) return;
+    const sub = tween(oldMoney, money, DURATION).subscribe((money) => {
+      span.innerHTML = String(Math.round(money));
+    });
     return () => {
       sub.unsubscribe();
     };

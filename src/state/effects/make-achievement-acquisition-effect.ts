@@ -1,6 +1,6 @@
 import { Observable, tap } from "rxjs";
 import { acquireAchievement } from "../../achievements/acquire-achievement.ts";
-import { CONFIG_ACHIEVEMENT_LIST } from "../../achievements/config.ts";
+import { CONFIG_ACHIEVEMENT_LIST } from "../../achievements/config-achievement.ts";
 import { GameState } from "../../types.ts";
 import {
   GameNotificationType,

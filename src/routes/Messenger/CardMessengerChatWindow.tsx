@@ -1,17 +1,39 @@
 import { useAtomValue } from "jotai";
 
-import { $MessengerNotifications } from "../../state/game-notification.ts";
 import { $SelectedMessenger } from "../../state/index.ts";
+import {
+  MessengerNotification,
+  MessengerNotificationType,
+} from "../../types.ts";
+
+function MessengerNotificationSwitch({
+  notification,
+}: {
+  notification: MessengerNotification;
+}) {
+  switch (notification.type) {
+    case MessengerNotificationType.EventResult:
+      return (
+        <p>
+          {notification.won ? "Won" : "Finished"} {notification.configId}.
+          Gained {notification.experience} experience.
+        </p>
+      );
+    case MessengerNotificationType.FunText:
+    default:
+      throw new Error("not impl");
+  }
+}
 
 export function CardMessengerChatWindow() {
   const messenger = useAtomValue($SelectedMessenger);
-  const notifications = useAtomValue($MessengerNotifications(messenger.id));
   return (
     <div className="card">
-      {notifications.map((n) => (
-        <p>
-          {n.won ? "won" : ""} {n.configId} {n.experience}exp
-        </p>
+      {messenger.notifications.map((notification) => (
+        <MessengerNotificationSwitch
+          key={notification.id}
+          notification={notification}
+        />
       ))}
     </div>
   );

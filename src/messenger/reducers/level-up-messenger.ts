@@ -1,17 +1,11 @@
-import { GameStateReducer, Messenger, MessengerId } from "../types.ts";
-import { invariant } from "../util/invariant.ts";
-import { sample } from "../util/sample.ts";
-import { setById } from "../util/set-by-id.ts";
-import {
-  CONFIG_MESSENGER_MUTATION_LIST,
-  CONFIG_MESSENGER_MUTATIONS,
-} from "./config.ts";
-import { experienceToNextLevel } from "./experience-to-next-level.ts";
+import { GameStateReducer, Messenger, MessengerId } from "../../types.ts";
+import { invariant } from "../../util/invariant.ts";
+import { sample } from "../../util/sample.ts";
+import { setById } from "../../util/set-by-id.ts";
+import { CONFIG_MESSENGER_MUTATION_LIST } from "../config-mutations.ts";
+import { experienceToNextLevel } from "../experience-to-next-level.ts";
 
 function rollRandomMutation(messenger: Messenger) {
-  console.log({
-    CONFIG_MESSENGER_MUTATIONS,
-  });
   const possible = CONFIG_MESSENGER_MUTATION_LIST.filter(
     (config) =>
       !messenger.mutations[config.id] && messenger.level >= config.levelRequired

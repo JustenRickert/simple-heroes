@@ -2,26 +2,25 @@ import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 
 import { $Messengers, STORE } from "../state/index.ts";
-import {
-  GameState,
-  GameStateReducer,
-  MessengerActivityType,
-  MessengerId,
-  StatWins,
-} from "../types.ts";
+import { GameState, MessengerActivityType, MessengerId } from "../types.ts";
 import { chance } from "../util/chance.ts";
 import { invariant } from "../util/invariant.ts";
-import { setById } from "../util/set-by-id.ts";
-import { ConfigMessengerEventId } from "./config.ts";
-import { makeMessengerActivityEvent } from "./make-messenger-activity-event.ts";
-import { makeMessengerActivityWork } from "./make-messenger-activity-work.ts";
+import { ConfigMessengerEventId } from "./config-events.ts";
+import { CONFIG_MESSENGER_MUTATION_LIST } from "./config-mutations.ts";
 
 export function messengerActivityQueueCountMax(
   messengerId: MessengerId,
   state: Pick<GameState, "messengers">
 ) {
   const messenger = state.messengers[messengerId];
-  return Math.floor(messenger.level / 3);
+  const addedEventsQueueable = CONFIG_MESSENGER_MUTATION_LIST.filter(
+    (config) => messenger.mutations[config.id]
+  ).reduce(
+    (eventsQueuable, config) =>
+      eventsQueuable + (config.adder?.eventsQueueable ?? 0),
+    0
+  );
+  return Math.floor(messenger.level / 3) + addedEventsQueueable;
 }
 
 export const $MessengerActivityQueueCountMax = atomFamily(
@@ -60,50 +59,45 @@ export function makeMessengerActivityEventResult(
   return result;
 }
 
-export function reduceMessengerActivityEventResult(
-  messengerId: MessengerId,
-  result: MessengerActivityEventResult
-): GameStateReducer {
-  return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    invariant(messenger.activity.type === MessengerActivityType.Event);
-    messenger.experience += result.experience;
+// export function reduceMessengerActivityEventResult(
+//   messengerId: MessengerId,
+//   result: MessengerActivityEventResult
+// ): GameStateReducer {
+//   return (state) => {
+//     const messenger = { ...state.messengers[messengerId] };
+//     invariant(messenger.activity.type === MessengerActivityType.Event);
+//     messenger.experience += result.experience;
 
-    if (messenger.activity.queuedIds.length) {
-      const [configId, ...queuedIds] = messenger.activity.queuedIds;
-      messenger.activity = makeMessengerActivityEvent(
-        messengerId,
-        configId,
-        state,
-        { queuedIds, startTime: Date.now() - result.remainingInterval }
-      );
-    } else {
-      messenger.activity = makeMessengerActivityWork(messengerId, state, {
-        startTime: Date.now() - result.remainingInterval,
-      });
-    }
+//     if (messenger.activity.queuedIds.length) {
+//       const [configId, ...queuedIds] = messenger.activity.queuedIds;
+//       messenger.activity = makeMessengerActivityEvent(
+//         messengerId,
+//         configId,
+//         state,
+//         { queuedIds, startTime: Date.now() - result.remainingInterval }
+//       );
+//     } else {
+//       messenger.activity = makeMessengerActivityWork(messengerId, state, {
+//         startTime: Date.now() - result.remainingInterval,
+//       });
+//     }
 
-    state = {
-      ...state,
-      messengers: setById(messenger, state.messengers),
-    };
+//     const event = messenger.events[result.configId];
+//     messenger.events = setById(
+//       {
+//         ...event,
+//         count: event.count + 1,
+//         wins: result.won ? event.count + 1 : event.count,
+//       },
+//       messenger.events
+//     );
 
-    if (result.won) {
-      const statWins: StatWins = state.stats.wins[result.configId] ?? {
-        id: result.configId,
-        timestamp_firstTime: Date.now(),
-        count: 0,
-      };
-      statWins.count++;
-      state.stats = {
-        ...state.stats,
-        wins: setById(statWins, state.stats.wins),
-      };
-    }
-
-    return state;
-  };
-}
+//     return {
+//       ...state,
+//       messengers: setById(messenger, state.messengers),
+//     };
+//   };
+// }
 
 // export function stepMessengerActivityEvent(
 //   messengerId: MessengerId

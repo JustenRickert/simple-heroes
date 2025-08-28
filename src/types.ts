@@ -1,9 +1,7 @@
-import { ConfigAchievementId } from "./achievements/config.ts";
-import {
-  ConfigMessengerEventId,
-  ConfigMessengerMutationId,
-} from "./messenger/config.ts";
-import { ConfigPlayerUpgradeId } from "./player/config.ts";
+import { ConfigAchievementId } from "./achievements/config-achievement.ts";
+import { ConfigMessengerEventId } from "./messenger/config-events.ts";
+import { ConfigMessengerMutationId } from "./messenger/config-mutations.ts";
+import { ConfigPlayerUpgradeId } from "./player/config-upgrade.ts";
 
 export type MessengerId = `messenger-${number}`;
 
@@ -44,12 +42,50 @@ export type MessengerActivityEvent = {
 
 export type MessengerActivity = MessengerActivityWork | MessengerActivityEvent;
 
+export type StatWins = {
+  id: ConfigMessengerEventId;
+  timestamp_firstTime: number;
+  count: number;
+};
+
+export enum MessengerNotificationType {
+  EventResult = "EVENT_RESULT",
+  FunText = "FUN_TEXT",
+}
+
+export type MessengerNotificationEventResult = {
+  id: number;
+  type: MessengerNotificationType.EventResult;
+  configId: ConfigMessengerEventId;
+  experience: number;
+  won: boolean;
+};
+
+export type MessengerNotificationFunText = {
+  id: number;
+  type: MessengerNotificationType.FunText;
+  text: string;
+};
+
+export type MessengerNotification =
+  | MessengerNotificationEventResult
+  | MessengerNotificationFunText;
+
 export type Messenger = {
   id: MessengerId;
   activity: MessengerActivity;
   experience: number;
   level: number;
   mutations: Record<ConfigMessengerMutationId, boolean>;
+  events: Record<
+    ConfigMessengerEventId,
+    {
+      id: ConfigMessengerEventId;
+      count: number;
+      wins: number;
+    }
+  >;
+  notifications: MessengerNotification[];
 };
 
 export type Ui = {
@@ -62,17 +98,10 @@ export type Achievement = {
   timestamp: number;
 };
 
-export type StatWins = {
-  id: ConfigMessengerEventId;
-  timestamp_firstTime: number;
-  count: number;
-};
-
 export type GameState = {
   money: number;
   stats: {
     money_alltime: number;
-    wins: Record<ConfigMessengerEventId, null | StatWins>;
   };
   achievements: Record<ConfigAchievementId, null | Achievement>;
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;

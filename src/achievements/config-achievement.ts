@@ -1,4 +1,4 @@
-import { ConfigMessengerEventId } from "../messenger/config.ts";
+import { ConfigMessengerEventId } from "../messenger/config-events.ts";
 import { GameState } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 
@@ -17,14 +17,15 @@ export enum ConfigAchievementId {
 
 export type ConfigAchievement = {
   id: ConfigAchievementId;
-  flavortext: string;
+  description: string;
+  flavortext?: string;
   condition(state: GameState): boolean;
 };
 
 export const CONFIG_ACHIEVEMENT_LIST: ConfigAchievement[] = [
   {
     id: ConfigAchievementId.FirstMessenger,
-    flavortext: "Hire your first messenger.",
+    description: "Hire your first messenger.",
     condition(state) {
       return Object.keys(state.messengers).length > 0;
     },
@@ -32,14 +33,15 @@ export const CONFIG_ACHIEVEMENT_LIST: ConfigAchievement[] = [
 
   {
     id: ConfigAchievementId.MilkMoney,
-    flavortext:
-      "Enough money in your pocket to buy some milk to put on the table for the family.",
+    description: "Earn $100.",
+    flavortext: "Enough money to put some milk on the family table.",
     condition(state) {
       return state.stats.money_alltime > 100;
     },
   },
   {
     id: ConfigAchievementId.TimeForAW2,
+    description: "Earn $5,000.",
     flavortext:
       "Enough regular earnings for the government to want a peek at the numbers.",
     condition(state) {
@@ -48,6 +50,7 @@ export const CONFIG_ACHIEVEMENT_LIST: ConfigAchievement[] = [
   },
   {
     id: ConfigAchievementId.BankAccountMoney,
+    description: "Earn $100,000.",
     flavortext:
       "Enough dough that a wallet couldn't hold it all. Time to open a bank account.",
     condition(state) {
@@ -57,33 +60,39 @@ export const CONFIG_ACHIEVEMENT_LIST: ConfigAchievement[] = [
 
   {
     id: ConfigAchievementId.FirstEvent,
-    flavortext: "Win your first event.",
+    description: "Win your first event.",
     condition(state) {
-      return Boolean(
-        state.stats.wins[ConfigMessengerEventId.NeighborhoodAlleycat]
+      return Object.values(state.messengers).some(
+        (m) => m.events[ConfigMessengerEventId.NeighborhoodAlleycat].wins > 0
       );
     },
   },
   {
     id: ConfigAchievementId.RegularEventWinner,
-    flavortext: "Win another event.",
+    description: `Win the ${ConfigMessengerEventId.UptownAlleycat}.`,
     condition(state) {
-      return Boolean(state.stats.wins[ConfigMessengerEventId.UptownAlleycat]);
+      return Object.values(state.messengers).some(
+        (m) => m.events[ConfigMessengerEventId.UptownAlleycat].wins > 0
+      );
     },
   },
   {
     id: ConfigAchievementId.DowntownChampion,
-    flavortext: `Win the ${ConfigMessengerEventId.DowntownAlleycat} event. The people in their cars sitting in traffic are amazed.`,
+    description: `Win the ${ConfigMessengerEventId.DowntownAlleycat} event.`,
+    flavortext: "The people in their cars sitting in traffic are amazed.",
     condition(state) {
-      return Boolean(state.stats.wins[ConfigMessengerEventId.DowntownAlleycat]);
+      return Object.values(state.messengers).some(
+        (m) => m.events[ConfigMessengerEventId.DowntownAlleycat].wins > 0
+      );
     },
   },
   {
     id: ConfigAchievementId.MetropolitanContender,
-    flavortext: `Win the ${ConfigMessengerEventId.SuburbanGravelGrinder} event. Know the taste of dirt.`,
+    description: `Win the ${ConfigMessengerEventId.SuburbanGravelGrinder} event.`,
+    flavortext: "Know the taste of dirt.",
     condition(state) {
-      return Boolean(
-        state.stats.wins[ConfigMessengerEventId.SuburbanGravelGrinder]
+      return Object.values(state.messengers).some(
+        (m) => m.events[ConfigMessengerEventId.SuburbanGravelGrinder].wins > 0
       );
     },
   },

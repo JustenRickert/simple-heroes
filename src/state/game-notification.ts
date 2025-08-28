@@ -2,11 +2,12 @@ import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { filter, ReplaySubject, Subject } from "rxjs";
 
-import { ConfigAchievementId } from "../achievements/config.ts";
-import { ConfigMessengerEventId } from "../messenger/config.ts";
+import { ConfigAchievementId } from "../achievements/config-achievement.ts";
+import { ConfigMessengerEventId } from "../messenger/config-events.ts";
 import { MessengerId } from "../types.ts";
 import { uniqueId } from "../util/unique-id.ts";
 import { $Messengers, STORE } from "./index.ts";
+import { DistributiveOmit } from "../util-types.ts";
 
 export enum GameNotificationType {
   MessengerActivityEventResult = "MESSENGER_ACTIVITY_EVENT_RESULT",
@@ -14,7 +15,7 @@ export enum GameNotificationType {
   PlayerTest = "PLAYER_TEST",
 }
 
-export type GameNotificationMessengerActivityEventResult = {
+export type MessengerActivityEventResult = {
   id: number;
   type: GameNotificationType.MessengerActivityEventResult;
   configId: ConfigMessengerEventId;
@@ -51,11 +52,6 @@ const NOTIFICATION_MESSENGER$ = new ReplaySubject<GameNotificationMessenger>(
 export function getGameNotificationPlayerStream() {
   return NOTIFICATION_PLAYER$.asObservable();
 }
-
-// deno-lint-ignore no-explicit-any
-type DistributiveOmit<T, K extends keyof any> = T extends any
-  ? Omit<T, K>
-  : never;
 
 export function sendGameNotificationPlayer(
   notification: DistributiveOmit<GameNotificationPlayer, "id">

@@ -1,5 +1,6 @@
 .card-player-upgrades {
   padding: 0.5em;
+  width: fit-content;
 }
 
 .player-messenger-stats {

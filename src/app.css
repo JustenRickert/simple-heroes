@@ -30,9 +30,9 @@
   }
 }
 .link.selected {
-  background-color: #d0e8c5;
+  background-color: var(--color-green);
   &:hover {
-    background-color: #dfefd7;
+    background-color: var(--color-light-green);
   }
 }
 
@@ -41,6 +41,7 @@
 }
 
 .content-route {
+  flex: 1;
   margin: 0 1em 0 0;
 }
 

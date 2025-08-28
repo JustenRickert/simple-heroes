@@ -1,52 +1,13 @@
 import { MessengerActivityType } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 
-export enum ConfigMessengerEventId {
-  NeighborhoodAlleycat = "Neighborhood Alleycat",
-  UptownAlleycat = "Uptown Alleycat",
-  DowntownAlleycat = "Downtown Alleycat",
-  SuburbanGravelGrinder = "Suburban Gravel Grinder",
-}
-
-export type ConfigMessengerEvent = {
-  id: ConfigMessengerEventId;
-  level: number;
-  experience: [number, number];
-  duration: [number, number];
-};
-
-export const CONFIG_MESSENGER_EVENT_LIST: ConfigMessengerEvent[] = [
-  {
-    id: ConfigMessengerEventId.NeighborhoodAlleycat,
-    level: 1,
-    experience: [5, 10],
-    duration: [23e3, 25e3],
-  },
-  {
-    id: ConfigMessengerEventId.UptownAlleycat,
-    level: 5,
-    experience: [15, 20],
-    duration: [20e3, 30e3],
-  },
-  {
-    id: ConfigMessengerEventId.DowntownAlleycat,
-    level: 10,
-    experience: [25, 35],
-    duration: [25e3, 35e3],
-  },
-  {
-    id: ConfigMessengerEventId.SuburbanGravelGrinder,
-    level: 15,
-    experience: [40, 45],
-    duration: [30e3, 40e3],
-  },
-];
-
-export const CONFIG_MESSENGER_EVENTS = makeRecord(CONFIG_MESSENGER_EVENT_LIST);
-
 export enum ConfigMessengerMutationId {
   FreakyFast = "Freaky Fast",
   OptimizedGearRatio = "Optimized Gear Ratio",
+
+  Multitasker = "Multitasker",
+
+  Competitiveness = "Competitiveness",
 
   MoneyHandlingExperience = "Money Handling Experience",
   MoneyCountingTricks = "Money Counting Tricks",
@@ -55,8 +16,12 @@ export enum ConfigMessengerMutationId {
 export type ConfigMessengerMutation = {
   id: ConfigMessengerMutationId;
   levelRequired: number;
+  adder?: {
+    eventsQueueable?: number;
+  };
   multiplier?: {
     [MessengerActivityType.Event]?: {
+      winChance?: number;
       duration?: number;
     };
     [MessengerActivityType.Work]?: {
@@ -72,10 +37,11 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     levelRequired: 3,
     multiplier: {
       [MessengerActivityType.Event]: {
-        duration: 0.8,
+        winChance: 1.05,
+        duration: 0.75,
       },
       [MessengerActivityType.Work]: {
-        duration: 0.9,
+        duration: 0.75,
       },
     },
   },
@@ -84,10 +50,29 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     levelRequired: 6,
     multiplier: {
       [MessengerActivityType.Event]: {
-        duration: 0.8,
+        winChance: 1.05,
+        duration: 0.75,
       },
       [MessengerActivityType.Work]: {
-        duration: 0.9,
+        duration: 0.75,
+      },
+    },
+  },
+
+  {
+    id: ConfigMessengerMutationId.Multitasker,
+    levelRequired: 3,
+    adder: {
+      eventsQueueable: 3,
+    },
+  },
+
+  {
+    id: ConfigMessengerMutationId.Competitiveness,
+    levelRequired: 3,
+    multiplier: {
+      [MessengerActivityType.Event]: {
+        winChance: 1.25,
       },
     },
   },
@@ -112,6 +97,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
   },
 ];
 
-export const CONFIG_MESSENGER_MUTATIONS = makeRecord(
-  CONFIG_MESSENGER_MUTATION_LIST
-);
+export const CONFIG_MESSENGER_MUTATIONS = makeRecord<
+  ConfigMessengerMutationId,
+  ConfigMessengerMutation
+>(CONFIG_MESSENGER_MUTATION_LIST);

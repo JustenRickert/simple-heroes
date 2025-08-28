@@ -52,65 +52,64 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
   },
   {
     id: ConfigPlayerUpgradeId.FileFolder,
-    cost: 100,
-    flavortext: "A tool for organizing notes. One more delivery queueable.",
-    activitiesQueueable: 1,
+    cost: 500,
+    flavortext: "A tool for organizing notes. Two more deliveries queueable.",
+    activitiesQueueable: 2,
     unlockedBy: [ConfigPlayerUpgradeId.Clipboard],
   },
   {
     id: ConfigPlayerUpgradeId.FeedBag,
-    cost: 500,
+    cost: 1.5e3,
     flavortext:
-      "Holds food. Eating on the bike keeps you on the bike letting you queue up more deliveries.",
-    activitiesQueueable: 1,
+      "Holds food. Eating on the bike keeps you on the bike letting you queue up (3) more deliveries.",
+    activitiesQueueable: 3,
     unlockedBy: [ConfigPlayerUpgradeId.FileFolder],
   },
   {
     id: ConfigPlayerUpgradeId.CityMap,
-    cost: 1e3,
+    cost: 5e3,
     flavortext:
       "A map of the city to help navigate more simultaneous deliveries.",
-    activitiesQueueable: 1,
+    activitiesQueueable: 4,
     unlockedBy: [ConfigPlayerUpgradeId.FeedBag],
   },
   {
     id: ConfigPlayerUpgradeId.FileFolderBagInsert,
-    cost: 2.5e3,
+    cost: 10e3,
     flavortext:
-      "A sleeve to hold a file folder in a backpack. One more activity queueable.",
+      "A sleeve to hold a file folder in a backpack. Five more activities queueable.",
     unlockedBy: [
       ConfigPlayerUpgradeId.FileFolder,
       ConfigPlayerUpgradeId.MessengerBackpack,
     ],
-    activitiesQueueable: 1,
+    activitiesQueueable: 5,
   },
 
   {
     id: ConfigPlayerUpgradeId.JustFaster,
-    cost: 25,
+    cost: 250,
     flavortext: "You just become faster.",
-    excludedBy: [ConfigPlayerUpgradeId.LargeBackpack],
     multiplier: {
-      duration: 0.75,
+      duration: 0.7,
     },
   },
   {
     id: ConfigPlayerUpgradeId.AerobicBase,
-    cost: 500,
+    cost: 1.5e3,
     flavortext:
       "A cultivated aerobic base means you don't slow down after a long day.",
     unlockedBy: [ConfigPlayerUpgradeId.JustFaster],
     multiplier: {
-      duration: 0.75,
+      duration: 0.7,
     },
   },
   {
     id: ConfigPlayerUpgradeId.IntervalTraining,
-    cost: 5e3,
+    cost: 15e3,
     flavortext: "A good exercise routine does wonders.",
     unlockedBy: [ConfigPlayerUpgradeId.AerobicBase],
     multiplier: {
-      duration: 0.75,
+      duration: 0.7,
     },
   },
 
@@ -118,10 +117,9 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     id: ConfigPlayerUpgradeId.LargeBackpack,
     cost: 25,
     flavortext: "A large backpack helps to do large deliveries.",
-    excludedBy: [ConfigPlayerUpgradeId.JustFaster],
     multiplier: {
-      duration: 1.1,
-      money: 1.25,
+      duration: 1.25,
+      money: 1.5,
     },
   },
   {
@@ -130,8 +128,8 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext: "A larger backpack helps to do larger deliveries.",
     unlockedBy: [ConfigPlayerUpgradeId.LargeBackpack],
     multiplier: {
-      duration: 1.1,
-      money: 1.25,
+      duration: 1.25,
+      money: 1.5,
     },
   },
   {
@@ -140,7 +138,8 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext: "A professional messenger backpack for any hauling need.",
     unlockedBy: [ConfigPlayerUpgradeId.LargerBackpack],
     multiplier: {
-      money: 1.25,
+      duration: 1.25,
+      money: 1.5,
     },
   },
 
@@ -150,8 +149,8 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext: "Strap stuff to it.",
     unlockedBy: [],
     multiplier: {
-      money: 1.25,
-      duration: 1.1,
+      duration: 1.25,
+      money: 1.5,
     },
   },
   {
@@ -160,8 +159,8 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext:
       "Attaches to a rack. Protects whatever's inside from the elements. Has straps for compression.",
     multiplier: {
-      money: 1.35,
-      duration: 1.1,
+      duration: 1.25,
+      money: 1.5,
     },
     unlockedBy: [ConfigPlayerUpgradeId.Racks],
   },
@@ -171,18 +170,18 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     cost: 10e3,
     flavortext: "Businesses pay more for the work.",
     multiplier: {
-      moneyMax: 1.25,
+      moneyMax: 2,
     },
   },
 
-  {
-    id: ConfigPlayerUpgradeId.ConsistentPerformance,
-    cost: 15e3,
-    flavortext: "Doing it for long enough you get constistent.",
-    multiplier: {
-      durationMax: 0.9,
-    },
-  },
+  // {
+  //   id: ConfigPlayerUpgradeId.ConsistentPerformance,
+  //   cost: 15e3,
+  //   flavortext: "Doing it for long enough you get constistent.",
+  //   multiplier: {
+  //     durationMax: 0.9,
+  //   },
+  // },
 ];
 
 export const CONFIG_PLAYER_UPGRADES = makeRecord<

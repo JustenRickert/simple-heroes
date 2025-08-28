@@ -2,7 +2,10 @@ import { GameState, GameStateReducer } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { randomInt } from "../util/random-int.ts";
 import { activityQueueCountMax, activityRanges } from "./activity.ts";
-import { CONFIG_PLAYER_UPGRADES, ConfigPlayerUpgradeId } from "./config.ts";
+import {
+  CONFIG_PLAYER_UPGRADES,
+  ConfigPlayerUpgradeId,
+} from "./config-upgrade.ts";
 
 export function buyUpgrade(id: ConfigPlayerUpgradeId): GameStateReducer {
   return (state) => {
@@ -60,7 +63,7 @@ export function completeActivity(): GameStateReducer {
   return (state) => {
     const { activity } = state;
     invariant(activity);
-    const money = state.money + activity.money;
+    const money = activity.money;
     const stats = {
       ...state.stats,
       money_alltime: state.stats.money_alltime + money,
@@ -68,7 +71,7 @@ export function completeActivity(): GameStateReducer {
     return {
       ...state,
       activity: nextActivity(state),
-      money,
+      money: state.money + activity.money,
       stats,
     };
   };

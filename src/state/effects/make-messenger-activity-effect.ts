@@ -9,17 +9,19 @@ import {
   timer,
 } from "rxjs";
 
-import {
-  makeMessengerActivityEventResult,
-  reduceMessengerActivityEventResult,
-} from "../../messenger/messenger-activity-event.ts";
+import { addMessengerNotification } from "../../messenger/reducers/add-messenger-notification.ts";
+import { makeMessengerActivityEventResult } from "../../messenger/messenger-activity-event.ts";
 import { stepActivityWork } from "../../messenger/reducers/index.ts";
-import { GameState, MessengerActivityType } from "../../types.ts";
-import { getGameState, setGameState } from "../index.ts";
 import {
-  GameNotificationType,
-  sendGameNotificationMessenger,
-} from "../game-notification.ts";
+  GameState,
+  MessengerActivityType,
+  MessengerNotificationType,
+} from "../../types.ts";
+import { pipe } from "../../util/pipe.ts";
+import { getGameState, setGameState } from "../index.ts";
+import { addMessengerExperience } from "../../messenger/reducers/add-messenger-experience.ts";
+import { stepMessengerActivity } from "../../messenger/reducers/step-messenger-activity.ts";
+import { addEventCount as addMessengerEventCount } from "../../messenger/reducers/add-event-count.ts";
 
 export function makeMessengerActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -48,16 +50,18 @@ export function makeMessengerActivityEffect(state$: Observable<GameState>) {
                     getGameState()
                   );
 
-                  sendGameNotificationMessenger({
-                    type: GameNotificationType.MessengerActivityEventResult,
-                    configId: result.configId,
-                    messengerId: messenger.id,
-                    experience: result.experience,
-                    won: result.won,
-                  });
-
                   setGameState(
-                    reduceMessengerActivityEventResult(messenger.id, result)
+                    pipe(
+                      addMessengerExperience(messenger.id, result.experience),
+                      addMessengerEventCount(messenger.id, result),
+                      addMessengerNotification(messenger.id, {
+                        type: MessengerNotificationType.EventResult,
+                        configId: result.configId,
+                        experience: result.experience,
+                        won: result.won,
+                      }),
+                      stepMessengerActivity(messenger.id, result)
+                    )
                   );
                 })
               );

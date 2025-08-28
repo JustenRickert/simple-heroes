@@ -11,7 +11,7 @@ export const [
   MESSENGER_ACTIVITY_DURATION_MAX,
 ] = [5e3, 10e3] as const;
 export const [MESSENGER_ACTIVITY_MONEY_MIN, MESSENGER_ACTIVITY_MONEY_MAX] = [
-  5, 10,
+  1, 5,
 ] as const;
 
 export function makeMessengerActivityWork(

@@ -3,10 +3,6 @@ import { EMPTY, map, Observable, switchMap, tap, timer } from "rxjs";
 import { completeActivity } from "../../player/reducers.ts";
 import { GameState } from "../../types.ts";
 import { setGameState } from "../index.ts";
-import {
-  GameNotificationType,
-  sendGameNotificationPlayer,
-} from "../game-notification.ts";
 
 export function makeActivityEffect(state$: Observable<GameState>) {
   return state$.pipe(
@@ -14,6 +10,8 @@ export function makeActivityEffect(state$: Observable<GameState>) {
     switchMap((activity) => {
       if (!activity) return EMPTY;
       const since = Date.now() - activity.startTime;
+      // TODO need to do the same remaining interval calculation that's being
+      // done for messenger activity effects
       return timer(activity.duration - since).pipe(
         tap(() => {
           // sendGameNotificationPlayer({

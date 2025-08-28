@@ -1,5 +1,5 @@
 import { GameStateReducer } from "../types.ts";
-import { ConfigAchievement } from "./config.ts";
+import { ConfigAchievement } from "./config-achievement.ts";
 
 export function acquireAchievement(
   config: ConfigAchievement

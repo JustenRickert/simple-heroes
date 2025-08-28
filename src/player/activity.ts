@@ -2,12 +2,16 @@ import { atom } from "jotai";
 
 import { $Upgrades } from "../state/index.ts";
 import { GameState } from "../types.ts";
-import { CONFIG_PLAYER_UPGRADE_LIST } from "./config.ts";
+import { CONFIG_PLAYER_UPGRADE_LIST } from "./config-upgrade.ts";
 
 export function activityQueueCountMax(state: Pick<GameState, "upgrades">) {
   return CONFIG_PLAYER_UPGRADE_LIST.filter(
-    (config) => config.activitiesQueueable && state.upgrades[config.id]
-  ).length;
+    (config) => state.upgrades[config.id]
+  ).reduce(
+    (activitiesQueueable, config) =>
+      activitiesQueueable + (config.activitiesQueueable ?? 0),
+    0
+  );
 }
 
 export const $ActivityQueueCountMax = atom((get) => {

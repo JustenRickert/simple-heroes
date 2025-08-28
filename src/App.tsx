@@ -2,7 +2,7 @@ import "./app.css";
 
 import { useAtomValue } from "jotai";
 
-import { CONFIG_ACHIEVEMENT_LIST } from "./achievements/config.ts";
+import { CONFIG_ACHIEVEMENT_LIST } from "./achievements/config-achievement.ts";
 import { GameNotificationOverlay } from "./components/GameNotificationOverlay.tsx";
 import { Progress } from "./components/Progress.tsx";
 import { $NextMessengerCost } from "./messenger/next-cost.ts";

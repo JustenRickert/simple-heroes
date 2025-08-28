@@ -2,18 +2,17 @@ import "./GameNotificationOverlay.css";
 
 import { useEffect, useRef, useState } from "react";
 
+import { CONFIG_ACHIEVEMENTS } from "../achievements/config-achievement.ts";
 import {
   GameNotificationPlayer,
   GameNotificationPlayerAchievement,
   GameNotificationType,
   getGameNotificationPlayerStream,
 } from "../state/game-notification.ts";
-import { invariant } from "../util/invariant.ts";
-import { CONFIG_ACHIEVEMENTS } from "../achievements/config.ts";
-import { range } from "../util/range.ts";
 import { setGameState } from "../state/index.ts";
 import { updateUi } from "../state/reducers/update-ui.ts";
 import { Route } from "../types.ts";
+import { invariant } from "../util/invariant.ts";
 
 const MAX_NOTIFICATIONS = 5;
 
@@ -42,7 +41,7 @@ function NotificationItemAchievement({
           {notification.achievementId}
         </a>
       </p>
-      <p>{config.flavortext}</p>
+      <p className="description">{config.description}</p>
     </div>
   );
 }

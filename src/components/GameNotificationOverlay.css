@@ -43,8 +43,12 @@
       }
 
       .subtitle {
-        text-align: right;
+        text-align: left;
         font-style: italic;
+      }
+
+      .description {
+        text-align: right;
       }
     }
   }

@@ -1,16 +1,16 @@
 import { useAtomValue } from "jotai";
 
-import { CONFIG_PLAYER_UPGRADE_LIST } from "../../player/config.ts";
+import { CONFIG_PLAYER_UPGRADE_LIST } from "../../player/config-upgrade.ts";
 import { buyUpgrade } from "../../player/reducers.ts";
 import { $Money, $Stats, $Upgrades, setGameState } from "../../state/index.ts";
 import { intersperse } from "../../util/intersperse.ts";
 
 function formatMultiplierDuration(n: number) {
   if (n < 1) {
-    const s = (100 * (1 - n)).toPrecision(2);
+    const s = (100 * (1 - n)).toFixed(0);
     return `${s}% faster`;
   }
-  const s = (100 * (n - 1)).toPrecision(2);
+  const s = (100 * (n - 1)).toFixed(0);
   return `${s}% slower`;
 }
 
@@ -53,7 +53,9 @@ export function CardPlayerUpgradesTable() {
               )}
             </p>
           </td>
-        ) : null}
+        ) : (
+          <td className="empty" />
+        )}
 
         <td className="cost" align="right">
           {config.multiplier?.duration && (
@@ -61,6 +63,12 @@ export function CardPlayerUpgradesTable() {
           )}
           {config.multiplier?.money && (
             <p>{formatMultiplierMoney(config.multiplier.money)}</p>
+          )}
+          {config.multiplier?.durationMax && (
+            <p>{formatMultiplierDuration(config.multiplier.durationMax)} max</p>
+          )}
+          {config.multiplier?.moneyMax && (
+            <p>{formatMultiplierMoney(config.multiplier.moneyMax)} max</p>
           )}
           ${config.cost}
         </td>

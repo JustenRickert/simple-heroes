@@ -8,10 +8,15 @@ import {
   MessengerActivityType,
   MessengerId,
 } from "../types.ts";
+import { invariant } from "../util/invariant.ts";
 import { gompertz } from "../util/logistic.ts";
 import { randomFloat } from "../util/random-float.ts";
 import { randomInt } from "../util/random-int.ts";
-import { CONFIG_MESSENGER_EVENTS, ConfigMessengerEventId } from "./config.ts";
+import {
+  CONFIG_MESSENGER_EVENTS,
+  ConfigMessengerEventId,
+} from "./config-events.ts";
+import { CONFIG_MESSENGER_MUTATION_LIST } from "./config-mutations.ts";
 
 function messengerActivityEventDetails(
   messengerId: MessengerId,
@@ -20,8 +25,19 @@ function messengerActivityEventDetails(
 ) {
   const config = CONFIG_MESSENGER_EVENTS[configId];
   const messenger = state.messengers[messengerId];
+  const winChanceMultiplier = CONFIG_MESSENGER_MUTATION_LIST.reduce(
+    (winChanceMultiplier, config) => {
+      const multiplier =
+        config.multiplier?.[MessengerActivityType.Event]?.winChance;
+      if (!messenger.mutations[config.id] || !multiplier)
+        return winChanceMultiplier;
+      invariant(multiplier > 1);
+      return winChanceMultiplier * multiplier;
+    },
+    1
+  );
   const l = messenger.level - config.level;
-  const winChance = gompertz(-25, 0.06, -l);
+  const winChance = winChanceMultiplier * gompertz(-15, 0.06, -l);
   const duration = [
     0.85 ** l * config.duration[0],
     0.85 ** l * config.duration[1],

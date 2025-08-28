@@ -1,6 +1,6 @@
 import { useAtomValue } from "jotai";
 
-import { CONFIG_ACHIEVEMENT_LIST } from "../../achievements/config.ts";
+import { CONFIG_ACHIEVEMENT_LIST } from "../../achievements/config-achievement.ts";
 import { $Achievements } from "../../state/index.ts";
 import { invariant } from "../../util/invariant.ts";
 
@@ -18,7 +18,8 @@ export function RouteAchievements() {
         {acquired.map((config) => (
           <li key={config.id}>
             <h3>{config.id} acquired</h3>
-            <p>{config.flavortext}</p>
+            <p>{config.description}</p>
+            {config.flavortext && <p>{config.flavortext}</p>}
           </li>
         ))}
       </ul>
