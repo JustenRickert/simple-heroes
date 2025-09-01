@@ -1,14 +1,14 @@
 import { useAtomValue } from "jotai";
 
 import {
-  CONFIG_MESSENGER_EVENT_LIST,
-  ConfigMessengerEvent,
+  CONFIG_EVENT_LIST,
+  ConfigHeroQuest,
 } from "../../messenger/config-events.ts";
 import { $MessengerEventDetails } from "../../messenger/make-messenger-state-event.ts";
 import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 import { startOrQueueMessengerActivityEvent } from "../../messenger/reducers/start-or-queue-messenger-activity-event.ts";
-import { $Money, $SelectedMessenger, setGameState } from "../../state/index.ts";
-import { MessengerStateType } from "../../types.ts";
+import { $Gold, $SelectedHero, setGameState } from "../../state/index.ts";
+import { HeroStateType } from "../../types.ts";
 
 function formatPercentChance(n: number) {
   const percentage = Math.floor(100 * n);
@@ -16,9 +16,9 @@ function formatPercentChance(n: number) {
   return percentage + "%";
 }
 
-function MessengerEventRow({ config }: { config: ConfigMessengerEvent }) {
-  const money = useAtomValue($Money);
-  const messenger = useAtomValue($SelectedMessenger);
+function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
+  const money = useAtomValue($Gold);
+  const messenger = useAtomValue($SelectedHero);
 
   const { winChance, deathChance, duration, experience } = useAtomValue(
     $MessengerEventDetails({
@@ -32,7 +32,7 @@ function MessengerEventRow({ config }: { config: ConfigMessengerEvent }) {
   );
 
   const queuedIds =
-    messenger.state.type === MessengerStateType.Event
+    messenger.state.type === HeroStateType.Event
       ? messenger.state.queuedIds
       : [];
 
@@ -58,15 +58,14 @@ function MessengerEventRow({ config }: { config: ConfigMessengerEvent }) {
       </td>
 
       <td className="number" align="left">
-        {messenger.events[config.id].count}
+        {messenger.quests[config.id].count}
       </td>
 
       <td className="action" align="left">
         <button
           type="button"
           disabled={
-            config.cost > money ||
-            messenger.state.type === MessengerStateType.Work
+            config.cost > money || messenger.state.type === HeroStateType.Work
               ? false
               : queuedIds.length >= messengerActivityQueueCountMax
           }
@@ -76,7 +75,7 @@ function MessengerEventRow({ config }: { config: ConfigMessengerEvent }) {
             )
           }
         >
-          {messenger.state.type === MessengerStateType.Work ? "start" : "queue"}
+          {messenger.state.type === HeroStateType.Work ? "start" : "queue"}
         </button>
       </td>
     </tr>
@@ -84,7 +83,7 @@ function MessengerEventRow({ config }: { config: ConfigMessengerEvent }) {
 }
 
 export function CardMessengerEventsTable() {
-  const messenger = useAtomValue($SelectedMessenger);
+  const messenger = useAtomValue($SelectedHero);
   return (
     <div className="card messenger-events">
       <table>
@@ -99,10 +98,10 @@ export function CardMessengerEventsTable() {
           </tr>
         </thead>
         <tbody>
-          {CONFIG_MESSENGER_EVENT_LIST.filter((config) => {
+          {CONFIG_EVENT_LIST.filter((config) => {
             if (!config.unlockedByWinning) return true;
             return config.unlockedByWinning.every(
-              (id) => messenger.events[id].wins > 0
+              (id) => messenger.quests[id].wins > 0
             );
           }).map((config) => (
             <MessengerEventRow key={config.id} config={config} />

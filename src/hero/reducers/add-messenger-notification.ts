@@ -1,7 +1,7 @@
 import { DistributiveOmit } from "../../util-types.ts";
 import {
   GameStateReducer,
-  MessengerId,
+  HeroId,
   MessengerNotification,
 } from "../../types.ts";
 import { setById } from "../../util/set-by-id.ts";
@@ -10,11 +10,11 @@ import { uniqueId } from "../../util/unique-id.ts";
 const NOTIFICATION_MAX_COUNT = 25;
 
 export function addMessengerNotification(
-  messengerId: MessengerId,
+  messengerId: HeroId,
   notification: DistributiveOmit<MessengerNotification, "id">
 ): GameStateReducer {
   return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
+    const messenger = { ...state.heroes[messengerId] };
     messenger.notifications = [
       ...messenger.notifications,
       {
@@ -25,7 +25,7 @@ export function addMessengerNotification(
 
     return {
       ...state,
-      messengers: setById(messenger, state.messengers),
+      heroes: setById(messenger, state.heroes),
     };
   };
 }

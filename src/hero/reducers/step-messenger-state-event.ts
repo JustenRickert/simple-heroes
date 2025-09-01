@@ -1,8 +1,4 @@
-import {
-  GameStateReducer,
-  MessengerId,
-  MessengerStateType,
-} from "../../types.ts";
+import { GameStateReducer, HeroId, HeroStateType } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { MessengerEventResultFinish } from "../messenger-event.ts";
@@ -11,12 +7,12 @@ import { MessengerEventResultFinish } from "../messenger-event.ts";
  * @deprecated
  */
 export function stepMessengerStateEvent(
-  messengerId: MessengerId,
+  messengerId: HeroId,
   result: MessengerEventResultFinish
 ): GameStateReducer {
   return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    invariant(messenger.state.type === MessengerStateType.Event);
+    const messenger = { ...state.heroes[messengerId] };
+    invariant(messenger.state.type === HeroStateType.Event);
     // if (messenger.state.queuedIds.length) {
     //   const [configId, ...queuedIds] = messenger.state.queuedIds;
     //   messenger.state = makeMessengerStateEvent(messengerId, configId, state, {
@@ -30,7 +26,7 @@ export function stepMessengerStateEvent(
     // }
     return {
       ...state,
-      messengers: setById(messenger, state.messengers),
+      heroes: setById(messenger, state.heroes),
     };
   };
 }

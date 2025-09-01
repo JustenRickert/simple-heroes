@@ -1,8 +1,4 @@
-import {
-  GameStateReducer,
-  MessengerStateType,
-  MessengerId,
-} from "../../types.ts";
+import { GameStateReducer, HeroStateType, HeroId } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { mergeRight } from "../../util/merge-right.ts";
 import { randomInt } from "../../util/random-int.ts";
@@ -11,32 +7,32 @@ import {
   makeMessengerStateWork,
   MESSENGER_ACTIVITY_DURATION_MAX,
 } from "../make-messenger-state-work.ts";
-import { makeMessenger } from "../make-messenger.ts";
+import { makeHero } from "../make-hero.ts";
 import { messengerNextCost } from "../next-cost.ts";
 
 export function buyMessenger(): GameStateReducer {
   return (state) => {
     const cost = messengerNextCost(state);
-    const money = state.money - cost;
+    const money = state.gold - cost;
     invariant(money >= 0);
-    const messenger = makeMessenger();
+    const messenger = makeHero();
     return {
       ...state,
       ui: mergeRight(state.ui, { selectedMessengerId: messenger.id }),
-      money,
-      messengers: setById(messenger, state.messengers),
+      gold: money,
+      heroes: setById(messenger, state.heroes),
     };
   };
 }
 
-export function completeWork(messengerId: MessengerId): GameStateReducer {
+export function completeWork(messengerId: HeroId): GameStateReducer {
   // TODO more dynamic money amount
   const MONEY_LOW = 3;
   const MONEY_HIGH = 7;
 
   return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    invariant(messenger.state.type === MessengerStateType.Work);
+    const messenger = { ...state.heroes[messengerId] };
+    invariant(messenger.state.type === HeroStateType.Work);
     const since = Date.now() - messenger.state.startTime;
     const steps = Math.max(
       1,
@@ -44,17 +40,17 @@ export function completeWork(messengerId: MessengerId): GameStateReducer {
     );
     const money = randomInt(steps * MONEY_LOW, steps * MONEY_HIGH);
     messenger.state = {
-      type: MessengerStateType.Nothing,
+      type: HeroStateType.Nothing,
       startTime: Date.now(),
     };
     return {
       ...state,
-      money: state.money + money,
+      gold: state.gold + money,
       stats: {
         ...state.stats,
-        money_alltime: state.stats.money_alltime + money,
+        gold_alltime: state.stats.gold_alltime + money,
       },
-      messengers: setById(messenger, state.messengers),
+      heroes: setById(messenger, state.heroes),
     };
   };
 }

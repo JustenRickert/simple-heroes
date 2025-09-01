@@ -1,18 +1,18 @@
 import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 
-import { $Messengers, STORE } from "../state/index.ts";
-import { GameState, MessengerId, MessengerStateType } from "../types.ts";
+import { $Heroes, STORE } from "../state/index.ts";
+import { GameState, HeroId, HeroStateType } from "../types.ts";
 import { chance } from "../util/chance.ts";
 import { invariant } from "../util/invariant.ts";
-import { ConfigMessengerEventId } from "./config-events.ts";
+import { ConfigQuestId } from "./config-quests.ts";
 import { CONFIG_MESSENGER_MUTATION_LIST } from "./config-mutations.ts";
 
 export function messengerActivityQueueCountMax(
-  messengerId: MessengerId,
+  messengerId: HeroId,
   state: Pick<GameState, "messengers">
 ) {
-  const messenger = state.messengers[messengerId];
+  const messenger = state.heroes[messengerId];
   const addedEventsQueueable = CONFIG_MESSENGER_MUTATION_LIST.filter(
     (config) => messenger.mutations[config.id]
   ).reduce(
@@ -24,15 +24,17 @@ export function messengerActivityQueueCountMax(
 }
 
 export const $MessengerActivityQueueCountMax = atomFamily(
-  (messengerId: MessengerId) =>
+  (messengerId: HeroId) =>
     atom((get) => {
-      const messengers = get($Messengers);
-      return messengerActivityQueueCountMax(messengerId, { messengers });
+      const messengers = get($Heroes);
+      return messengerActivityQueueCountMax(messengerId, {
+        heroes: messengers,
+      });
     })
 );
 
 $MessengerActivityQueueCountMax.setShouldRemove(
-  (_, messengerId) => !(messengerId in STORE.get($Messengers))
+  (_, messengerId) => !(messengerId in STORE.get($Heroes))
 );
 
 export enum MessengerEventResultType {
@@ -42,7 +44,7 @@ export enum MessengerEventResultType {
 
 export type MessengerEventResultFinish = {
   type: MessengerEventResultType.Finish;
-  configId: ConfigMessengerEventId;
+  configId: ConfigQuestId;
   experience: number;
   won: boolean;
   remainingInterval: number;
@@ -50,7 +52,7 @@ export type MessengerEventResultFinish = {
 
 export type MessengerEventResultDidNotFinish = {
   type: MessengerEventResultType.DidNotFinish;
-  configId: ConfigMessengerEventId;
+  configId: ConfigQuestId;
 };
 
 export type MessengerEventResult =
@@ -58,11 +60,11 @@ export type MessengerEventResult =
   | MessengerEventResultDidNotFinish;
 
 export function makeMessengerActivityEventResult(
-  messengerId: MessengerId,
+  messengerId: HeroId,
   state: GameState
 ): MessengerEventResult {
-  const messenger = state.messengers[messengerId];
-  invariant(messenger.state.type === MessengerStateType.Event);
+  const messenger = state.heroes[messengerId];
+  invariant(messenger.state.type === HeroStateType.Event);
   const since = Date.now() - messenger.state.startTime;
   const configId = messenger.state.configId;
 

@@ -1,22 +1,18 @@
-import {
-  GameStateReducer,
-  MessengerStateType,
-  MessengerId,
-} from "../../types.ts";
+import { GameStateReducer, HeroStateType, HeroId } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 
 export function removeQueuedEvent(
-  messengerId: MessengerId,
+  messengerId: HeroId,
   index: number
 ): GameStateReducer {
   return (state) => {
-    const messenger = state.messengers[messengerId];
-    invariant(messenger.state.type === MessengerStateType.Event);
+    const messenger = state.heroes[messengerId];
+    invariant(messenger.state.type === HeroStateType.Event);
     const { queuedIds } = messenger.state;
     return {
       ...state,
-      messengers: setById(
+      heroes: setById(
         {
           ...messenger,
           state: {
@@ -27,7 +23,7 @@ export function removeQueuedEvent(
             ],
           },
         },
-        state.messengers
+        state.heroes
       ),
     };
   };

@@ -1,48 +1,29 @@
 import { ConfigAchievementId } from "./achievements/config-achievement.ts";
-import { ConfigMessengerEventId } from "./messenger/config-events.ts";
-import { ConfigMessengerMutationId } from "./messenger/config-mutations.ts";
+import { ConfigQuestId } from "./messenger/config-events.ts";
 import { ConfigPlayerUpgradeId } from "./player/config-upgrade.ts";
 
-export type MessengerId = `messenger-${number}`;
+export type HeroId = `hero-${number}`;
 
 export enum Route {
   Player = "Player",
-  Messenger = "Messenger",
+  Hero = "Hero",
   Achievements = "Achievements",
 }
 
-export type PlayerActivity = {
-  startTime: number;
-  duration: number;
-  money: number;
-  queued: number;
-};
-
-export enum MessengerStateType {
+export enum HeroStateType {
   Nothing = "NOTHING",
-  Work = "WORK",
   Event = "EVENT",
   Dead = "DEAD",
 }
 
-export type MessengerStateNothing = {
-  type: MessengerStateType.Nothing;
+export type HeroStateNothing = {
+  type: HeroStateType.Nothing;
   startTime: number;
 };
 
-export type MessengerStateWork = {
-  type: MessengerStateType.Work;
-  startTime: number;
-
-  // TODO(maybe?) These should represent rolled values, and should not be
-  // affected by upgrades/mutations/whatever
-  duration: number;
-  money: number;
-};
-
-export type MessengerStateEvent = {
-  type: MessengerStateType.Event;
-  configId: ConfigMessengerEventId;
+export type HeroStateEvent = {
+  type: HeroStateType.Event;
+  configId: ConfigQuestId;
   startTime: number;
 
   // TODO(maybe?): Should these need mutations applied here? Or later in the
@@ -54,22 +35,12 @@ export type MessengerStateEvent = {
   experience: number;
 };
 
-export type MessengerStateDead = {
-  type: MessengerStateType.Dead;
-  configId: ConfigMessengerEventId;
+export type HeroStateDead = {
+  type: HeroStateType.Dead;
+  configId: ConfigQuestId;
 };
 
-export type MessengerState =
-  | MessengerStateNothing
-  | MessengerStateWork
-  | MessengerStateEvent
-  | MessengerStateDead;
-
-export type StatWins = {
-  id: ConfigMessengerEventId;
-  timestamp_firstTime: number;
-  count: number;
-};
+export type HeroState = HeroStateNothing | HeroStateEvent | HeroStateDead;
 
 export enum MessengerNotificationType {
   EventResult = "EVENT_RESULT",
@@ -79,7 +50,7 @@ export enum MessengerNotificationType {
 export type MessengerNotificationEventResult = {
   id: number;
   type: MessengerNotificationType.EventResult;
-  configId: ConfigMessengerEventId;
+  configId: ConfigQuestId;
   experience: number;
   won: boolean;
 };
@@ -94,18 +65,17 @@ export type MessengerNotification =
   | MessengerNotificationEventResult
   | MessengerNotificationFunText;
 
-export type Messenger = {
-  id: MessengerId;
-  state: MessengerState;
+export type Hero = {
+  id: HeroId;
+  state: HeroState;
   experience: number;
   level: number;
-  mutations: Record<ConfigMessengerMutationId, boolean>;
-  events: Record<
-    ConfigMessengerEventId,
+  // mutations: Record<ConfigMessengerMutationId, boolean>;
+  quests: Record<
+    ConfigQuestId,
     {
-      id: ConfigMessengerEventId;
+      id: ConfigQuestId;
       count: number;
-      wins: number;
     }
   >;
   notifications: MessengerNotification[];
@@ -113,7 +83,7 @@ export type Messenger = {
 
 export type Ui = {
   route: Route;
-  selectedMessengerId: "" | MessengerId;
+  selectedMessengerId: "" | HeroId;
 };
 
 export type Achievement = {
@@ -122,14 +92,13 @@ export type Achievement = {
 };
 
 export type GameState = {
-  money: number;
+  gold: number;
   stats: {
-    money_alltime: number;
+    gold_alltime: number;
   };
   achievements: Record<ConfigAchievementId, null | Achievement>;
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;
-  activity: null | PlayerActivity;
-  messengers: Record<MessengerId, Messenger>;
+  heroes: Record<HeroId, Hero>;
   ui: Ui;
 };
 

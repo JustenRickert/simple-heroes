@@ -1,21 +1,17 @@
-import {
-  MessengerId,
-  GameStateReducer,
-  MessengerStateType,
-} from "../../types.ts";
+import { HeroId, GameStateReducer, HeroStateType } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
-import { ConfigMessengerEvent } from "../config-events.ts";
+import { ConfigHeroQuest } from "../config-events.ts";
 import { makeMessengerStateEvent } from "../make-messenger-state-event.ts";
 import { messengerActivityQueueCountMax } from "../messenger-event.ts";
 
 export function startOrQueueMessengerActivityEvent(
-  messengerId: MessengerId,
-  config: ConfigMessengerEvent
+  messengerId: HeroId,
+  config: ConfigHeroQuest
 ): GameStateReducer {
   return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
-    if (messenger.state.type === MessengerStateType.Event) {
+    const messenger = { ...state.heroes[messengerId] };
+    if (messenger.state.type === HeroStateType.Event) {
       messenger.state.queuedIds.push(config.id);
       invariant(
         messengerActivityQueueCountMax(messengerId, state) >=
@@ -30,7 +26,7 @@ export function startOrQueueMessengerActivityEvent(
     }
     return {
       ...state,
-      messengers: setById(messenger, state.messengers),
+      heroes: setById(messenger, state.heroes),
     };
   };
 }

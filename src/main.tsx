@@ -5,11 +5,10 @@ import { createRoot } from "react-dom/client";
 import { merge } from "rxjs";
 
 import { App } from "./app.tsx";
-import { makeActivityEffect } from "./state/effects/make-activity-effect.ts";
-import { $GameState, getGameStateSubject, STORE } from "./state/index.ts";
-import { makeMessengerEffect } from "./state/effects/make-messenger-effect.ts";
 import { makeLocalStorageEffect } from "./state/effects/local-storage.ts";
 import { makeAchievementAcquisitionEffect } from "./state/effects/make-achievement-acquisition-effect.ts";
+import { makeMessengerEffect } from "./state/effects/make-messenger-effect.ts";
+import { $GameState, getGameStateSubject, STORE } from "./state/index.ts";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
 
@@ -23,7 +22,7 @@ const state$ = getGameStateSubject();
 
 const sub = merge(
   makeLocalStorageEffect(state$),
-  makeActivityEffect(state$),
+  // makeActivityEffect(state$),
   makeMessengerEffect(state$),
   makeAchievementAcquisitionEffect(state$)
 ).subscribe();

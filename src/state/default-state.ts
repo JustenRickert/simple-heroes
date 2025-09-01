@@ -5,14 +5,14 @@ import { mapRecord } from "../util/map-record.ts";
 
 export function makeDefaultState(): GameState {
   return {
-    money: 0,
+    gold: 0,
     stats: {
-      money_alltime: 0,
+      gold_alltime: 0,
     },
     achievements: mapRecord(() => null, CONFIG_ACHIEVEMENTS),
     upgrades: mapRecord(() => false, CONFIG_PLAYER_UPGRADES),
     activity: null,
-    messengers: {},
+    heroes: {},
     ui: {
       route: Route.Player,
       selectedMessengerId: "",

@@ -3,10 +3,10 @@ import { atomFamily } from "jotai/utils";
 import { filter, ReplaySubject, Subject } from "rxjs";
 
 import { ConfigAchievementId } from "../achievements/config-achievement.ts";
-import { ConfigMessengerEventId } from "../messenger/config-events.ts";
-import { MessengerId } from "../types.ts";
+import { ConfigQuestId } from "../messenger/config-events.ts";
+import { HeroId } from "../types.ts";
 import { uniqueId } from "../util/unique-id.ts";
-import { $Messengers, STORE } from "./index.ts";
+import { $Heroes, STORE } from "./index.ts";
 import { DistributiveOmit } from "../util-types.ts";
 
 export enum GameNotificationType {
@@ -18,8 +18,8 @@ export enum GameNotificationType {
 export type MessengerActivityEventResult = {
   id: number;
   type: GameNotificationType.MessengerActivityEventResult;
-  configId: ConfigMessengerEventId;
-  messengerId: MessengerId;
+  configId: ConfigQuestId;
+  messengerId: HeroId;
   experience: number;
   won: boolean;
 };
@@ -78,25 +78,23 @@ export function sendGameNotificationMessenger(
 //   };
 // };
 
-export const $MessengerNotifications = atomFamily(
-  (messengerId: MessengerId) => {
-    const $Notifications = atom<GameNotificationMessenger[]>([]);
+export const $MessengerNotifications = atomFamily((messengerId: HeroId) => {
+  const $Notifications = atom<GameNotificationMessenger[]>([]);
 
-    $Notifications.onMount = (setAtom) => {
-      const sub = NOTIFICATION_MESSENGER$.pipe(
-        filter((n) => n.messengerId === messengerId)
-      ).subscribe((n) => {
-        setAtom((ns) => ns.concat(n));
-      });
-      return () => {
-        sub.unsubscribe();
-      };
+  $Notifications.onMount = (setAtom) => {
+    const sub = NOTIFICATION_MESSENGER$.pipe(
+      filter((n) => n.messengerId === messengerId)
+    ).subscribe((n) => {
+      setAtom((ns) => ns.concat(n));
+    });
+    return () => {
+      sub.unsubscribe();
     };
+  };
 
-    return $Notifications;
-  }
-);
+  return $Notifications;
+});
 
 $MessengerNotifications.setShouldRemove(
-  (_, messengerId) => !(messengerId in STORE.get($Messengers))
+  (_, messengerId) => !(messengerId in STORE.get($Heroes))
 );

@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
 import { $ActivityQueueCountMax } from "../../player/activity.ts";
-import { courier } from "../../player/reducers.ts";
+import { work } from "../../player/reducers.ts";
 import {
   $Activity,
   $PlayerActivityRanges,
@@ -22,7 +22,7 @@ function ActivityButton() {
       disabled={Boolean(
         activity && (activity.queued ?? 0) >= activityQueueCountMax
       )}
-      onClick={() => setGameState(courier())}
+      onClick={() => setGameState(work())}
     >
       Courier
       {/* {activity ? (

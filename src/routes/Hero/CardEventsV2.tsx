@@ -1,50 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import { useAtomValue } from "jotai";
 import CHEVRON_RIGHT from "../../../assets/chevron-right.svg";
-import {
-  CONFIG_MESSENGER_EVENT_LIST,
-  ConfigMessengerEvent,
-} from "../../messenger/config-events.ts";
-import { $MessengerEventDetails } from "../../messenger/make-messenger-state-event.ts";
-import { $SelectedMessenger, setGameState } from "../../state/index.ts";
+import { CONFIG_QUEST_LIST, ConfigQuest } from "../../hero/config-quests.ts";
+import { $SelectedHero } from "../../state/index.ts";
 import { styles } from "../../util/styles.ts";
-import { invariant } from "../../util/invariant.ts";
 
 function EventRowCollapsibleContent({
   config,
   open,
 }: {
-  config: ConfigMessengerEvent;
+  config: ConfigQuest;
   open: boolean;
 }) {
-  const messenger = useAtomValue($SelectedMessenger);
-  const { duration, experience } = useAtomValue(
-    $MessengerEventDetails({
-      messengerId: messenger.id,
-      configId: config.id,
-    })
-  );
+  const hero = useAtomValue($SelectedHero);
   return (
     <div
       className={styles("collapsible-content", {
         open,
       })}
     >
-      <p>TODO</p>
-      <p>TODO</p>
-      <p>TODO</p>
-      <p>TODO</p>
-      <p>TODO</p>
-      <p>TODO</p>
-      <p>TODO</p>
-      <p>TODO</p>
+      <p>{config.flavortext}</p>
     </div>
   );
 }
 
-function EventRowCollapsible({ config }: { config: ConfigMessengerEvent }) {
-  const messenger = useAtomValue($SelectedMessenger);
+function EventRowCollapsible({ config }: { config: ConfigQuest }) {
+  const hero = useAtomValue($SelectedHero);
   const [collapsed, setCollapsed] = useState(true);
   return (
     <>
@@ -86,11 +68,11 @@ function EventRowCollapsible({ config }: { config: ConfigMessengerEvent }) {
   );
 }
 
-export function CardMessengerEventsV2() {
+export function CardQuestsV2() {
   return (
-    <table className="events-table">
+    <table className="card quests-table">
       <tbody>
-        {CONFIG_MESSENGER_EVENT_LIST.map((config) => (
+        {CONFIG_QUEST_LIST.map((config) => (
           <EventRowCollapsible key={config.id} config={config} />
         ))}
       </tbody>

@@ -3,7 +3,7 @@ import "./index.css";
 import { useLayoutEffect, useRef } from "react";
 
 import { invariant } from "../util/invariant.ts";
-import { Messenger, MessengerStateType } from "../types.ts";
+import { Hero, HeroStateType } from "../types.ts";
 
 export function Progress({
   state,
@@ -32,14 +32,14 @@ export function Progress({
   return <div ref={ref} className="progress-bar" />;
 }
 
-export function MessengerProgress({ messenger }: { messenger: Messenger }) {
+export function MessengerProgress({ messenger }: { messenger: Hero }) {
   switch (messenger.state.type) {
-    case MessengerStateType.Nothing:
-    case MessengerStateType.Dead:
+    case HeroStateType.Nothing:
+    case HeroStateType.Dead:
       return <Progress state={null} />;
 
-    case MessengerStateType.Work:
-    case MessengerStateType.Event:
+    case HeroStateType.Work:
+    case HeroStateType.Event:
       return <Progress state={messenger.state} />;
   }
 }

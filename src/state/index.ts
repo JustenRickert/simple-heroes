@@ -2,9 +2,9 @@ import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { Subject } from "rxjs";
 
-import { makeMessenger } from "../messenger/make-messenger.ts";
+import { makeHero } from "../hero/make-hero.ts";
 import { activityRanges } from "../player/activity.ts";
-import { GameState, MessengerId } from "../types.ts";
+import { GameState, HeroId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { keys } from "../util/keys.ts";
 import { mapRecord } from "../util/map-record.ts";
@@ -24,9 +24,9 @@ function makeInitialState() {
   if (storedState) {
     const defaultState = makeDefaultState();
     const state = withDefaults(storedState, defaultState);
-    state.messengers = mapRecord(
-      (messenger) => withDefaults(messenger, makeMessenger()),
-      state.messengers
+    state.heroes = mapRecord(
+      (messenger) => withDefaults(messenger, makeHero()),
+      state.heroes
     );
     return state;
   }
@@ -56,32 +56,28 @@ export function setGameState(reducer: (state: GameState) => GameState) {
   STORE.set($GameState, state);
 }
 
-export const $Money = atom((get) => get($GameState).money);
+export const $Gold = atom((get) => get($GameState).gold);
 
 export const $Stats = atom((get) => get($GameState).stats);
 
-export const $Activity = atom((get) => get($GameState).activity);
+export const $Heroes = atom((get) => get($GameState).heroes);
 
-export const $Messengers = atom((get) => get($GameState).messengers);
+export const $HeroIds = atom((get) => keys(get($Heroes)));
 
-export const $MessengerIds = atom((get) => keys(get($Messengers)));
-
-export const $Messenger = atomFamily((id: MessengerId) =>
-  atom((get) => get($Messengers)[id])
+export const $Hero = atomFamily((id: HeroId) =>
+  atom((get) => get($Heroes)[id])
 );
 
-$Messenger.setShouldRemove(
-  (_, messengerId) => !(messengerId in STORE.get($Messengers))
-);
+$Hero.setShouldRemove((_, heroId) => !(heroId in STORE.get($Heroes)));
 
-export const $SelectedMessenger = atom((get) => {
+export const $SelectedHero = atom((get) => {
   const { selectedMessengerId } = get($Ui);
   invariant(
     selectedMessengerId,
     "There should be a selected messenger id basically as soon as there are messengers able to be selected"
   );
-  const messengers = get($Messengers);
-  return messengers[selectedMessengerId];
+  const heroes = get($Heroes);
+  return heroes[selectedMessengerId];
 });
 
 export const $Ui = atom((get) => get($GameState).ui);

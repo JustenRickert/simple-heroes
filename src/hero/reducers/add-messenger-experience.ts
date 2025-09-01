@@ -1,16 +1,16 @@
-import { GameStateReducer, MessengerId } from "../../types.ts";
+import { GameStateReducer, HeroId } from "../../types.ts";
 import { setById } from "../../util/set-by-id.ts";
 
 export function addMessengerExperience(
-  messengerId: MessengerId,
+  messengerId: HeroId,
   experience: number
 ): GameStateReducer {
   return (state) => {
-    const messenger = { ...state.messengers[messengerId] };
+    const messenger = { ...state.heroes[messengerId] };
     messenger.experience += experience;
     return {
       ...state,
-      messengers: setById(messenger, state.messengers),
+      heroes: setById(messenger, state.heroes),
     };
   };
 }

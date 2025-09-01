@@ -1,4 +1,4 @@
-.route-messenger {
+.route-hero {
   display: flex;
   flex-direction: column;
 }
@@ -84,7 +84,7 @@
   padding: 0 0.5em;
 }
 
-.events-table {
+.quests-table {
   --open-table-transition-ms: 125ms;
 
   tr.overview {
@@ -126,6 +126,7 @@
     height: 0;
 
     &.open {
+      padding: 8px;
       height: max-content;
     }
   }

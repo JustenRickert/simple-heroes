@@ -1,26 +1,22 @@
 import { useAtomValue } from "jotai";
+import { CONFIG_ACHIEVEMENT_LIST } from "../achievements/config-achievement.ts";
 import {
   $Achievements,
-  $Activity,
-  $Messenger,
-  $MessengerIds,
-  $Money,
+  $Gold,
+  $Hero,
+  $HeroIds,
   $Stats,
   $Ui,
   setGameState,
 } from "../state/index.ts";
-import { styles } from "../util/styles.ts";
-import { MessengerId, MessengerStateType, Route } from "../types.ts";
 import { updateUi } from "../state/reducers/update-ui.ts";
-import { MessengerProgress, Progress } from "./Progress.tsx";
-import { CONFIG_ACHIEVEMENT_LIST } from "../achievements/config-achievement.ts";
+import { HeroId, Route } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { $NextMessengerCost } from "../messenger/next-cost.ts";
-import { buyMessenger } from "../messenger/reducers/index.ts";
+import { styles } from "../util/styles.ts";
+import { MessengerProgress } from "./Progress.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 
 function PlayerLink() {
-  const activity = useAtomValue($Activity);
   const ui = useAtomValue($Ui);
   return (
     <div
@@ -40,7 +36,6 @@ function PlayerLink() {
       >
         Player
       </a>
-      <Progress state={activity} />
     </div>
   );
 }
@@ -72,14 +67,14 @@ function AchievementsLink() {
   );
 }
 
-function MessengerLink({ id }: { id: MessengerId }) {
-  const messenger = useAtomValue($Messenger(id));
+function MessengerLink({ id }: { id: HeroId }) {
+  const messenger = useAtomValue($Hero(id));
   const ui = useAtomValue($Ui);
 
   const navigate = () =>
     setGameState(
       updateUi({
-        route: Route.Messenger,
+        route: Route.Hero,
         selectedMessengerId: id,
       })
     );
@@ -94,7 +89,7 @@ function MessengerLink({ id }: { id: MessengerId }) {
         }
       }}
       className={styles("link", {
-        selected: ui.route === Route.Messenger && ui.selectedMessengerId === id,
+        selected: ui.route === Route.Hero && ui.selectedMessengerId === id,
       })}
     >
       <a key={id} tabIndex={0} onClick={navigate}>
@@ -106,10 +101,7 @@ function MessengerLink({ id }: { id: MessengerId }) {
 }
 
 export function SidebarNav() {
-  const messengerIds = useAtomValue($MessengerIds);
-  const nextMessengerCost = useAtomValue($NextMessengerCost);
-  const money = useAtomValue($Money);
-  const stats = useAtomValue($Stats);
+  const messengerIds = useAtomValue($HeroIds);
 
   const messengerLinks = (
     <>
@@ -117,14 +109,6 @@ export function SidebarNav() {
       {messengerIds.map((id) => (
         <MessengerLink id={id} key={id} />
       ))}
-      <button
-        type="button"
-        disabled={money < nextMessengerCost}
-        onClick={() => setGameState(buyMessenger())}
-      >
-        Hire messenger
-        <Tooltip text={`$${nextMessengerCost}`} direction="right" />
-      </button>
     </>
   );
 
@@ -134,9 +118,7 @@ export function SidebarNav() {
       <PlayerLink />
       <AchievementsLink />
 
-      {(messengerIds.length > 0 ||
-        stats.money_alltime > (1 / 5) * nextMessengerCost) &&
-        messengerLinks}
+      {messengerIds.length > 0 && messengerLinks}
     </nav>
   );
 }

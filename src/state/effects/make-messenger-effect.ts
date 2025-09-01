@@ -10,26 +10,7 @@ import {
   timer,
 } from "rxjs";
 
-import {
-  makeMessengerActivityEventResult as makeMessengerEventResult,
-  MessengerEventResultType,
-} from "../../messenger/messenger-event.ts";
-import { addMessengerEventCount } from "../../messenger/reducers/add-event-count.ts";
-import { addMessengerExperience } from "../../messenger/reducers/add-messenger-experience.ts";
-import { addMessengerNotification } from "../../messenger/reducers/add-messenger-notification.ts";
-import { completeWork } from "../../messenger/reducers/index.ts";
-import {
-  setMessengerStateDead,
-  setMessengerStateNothing,
-} from "../../messenger/reducers/set-messenger-state.ts";
-import {
-  GameState,
-  Messenger,
-  MessengerNotificationType,
-  MessengerStateType,
-} from "../../types.ts";
-import { pipe } from "../../util/pipe.ts";
-import { getGameState, setGameState } from "../index.ts";
+import { GameState, Hero, HeroStateType } from "../../types.ts";
 
 function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
   return (arg: Arg) => {
@@ -40,44 +21,15 @@ function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
   };
 }
 
-function switchMessengerEffect(messenger: Messenger) {
+function switchMessengerEffect(messenger: Hero) {
   switch (messenger.state.type) {
-    case MessengerStateType.Nothing:
-    case MessengerStateType.Dead:
+    case HeroStateType.Nothing:
+    case HeroStateType.Dead:
       return EMPTY;
 
-    case MessengerStateType.Work: {
+    case HeroStateType.Event: {
       const since = Date.now() - messenger.state.startTime;
-      return timer(messenger.state.duration - since).pipe(
-        tap(() => {
-          setGameState(completeWork(messenger.id));
-        })
-      );
-    }
-
-    case MessengerStateType.Event: {
-      const since = Date.now() - messenger.state.startTime;
-      return timer(messenger.state.duration - since).pipe(
-        tap(() => {
-          const result = makeMessengerEventResult(messenger.id, getGameState());
-
-          setGameState(
-            result.type === MessengerEventResultType.Finish
-              ? pipe(
-                  addMessengerExperience(messenger.id, result.experience),
-                  addMessengerEventCount(messenger.id, result),
-                  addMessengerNotification(messenger.id, {
-                    type: MessengerNotificationType.EventResult,
-                    configId: result.configId,
-                    experience: result.experience,
-                    won: result.won,
-                  }),
-                  setMessengerStateNothing(messenger.id)
-                )
-              : pipe(setMessengerStateDead(messenger.id))
-          );
-        })
-      );
+      return timer(messenger.state.duration - since).pipe(tap(() => {}));
     }
   }
   throw new Error("not impl");
@@ -85,7 +37,7 @@ function switchMessengerEffect(messenger: Messenger) {
 
 export function makeMessengerEffect(state$: Observable<GameState>) {
   return state$.pipe(
-    mergeMap((state) => from(Object.values(state.messengers))),
+    mergeMap((state) => from(Object.values(state.heroes))),
     groupBy((messenger) => messenger.id),
     mergeMap((messenger$) =>
       messenger$.pipe(distinctUntilChanged(), switchMap(switchMessengerEffect))

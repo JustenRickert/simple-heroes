@@ -1,15 +1,15 @@
 import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
-import { $SelectedMessenger, setGameState } from "../../state/index.ts";
-import { MessengerState, MessengerStateType } from "../../types.ts";
+import { $SelectedHero, setGameState } from "../../state/index.ts";
+import { HeroState, HeroStateType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { removeQueuedEvent } from "../../messenger/reducers/remove-queued-event.ts";
 import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 
-export function ActivitySwitch({ activity }: { activity: MessengerState }) {
+export function ActivitySwitch({ activity }: { activity: HeroState }) {
   switch (activity.type) {
-    case MessengerStateType.Work:
+    case HeroStateType.Work:
       return (
         <table className="stats-table">
           <tbody>
@@ -29,7 +29,7 @@ export function ActivitySwitch({ activity }: { activity: MessengerState }) {
         </table>
       );
 
-    case MessengerStateType.Event:
+    case HeroStateType.Event:
       return (
         <div className="messenger-activity-event">
           <div className="current">
@@ -46,9 +46,9 @@ export function ActivitySwitch({ activity }: { activity: MessengerState }) {
 }
 
 function QueuedEvents() {
-  const messenger = useAtomValue($SelectedMessenger);
+  const messenger = useAtomValue($SelectedHero);
   const queuedIds =
-    messenger.state.type === MessengerStateType.Event
+    messenger.state.type === HeroStateType.Event
       ? messenger.state.queuedIds
       : [];
   const queueCountMax = useAtomValue(
@@ -78,15 +78,13 @@ function QueuedEvents() {
 }
 
 export function CardMessengerActivity() {
-  const messenger = useAtomValue($SelectedMessenger);
+  const messenger = useAtomValue($SelectedHero);
   return (
     <div className="card messenger-activity">
       <ActivitySwitch activity={messenger.state} />
       <Progress
         state={
-          messenger.state.type !== MessengerStateType.Dead
-            ? messenger.state
-            : null
+          messenger.state.type !== HeroStateType.Dead ? messenger.state : null
         }
       />
     </div>

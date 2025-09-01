@@ -1,6 +1,6 @@
 import { useAtomValue } from "jotai";
 
-import { $SelectedMessenger } from "../../state/index.ts";
+import { $SelectedHero } from "../../state/index.ts";
 import {
   MessengerNotification,
   MessengerNotificationType,
@@ -26,7 +26,7 @@ function MessengerNotificationSwitch({
 }
 
 export function CardMessengerChatWindow() {
-  const messenger = useAtomValue($SelectedMessenger);
+  const messenger = useAtomValue($SelectedHero);
   return (
     <div className="card">
       {messenger.notifications.map((notification) => (

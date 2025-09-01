@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai";
 
 import { CONFIG_PLAYER_UPGRADE_LIST } from "../../player/config-upgrade.ts";
 import { buyUpgrade } from "../../player/reducers.ts";
-import { $Money, $Stats, $Upgrades, setGameState } from "../../state/index.ts";
+import { $Gold, $Stats, $Upgrades, setGameState } from "../../state/index.ts";
 import { intersperse } from "../../util/intersperse.ts";
 
 function formatMultiplierDuration(n: number) {
@@ -20,7 +20,7 @@ function formatMultiplierMoney(n: number) {
 
 export function CardPlayerUpgradesTable() {
   const upgrades = useAtomValue($Upgrades);
-  const money = useAtomValue($Money);
+  const money = useAtomValue($Gold);
   const stats = useAtomValue($Stats);
 
   const upgradesEl = CONFIG_PLAYER_UPGRADE_LIST.filter((config) => {
@@ -30,7 +30,7 @@ export function CardPlayerUpgradesTable() {
   })
     .filter(
       (config) =>
-        !upgrades[config.id] && stats.money_alltime > (1 / 8) * config.cost
+        !upgrades[config.id] && stats.gold_alltime > (1 / 8) * config.cost
     )
     .map((config) => (
       <tr key={config.id}>
