@@ -1,7 +1,7 @@
 import { Messenger } from "../types.ts";
 
-const BASE = 10;
-const RATE = 0.25;
+const BASE = 25;
+const RATE = 0.3;
 
 export function experienceToNextLevel(messenger: Messenger) {
   const { level } = messenger;

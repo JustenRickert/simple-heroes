@@ -18,29 +18,52 @@ export type PlayerActivity = {
   queued: number;
 };
 
-export enum MessengerActivityType {
+export enum MessengerStateType {
+  Nothing = "NOTHING",
   Work = "WORK",
   Event = "EVENT",
+  Dead = "DEAD",
 }
 
-export type MessengerActivityWork = {
-  type: MessengerActivityType.Work;
+export type MessengerStateNothing = {
+  type: MessengerStateType.Nothing;
   startTime: number;
+};
+
+export type MessengerStateWork = {
+  type: MessengerStateType.Work;
+  startTime: number;
+
+  // TODO(maybe?) These should represent rolled values, and should not be
+  // affected by upgrades/mutations/whatever
   duration: number;
   money: number;
 };
 
-export type MessengerActivityEvent = {
-  type: MessengerActivityType.Event;
+export type MessengerStateEvent = {
+  type: MessengerStateType.Event;
   configId: ConfigMessengerEventId;
-  winChance: number;
   startTime: number;
+
+  // TODO(maybe?): Should these need mutations applied here? Or later in the
+  // effect?  Doing it later in the effect would mean
+  // upgrades/mutations/whatever could have an effect on in-progress events
+  winChance: number;
+  deathChance: number;
   duration: number;
   experience: number;
-  queuedIds: ConfigMessengerEventId[];
 };
 
-export type MessengerActivity = MessengerActivityWork | MessengerActivityEvent;
+export type MessengerStateDead = {
+  type: MessengerStateType.Dead;
+  configId: ConfigMessengerEventId;
+};
+
+export type MessengerState =
+  | MessengerStateNothing
+  | MessengerStateWork
+  | MessengerStateEvent
+  | MessengerStateDead;
 
 export type StatWins = {
   id: ConfigMessengerEventId;
@@ -73,7 +96,7 @@ export type MessengerNotification =
 
 export type Messenger = {
   id: MessengerId;
-  activity: MessengerActivity;
+  state: MessengerState;
   experience: number;
   level: number;
   mutations: Record<ConfigMessengerMutationId, boolean>;

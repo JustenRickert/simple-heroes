@@ -1,3 +1,7 @@
+:root {
+  interpolate-size: allow-keywords;
+}
+
 @font-face {
   font-family: "Space Mono";
   src: url("../assets/Space_Mono/SpaceMono-Regular.ttf");

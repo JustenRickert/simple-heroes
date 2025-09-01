@@ -1,4 +1,4 @@
-import { MessengerActivityType } from "../types.ts";
+import { MessengerStateType } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 
 export enum ConfigMessengerMutationId {
@@ -20,11 +20,11 @@ export type ConfigMessengerMutation = {
     eventsQueueable?: number;
   };
   multiplier?: {
-    [MessengerActivityType.Event]?: {
+    [MessengerStateType.Event]?: {
       winChance?: number;
       duration?: number;
     };
-    [MessengerActivityType.Work]?: {
+    [MessengerStateType.Work]?: {
       duration?: number;
       money?: number;
     };
@@ -36,11 +36,11 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.FreakyFast,
     levelRequired: 3,
     multiplier: {
-      [MessengerActivityType.Event]: {
+      [MessengerStateType.Event]: {
         winChance: 1.05,
         duration: 0.75,
       },
-      [MessengerActivityType.Work]: {
+      [MessengerStateType.Work]: {
         duration: 0.75,
       },
     },
@@ -49,11 +49,11 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.OptimizedGearRatio,
     levelRequired: 6,
     multiplier: {
-      [MessengerActivityType.Event]: {
+      [MessengerStateType.Event]: {
         winChance: 1.05,
         duration: 0.75,
       },
-      [MessengerActivityType.Work]: {
+      [MessengerStateType.Work]: {
         duration: 0.75,
       },
     },
@@ -71,8 +71,8 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.Competitiveness,
     levelRequired: 3,
     multiplier: {
-      [MessengerActivityType.Event]: {
-        winChance: 1.25,
+      [MessengerStateType.Event]: {
+        winChance: 1.5,
       },
     },
   },
@@ -81,7 +81,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.MoneyHandlingExperience,
     levelRequired: 3,
     multiplier: {
-      [MessengerActivityType.Work]: {
+      [MessengerStateType.Work]: {
         money: 1.1,
       },
     },
@@ -90,7 +90,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.MoneyCountingTricks,
     levelRequired: 6,
     multiplier: {
-      [MessengerActivityType.Work]: {
+      [MessengerStateType.Work]: {
         money: 1.1,
       },
     },

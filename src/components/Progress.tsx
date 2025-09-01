@@ -3,30 +3,43 @@ import "./index.css";
 import { useLayoutEffect, useRef } from "react";
 
 import { invariant } from "../util/invariant.ts";
+import { Messenger, MessengerStateType } from "../types.ts";
 
 export function Progress({
-  activity,
+  state,
 }: {
-  activity: null | { startTime: number; duration: number };
+  state: null | { startTime: number; duration: number };
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const parent = ref.current;
     invariant(parent);
-    if (!activity) return;
+    if (!state) return;
 
-    const since = Date.now() - activity.startTime;
+    const since = Date.now() - state.startTime;
 
     const div = document.createElement("div");
-    div.style.width = Math.min(100, 100 * (since / activity.duration)) + "%";
-    div.style.animation = `${activity.duration - since}ms linear load-progress-bar 1`;
+    div.style.width = Math.min(100, 100 * (since / state.duration)) + "%";
+    div.style.animation = `${state.duration - since}ms linear load-progress-bar 1`;
 
     parent.appendChild(div);
     return () => {
       parent.removeChild(div);
     };
-  }, [activity]);
+  }, [state]);
 
   return <div ref={ref} className="progress-bar" />;
+}
+
+export function MessengerProgress({ messenger }: { messenger: Messenger }) {
+  switch (messenger.state.type) {
+    case MessengerStateType.Nothing:
+    case MessengerStateType.Dead:
+      return <Progress state={null} />;
+
+    case MessengerStateType.Work:
+    case MessengerStateType.Event:
+      return <Progress state={messenger.state} />;
+  }
 }

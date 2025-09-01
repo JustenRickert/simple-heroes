@@ -1,13 +1,13 @@
 import {
   MessengerId,
   GameStateReducer,
-  MessengerActivityType,
+  MessengerStateType,
 } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { ConfigMessengerEvent } from "../config-events.ts";
-import { makeMessengerActivityEvent } from "../make-messenger-activity-event.ts";
-import { messengerActivityQueueCountMax } from "../messenger-activity-event.ts";
+import { makeMessengerStateEvent } from "../make-messenger-state-event.ts";
+import { messengerActivityQueueCountMax } from "../messenger-event.ts";
 
 export function startOrQueueMessengerActivityEvent(
   messengerId: MessengerId,
@@ -15,22 +15,18 @@ export function startOrQueueMessengerActivityEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };
-    if (messenger.activity.type === MessengerActivityType.Event) {
-      messenger.activity.queuedIds.push(config.id);
+    if (messenger.state.type === MessengerStateType.Event) {
+      messenger.state.queuedIds.push(config.id);
       invariant(
         messengerActivityQueueCountMax(messengerId, state) >=
-          messenger.activity.queuedIds.length,
+          messenger.state.queuedIds.length,
         {
           max: messengerActivityQueueCountMax(messengerId, state),
-          queuedIds: messenger.activity.queuedIds.length,
+          queuedIds: messenger.state.queuedIds.length,
         }
       );
     } else {
-      messenger.activity = makeMessengerActivityEvent(
-        messengerId,
-        config.id,
-        state
-      );
+      messenger.state = makeMessengerStateEvent(messengerId, config.id, state);
     }
     return {
       ...state,

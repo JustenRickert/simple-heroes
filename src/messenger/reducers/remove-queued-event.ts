@@ -1,6 +1,6 @@
 import {
   GameStateReducer,
-  MessengerActivityType,
+  MessengerStateType,
   MessengerId,
 } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
@@ -12,15 +12,15 @@ export function removeQueuedEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = state.messengers[messengerId];
-    invariant(messenger.activity.type === MessengerActivityType.Event);
-    const { queuedIds } = messenger.activity;
+    invariant(messenger.state.type === MessengerStateType.Event);
+    const { queuedIds } = messenger.state;
     return {
       ...state,
       messengers: setById(
         {
           ...messenger,
-          activity: {
-            ...messenger.activity,
+          state: {
+            ...messenger.state,
             queuedIds: [
               ...queuedIds.slice(0, index),
               ...queuedIds.slice(index + 1),

@@ -2,7 +2,7 @@ import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
 import { $ActivityQueueCountMax } from "../../player/activity.ts";
-import { setOrQueueActivity } from "../../player/reducers.ts";
+import { courier } from "../../player/reducers.ts";
 import {
   $Activity,
   $PlayerActivityRanges,
@@ -22,13 +22,14 @@ function ActivityButton() {
       disabled={Boolean(
         activity && (activity.queued ?? 0) >= activityQueueCountMax
       )}
-      onClick={() => setGameState(setOrQueueActivity())}
+      onClick={() => setGameState(courier())}
     >
-      {activity ? (
+      Courier
+      {/* {activity ? (
         <>{activity.queued ? `Queue (${activity.queued})` : `Queue`}</>
       ) : (
         "Courier"
-      )}
+      )} */}
     </button>
   );
 }
@@ -95,7 +96,7 @@ export function CardPlayerActivityTable() {
         <ActivityButton />
       </div>
 
-      <Progress activity={activity} />
+      <Progress state={activity} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import {
   GameState,
-  MessengerActivityType,
-  MessengerActivityWork,
+  MessengerStateType,
+  MessengerStateWork,
   MessengerId,
 } from "../types.ts";
 import { randomFloat } from "../util/random-float.ts";
@@ -14,7 +14,7 @@ export const [MESSENGER_ACTIVITY_MONEY_MIN, MESSENGER_ACTIVITY_MONEY_MAX] = [
   1, 5,
 ] as const;
 
-export function makeMessengerActivityWork(
+export function makeMessengerStateWork(
   messengerId?: MessengerId,
   state?: GameState,
   {
@@ -22,7 +22,7 @@ export function makeMessengerActivityWork(
   }: {
     startTime?: number;
   } = {}
-): MessengerActivityWork {
+): MessengerStateWork {
   const messenger = state && messengerId ? state.messengers[messengerId] : null;
   const [moneyMin, moneyMax] = [
     MESSENGER_ACTIVITY_MONEY_MIN,
@@ -38,7 +38,7 @@ export function makeMessengerActivityWork(
       MESSENGER_ACTIVITY_DURATION_MAX
     );
   return {
-    type: MessengerActivityType.Work,
+    type: MessengerStateType.Work,
     startTime,
     duration,
     money,

@@ -36,6 +36,20 @@ function nextActivity(state: GameState) {
   };
 }
 
+export function courier(): GameStateReducer {
+  return (state) => {
+    const money = 1;
+    return {
+      ...state,
+      money: state.money + money,
+      stats: {
+        ...state.stats,
+        money_alltime: state.stats.money_alltime + money,
+      },
+    };
+  };
+}
+
 export function setOrQueueActivity(): GameStateReducer {
   return (state) => {
     if (state.activity) {

@@ -1,10 +1,10 @@
 import { GameStateReducer, MessengerId } from "../../types.ts";
 import { setById } from "../../util/set-by-id.ts";
-import { MessengerActivityEventResult } from "../messenger-activity-event.ts";
+import { MessengerEventResultFinish } from "../messenger-event.ts";
 
-export function addEventCount(
+export function addMessengerEventCount(
   messengerId: MessengerId,
-  result: MessengerActivityEventResult
+  result: MessengerEventResultFinish
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.messengers[messengerId] };

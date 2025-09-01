@@ -2,14 +2,14 @@ import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
 import { $SelectedMessenger, setGameState } from "../../state/index.ts";
-import { MessengerActivity, MessengerActivityType } from "../../types.ts";
+import { MessengerState, MessengerStateType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { removeQueuedEvent } from "../../messenger/reducers/remove-queued-event.ts";
-import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-activity-event.ts";
+import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 
-export function ActivitySwitch({ activity }: { activity: MessengerActivity }) {
+export function ActivitySwitch({ activity }: { activity: MessengerState }) {
   switch (activity.type) {
-    case MessengerActivityType.Work:
+    case MessengerStateType.Work:
       return (
         <table className="stats-table">
           <tbody>
@@ -29,7 +29,7 @@ export function ActivitySwitch({ activity }: { activity: MessengerActivity }) {
         </table>
       );
 
-    case MessengerActivityType.Event:
+    case MessengerStateType.Event:
       return (
         <div className="messenger-activity-event">
           <div className="current">
@@ -48,8 +48,8 @@ export function ActivitySwitch({ activity }: { activity: MessengerActivity }) {
 function QueuedEvents() {
   const messenger = useAtomValue($SelectedMessenger);
   const queuedIds =
-    messenger.activity.type === MessengerActivityType.Event
-      ? messenger.activity.queuedIds
+    messenger.state.type === MessengerStateType.Event
+      ? messenger.state.queuedIds
       : [];
   const queueCountMax = useAtomValue(
     $MessengerActivityQueueCountMax(messenger.id)
@@ -81,8 +81,14 @@ export function CardMessengerActivity() {
   const messenger = useAtomValue($SelectedMessenger);
   return (
     <div className="card messenger-activity">
-      <ActivitySwitch activity={messenger.activity} />
-      <Progress activity={messenger.activity} />
+      <ActivitySwitch activity={messenger.state} />
+      <Progress
+        state={
+          messenger.state.type !== MessengerStateType.Dead
+            ? messenger.state
+            : null
+        }
+      />
     </div>
   );
 }

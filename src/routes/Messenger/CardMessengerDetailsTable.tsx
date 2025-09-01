@@ -4,7 +4,7 @@ import { experienceToNextLevel } from "../../messenger/experience-to-next-level.
 import { levelUpMessenger } from "../../messenger/reducers/level-up-messenger.ts";
 import { $SelectedMessenger, setGameState } from "../../state/index.ts";
 import { CONFIG_MESSENGER_MUTATION_LIST } from "../../messenger/config-mutations.ts";
-import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-activity-event.ts";
+import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 
 export function CardMessengerDetailsTable() {
   const messenger = useAtomValue($SelectedMessenger);

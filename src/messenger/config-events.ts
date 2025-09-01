@@ -1,51 +1,128 @@
 import { makeRecord } from "../util/make-record.ts";
 
-export enum ConfigMessengerEventId {
-  NeighborhoodAlleycat = "Neighborhood Alleycat",
-  UptownAlleycat = "Uptown Alleycat",
-  DowntownAlleycat = "Downtown Alleycat",
-  SuburbanGravelGrinder = "Suburban Gravel Grinder",
+export const MESSENGER_EVENT_WIN_CHANCE_RATE = 0.05; // higher is harder?
+export const MESSENGER_EVENT_DEATH_CHANCE_RATE = 0.03; // higher is harder?
+export const MESSENGER_DURATION_LEVEL_DIFF_MULTIPLIER = 0.9;
+export const MESSENGER_EXPERIENCE_LEVEL_DIFF_MULTIPLIER = 0.9;
+
+export enum ConfigMessengerEventTaskId {
+  Travel = "Travel",
 }
 
-export type ConfigMessengerEvent = {
+export enum ConfigMessengerEventId {
+  NewspaperDelivery = "Newspaper Delivery",
+
+  // NeighborhoodAlleycat = "Neighborhood Alleycat",
+  // UptownAlleycat = "Uptown Alleycat",
+  // DowntownAlleycat = "Downtown Alleycat",
+  // SuburbanGravelGrinder = "Suburban Gravel Grinder",
+
+  // DowntownDeathspin = "Downtown Deathspin",
+}
+
+export enum ConfigMessengerEventType {
+  Work = "WORK",
+  Task = "TASK",
+}
+
+export type ConfigMessengerEventTask = {
   id: ConfigMessengerEventId;
+  type: ConfigMessengerEventType.Task;
+  flavortext: string;
   level: number;
-  experience: [number, number];
-  duration: [number, number];
-  unlockedByWinning?: ConfigMessengerEventId[];
+  cost: number;
+  experience: number;
+  deathChance: number;
+  unlockedByCompleting: ConfigMessengerEventTaskId;
 };
 
-const MIN = 60e3;
+export type ConfigMessengerEventWork = {
+  id: ConfigMessengerEventId;
+  type: ConfigMessengerEventWork;
+  level: number;
+  flavortext: string;
+  money: number;
+  duration: number;
+};
 
-export const CONFIG_MESSENGER_EVENT_LIST: ConfigMessengerEvent[] = [
-  {
-    id: ConfigMessengerEventId.NeighborhoodAlleycat,
-    level: 1,
-    experience: [5, 15],
-    duration: [30e3, 60e3],
-  },
-  {
-    id: ConfigMessengerEventId.UptownAlleycat,
-    level: 5,
-    experience: [15, 30],
-    duration: [MIN, 1.5 * MIN],
-    unlockedByWinning: [ConfigMessengerEventId.NeighborhoodAlleycat],
-  },
-  {
-    id: ConfigMessengerEventId.DowntownAlleycat,
-    level: 10,
-    experience: [45, 65],
-    duration: [2 * MIN, 3 * MIN],
-    unlockedByWinning: [ConfigMessengerEventId.UptownAlleycat],
-  },
-  {
-    id: ConfigMessengerEventId.SuburbanGravelGrinder,
-    level: 15,
-    experience: [60, 85],
-    duration: [3 * MIN, 5 * MIN],
-    unlockedByWinning: [ConfigMessengerEventId.DowntownAlleycat],
-  },
+export type ConfigMessengerEvent =
+  | ConfigMessengerEventWork
+  | ConfigMessengerEventTask;
+
+export type ConfigMessengerEventInput = Omit<
+  ConfigMessengerEventTask,
+  "experience" | "duration" | "cost"
+> & {
+  /**
+   * @override
+   */
+  deathChance?: number;
+};
+
+function cost(config: ConfigMessengerEventInput) {
+  const BASE = 10;
+  const RATE = 5;
+  return Math.floor(BASE + RATE * config.level);
+}
+
+function experienceRange(config: ConfigMessengerEventInput): [number, number] {
+  const BASE = 2;
+  const RATE = 3;
+  const min = BASE + RATE * config.level;
+  return [Math.ceil(min), Math.ceil(1.2 * min)];
+}
+
+function durationRange(config: ConfigMessengerEventInput): [number, number] {
+  const BASE = 5e3;
+  const RATE = 5e3;
+  const min = BASE + RATE * config.level;
+  return [min, 1.2 * min];
+}
+
+const CONFIG_MESSENGER_EVENT_INPUT_LIST: ConfigMessengerEventInput[] = [
+  // {
+  //   id: ConfigMessengerEventId.NewspaperDelivery,
+  //   level: 1,
+  //   deathChance: 0,
+  // },
+  // {
+  //   id: ConfigMessengerEventId.NeighborhoodAlleycat,
+  //   level: 1,
+  //   deathChance: 0,
+  // },
+  // {
+  //   id: ConfigMessengerEventId.NeighborhoodAlleycat,
+  //   level: 1,
+  // },
+  // {
+  //   id: ConfigMessengerEventId.UptownAlleycat,
+  //   level: 2,
+  //   unlockedByWinning: [ConfigMessengerEventId.NeighborhoodAlleycat],
+  // },
+  // {
+  //   id: ConfigMessengerEventId.DowntownAlleycat,
+  //   level: 3,
+  //   unlockedByWinning: [ConfigMessengerEventId.UptownAlleycat],
+  // },
+  // {
+  //   id: ConfigMessengerEventId.SuburbanGravelGrinder,
+  //   level: 4,
+  //   unlockedByWinning: [ConfigMessengerEventId.DowntownAlleycat],
+  // },
+  // {
+  //   id: ConfigMessengerEventId.DowntownDeathspin,
+  //   level: 8,
+  //   unlockedByWinning: [ConfigMessengerEventId.DowntownAlleycat],
+  // },
 ];
+
+export const CONFIG_MESSENGER_EVENT_LIST: ConfigMessengerEvent[] =
+  CONFIG_MESSENGER_EVENT_INPUT_LIST.map((configInput) => ({
+    ...configInput,
+    cost: cost(configInput),
+    experience: experienceRange(configInput),
+    duration: durationRange(configInput),
+  }));
 
 export const CONFIG_MESSENGER_EVENTS = makeRecord<
   ConfigMessengerEventId,
