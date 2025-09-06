@@ -2,55 +2,76 @@ import "./index.css";
 
 import { useAtomValue } from "jotai";
 
-import { $SelectedHero } from "../../state/index.ts";
+import { AnimatedNumberValue } from "../../components/AnimatedNumberValue.tsx";
+import { experienceForLevelUp } from "../../hero/experience-for-level-up.ts";
+import { buryDead } from "../../hero/reducers/bury-dead.ts";
+import { levelUp } from "../../hero/reducers/level-up.ts";
+import { $SelectedHero, setGameState } from "../../state/index.ts";
 import { HeroStateType } from "../../types.ts";
-import { CardQuestsV2 } from "./CardEventsV2.tsx";
+import { invariant } from "../../util/invariant.ts";
+import { CardQuestsTable } from "./CardQuestsTable.tsx";
 
-function HeroSwitch() {
-  const messenger = useAtomValue($SelectedHero);
-  switch (messenger.state.type) {
+function HeroStateQuesting() {
+  const hero = useAtomValue($SelectedHero);
+  invariant(hero.state.type === HeroStateType.Questing);
+  return (
+    <>
+      <p>Questing {hero.state.configId}</p>
+    </>
+  );
+}
+
+function HeroStateSwitch() {
+  const hero = useAtomValue($SelectedHero);
+  switch (hero.state.type) {
     case HeroStateType.Nothing:
       return (
         <>
-          <p>Not doing nothing</p>
-          <CardQuestsV2 />
+          <p>Doing nothing</p>
         </>
       );
-    // case HeroStateType.Event:
-    //   return (
-    //     <>
-    //       <h3>Details</h3>
-    //       <CardMessengerDetailsTable />
 
-    //       <h3>Activity</h3>
-    //       <CardMessengerActivity />
+    case HeroStateType.Questing:
+      return <HeroStateQuesting />;
 
-    //       <h3>Events</h3>
-    //       <CardMessengerEventsTable />
-
-    //       <h3>Chat</h3>
-    //       <CardMessengerChatWindow />
-    //     </>
-    //   );
-    // case HeroStateType.Dead:
-    //   return (
-    //     <>
-    //       Dead x_x
-    //       <button type="button" onClick={() => console.log("TODO")}>
-    //         Accept
-    //       </button>
-    //     </>
-    //   );
+    case HeroStateType.Dead:
+      return (
+        <div>
+          DEAD
+          <button type="button" onClick={() => setGameState(buryDead(hero.id))}>
+            bury dead
+          </button>
+        </div>
+      );
   }
 }
 
 export function RouteHero() {
-  const messenger = useAtomValue($SelectedHero);
+  const hero = useAtomValue($SelectedHero);
+  const expNeeded = Math.max(0, experienceForLevelUp(hero) - hero.experience);
+
   return (
     <div className="route-hero">
-      <h2>Hero {messenger.id.slice(10)}</h2>
+      <h2>Hero {hero.id.slice(10)}</h2>
 
-      <HeroSwitch />
+      <p>Level {hero.level}</p>
+
+      <p>
+        <AnimatedNumberValue number={hero.experience} />
+        exp
+      </p>
+
+      {expNeeded > 0 ? (
+        <p>{expNeeded}exp to next level</p>
+      ) : (
+        <button type="button" onClick={() => setGameState(levelUp(hero.id))}>
+          level up!
+        </button>
+      )}
+
+      <HeroStateSwitch />
+
+      <CardQuestsTable />
     </div>
   );
 }

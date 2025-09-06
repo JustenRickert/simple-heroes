@@ -38,8 +38,7 @@ export function MessengerProgress({ messenger }: { messenger: Hero }) {
     case HeroStateType.Dead:
       return <Progress state={null} />;
 
-    case HeroStateType.Work:
-    case HeroStateType.Event:
+    case HeroStateType.Questing:
       return <Progress state={messenger.state} />;
   }
 }

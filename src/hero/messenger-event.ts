@@ -64,7 +64,7 @@ export function makeMessengerActivityEventResult(
   state: GameState
 ): MessengerEventResult {
   const messenger = state.heroes[messengerId];
-  invariant(messenger.state.type === HeroStateType.Event);
+  invariant(messenger.state.type === HeroStateType.Questing);
   const since = Date.now() - messenger.state.startTime;
   const configId = messenger.state.configId;
 

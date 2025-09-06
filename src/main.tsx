@@ -7,7 +7,7 @@ import { merge } from "rxjs";
 import { App } from "./app.tsx";
 import { makeLocalStorageEffect } from "./state/effects/local-storage.ts";
 import { makeAchievementAcquisitionEffect } from "./state/effects/make-achievement-acquisition-effect.ts";
-import { makeMessengerEffect } from "./state/effects/make-messenger-effect.ts";
+import { makeHeroEffect } from "./state/effects/make-hero-effect.ts";
 import { $GameState, getGameStateSubject, STORE } from "./state/index.ts";
 
 const root = createRoot(document.getElementById("app") as HTMLElement);
@@ -23,11 +23,11 @@ const state$ = getGameStateSubject();
 const sub = merge(
   makeLocalStorageEffect(state$),
   // makeActivityEffect(state$),
-  makeMessengerEffect(state$),
+  makeHeroEffect(state$),
   makeAchievementAcquisitionEffect(state$)
 ).subscribe();
-
 state$.next(STORE.get($GameState));
+
 const disposeStore = STORE.sub($GameState, () => {
   state$.next(STORE.get($GameState));
 });

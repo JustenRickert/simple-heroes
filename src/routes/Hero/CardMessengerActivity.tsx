@@ -29,7 +29,7 @@ export function ActivitySwitch({ activity }: { activity: HeroState }) {
         </table>
       );
 
-    case HeroStateType.Event:
+    case HeroStateType.Questing:
       return (
         <div className="messenger-activity-event">
           <div className="current">
@@ -48,7 +48,7 @@ export function ActivitySwitch({ activity }: { activity: HeroState }) {
 function QueuedEvents() {
   const messenger = useAtomValue($SelectedHero);
   const queuedIds =
-    messenger.state.type === HeroStateType.Event
+    messenger.state.type === HeroStateType.Questing
       ? messenger.state.queuedIds
       : [];
   const queueCountMax = useAtomValue(

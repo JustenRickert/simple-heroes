@@ -6,16 +6,16 @@ import { mapRecord } from "../util/map-record.ts";
 export function makeDefaultState(): GameState {
   return {
     gold: 0,
+    spirit: 0,
     stats: {
       gold_alltime: 0,
     },
     achievements: mapRecord(() => null, CONFIG_ACHIEVEMENTS),
     upgrades: mapRecord(() => false, CONFIG_PLAYER_UPGRADES),
-    activity: null,
     heroes: {},
     ui: {
       route: Route.Player,
-      selectedMessengerId: "",
+      selectedHeroId: "",
     },
   };
 }

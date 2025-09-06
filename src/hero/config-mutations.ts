@@ -20,7 +20,7 @@ export type ConfigMessengerMutation = {
     eventsQueueable?: number;
   };
   multiplier?: {
-    [HeroStateType.Event]?: {
+    [HeroStateType.Questing]?: {
       winChance?: number;
       duration?: number;
     };
@@ -36,7 +36,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.FreakyFast,
     levelRequired: 3,
     multiplier: {
-      [HeroStateType.Event]: {
+      [HeroStateType.Questing]: {
         winChance: 1.05,
         duration: 0.75,
       },
@@ -49,7 +49,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.OptimizedGearRatio,
     levelRequired: 6,
     multiplier: {
-      [HeroStateType.Event]: {
+      [HeroStateType.Questing]: {
         winChance: 1.05,
         duration: 0.75,
       },
@@ -71,7 +71,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.Competitiveness,
     levelRequired: 3,
     multiplier: {
-      [HeroStateType.Event]: {
+      [HeroStateType.Questing]: {
         winChance: 1.5,
       },
     },

@@ -7,6 +7,9 @@ export const MESSENGER_EXPERIENCE_LEVEL_DIFF_MULTIPLIER = 0.9;
 
 export enum ConfigQuestId {
   BasementRats = "Basement Rats",
+  ForestBats = "Forest Bats",
+  WoodsDogs = "Woods Dogs",
+  CaveBears = "Cave Bears",
 }
 
 export type ConfigQuest = {
@@ -18,63 +21,6 @@ export type ConfigQuest = {
   duration: number;
 };
 
-// function cost(config: ConfigHeroQuestInput) {
-//   const BASE = 10;
-//   const RATE = 5;
-//   return Math.floor(BASE + RATE * config.level);
-// }
-
-// function experienceRange(config: ConfigHeroQuestInput): [number, number] {
-//   const BASE = 2;
-//   const RATE = 3;
-//   const min = BASE + RATE * config.level;
-//   return [Math.ceil(min), Math.ceil(1.2 * min)];
-// }
-
-// function durationRange(config: ConfigHeroQuestInput): [number, number] {
-//   const BASE = 5e3;
-//   const RATE = 5e3;
-//   const min = BASE + RATE * config.level;
-//   return [min, 1.2 * min];
-// }
-
-// const CONFIG_MESSENGER_EVENT_INPUT_LIST: ConfigHeroQuestInput[] = [
-// {
-//   id: ConfigHeroQuestId.NewspaperDelivery,
-//   level: 1,
-//   deathChance: 0,
-// },
-// {
-//   id: ConfigHeroQuestId.NeighborhoodAlleycat,
-//   level: 1,
-//   deathChance: 0,
-// },
-// {
-//   id: ConfigHeroQuestId.NeighborhoodAlleycat,
-//   level: 1,
-// },
-// {
-//   id: ConfigHeroQuestId.UptownAlleycat,
-//   level: 2,
-//   unlockedByWinning: [ConfigHeroQuestId.NeighborhoodAlleycat],
-// },
-// {
-//   id: ConfigHeroQuestId.DowntownAlleycat,
-//   level: 3,
-//   unlockedByWinning: [ConfigHeroQuestId.UptownAlleycat],
-// },
-// {
-//   id: ConfigHeroQuestId.SuburbanGravelGrinder,
-//   level: 4,
-//   unlockedByWinning: [ConfigHeroQuestId.DowntownAlleycat],
-// },
-// {
-//   id: ConfigHeroQuestId.DowntownDeathspin,
-//   level: 8,
-//   unlockedByWinning: [ConfigHeroQuestId.DowntownAlleycat],
-// },
-// ];
-
 export const CONFIG_QUEST_LIST: ConfigQuest[] = [
   {
     id: ConfigQuestId.BasementRats,
@@ -83,6 +29,31 @@ export const CONFIG_QUEST_LIST: ConfigQuest[] = [
     money: 10,
     experience: 5,
     duration: 10e3,
+  },
+  {
+    id: ConfigQuestId.ForestBats,
+    level: 3,
+    flavortext:
+      "Bats just outside of town occasionally invade someone's kitchen.",
+    money: 15,
+    experience: 8,
+    duration: 12e3,
+  },
+  {
+    id: ConfigQuestId.WoodsDogs,
+    level: 5,
+    flavortext: "Dogs outside city limits. Some have rabies.",
+    money: 20,
+    experience: 11,
+    duration: 14e3,
+  },
+  {
+    id: ConfigQuestId.CaveBears,
+    level: 9,
+    flavortext: "Vicious creatures. They interfere with commerce.",
+    money: 25,
+    experience: 13,
+    duration: 16e3,
   },
 ];
 

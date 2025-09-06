@@ -1,7 +1,6 @@
 import { atom, createStore } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { Subject } from "rxjs";
-
 import { makeHero } from "../hero/make-hero.ts";
 import { activityRanges } from "../player/activity.ts";
 import { GameState, HeroId } from "../types.ts";
@@ -58,6 +57,8 @@ export function setGameState(reducer: (state: GameState) => GameState) {
 
 export const $Gold = atom((get) => get($GameState).gold);
 
+export const $Spirit = atom((get) => get($GameState).spirit);
+
 export const $Stats = atom((get) => get($GameState).stats);
 
 export const $Heroes = atom((get) => get($GameState).heroes);
@@ -71,10 +72,10 @@ export const $Hero = atomFamily((id: HeroId) =>
 $Hero.setShouldRemove((_, heroId) => !(heroId in STORE.get($Heroes)));
 
 export const $SelectedHero = atom((get) => {
-  const { selectedMessengerId } = get($Ui);
+  const { selectedHeroId: selectedMessengerId } = get($Ui);
   invariant(
     selectedMessengerId,
-    "There should be a selected messenger id basically as soon as there are messengers able to be selected"
+    "There should be a `selectedHeroId` basically as soon as there are heroes able to be selected"
   );
   const heroes = get($Heroes);
   return heroes[selectedMessengerId];

@@ -8,7 +8,7 @@ export function removeQueuedEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = state.heroes[messengerId];
-    invariant(messenger.state.type === HeroStateType.Event);
+    invariant(messenger.state.type === HeroStateType.Questing);
     const { queuedIds } = messenger.state;
     return {
       ...state,

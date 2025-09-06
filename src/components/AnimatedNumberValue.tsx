@@ -8,17 +8,22 @@ export function AnimatedNumberValue({ number }: { number: number }) {
 
   useEffect(() => {
     const DURATION_MAX = 250;
-    const DURATION_MIN = 1e3 / 60;
+    const DURATION_MIN = 1e3 / 15;
     const span = ref.current;
     invariant(span);
 
     const oldNumber = Number(span.innerHTML);
 
     if (oldNumber === number) return;
-    // TODO look at this again when the numbers are higher
     const duration = Math.min(
       DURATION_MAX,
-      (Math.abs(number - oldNumber) * DURATION_MIN) / 1e3
+      Math.abs(number - oldNumber) * DURATION_MIN
+    );
+    console.log(
+      "money animation from %s to %s over %sms",
+      oldNumber,
+      number,
+      duration
     );
     const sub = tween(oldNumber, number, duration).subscribe((money) => {
       span.innerHTML = String(Math.round(money));
@@ -28,9 +33,5 @@ export function AnimatedNumberValue({ number }: { number: number }) {
     };
   }, [number]);
 
-  return (
-    <>
-      $<span ref={ref}>{startingNumber.current}</span>
-    </>
-  );
+  return <span ref={ref}>{startingNumber.current}</span>;
 }

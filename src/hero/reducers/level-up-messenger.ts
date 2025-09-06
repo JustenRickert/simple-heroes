@@ -3,7 +3,7 @@ import { invariant } from "../../util/invariant.ts";
 import { sample } from "../../util/sample.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { CONFIG_MESSENGER_MUTATION_LIST } from "../config-mutations.ts";
-import { experienceToNextLevel } from "../experience-to-next-level.ts";
+import { experienceForLevelUp } from "../experience-for-level-up.ts";
 
 function rollRandomMutation(messenger: Hero) {
   const possible = CONFIG_MESSENGER_MUTATION_LIST.filter(
@@ -16,7 +16,7 @@ function rollRandomMutation(messenger: Hero) {
 export function levelUpMessenger(messengerId: HeroId): GameStateReducer {
   return (state) => {
     const messenger = { ...state.heroes[messengerId] };
-    const experience = experienceToNextLevel(messenger);
+    const experience = experienceForLevelUp(messenger);
     messenger.level += 1;
     messenger.experience -= experience;
     if (messenger.level % 3 === 0) {

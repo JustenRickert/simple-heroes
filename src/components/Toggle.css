@@ -1,0 +1,29 @@
+.toggle {
+  display: inline-flex;
+  height: 16px;
+  width: 36px;
+  margin: 4px 2px;
+  border-radius: 2px;
+
+  background-color: var(--color-gray);
+
+  .thumb {
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    border: 1px solid darkgray;
+    background-color: var(--color-light-green);
+
+    transform: translate(-2px, -4px);
+    transition: transform 200ms;
+  }
+
+  &.toggled .thumb {
+    background-color: var(--color-green);
+    transform: translate(16px, -4px);
+  }
+
+  &.disabled .thumb {
+    background-color: var(--color-gray);
+  }
+}

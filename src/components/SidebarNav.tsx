@@ -1,11 +1,12 @@
+import "./SidebarNav.css";
+import AUTORENEW from "../../assets/autorenew.svg";
+
 import { useAtomValue } from "jotai";
 import { CONFIG_ACHIEVEMENT_LIST } from "../achievements/config-achievement.ts";
 import {
   $Achievements,
-  $Gold,
   $Hero,
   $HeroIds,
-  $Stats,
   $Ui,
   setGameState,
 } from "../state/index.ts";
@@ -14,7 +15,6 @@ import { HeroId, Route } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { styles } from "../util/styles.ts";
 import { MessengerProgress } from "./Progress.tsx";
-import { Tooltip } from "./Tooltip.tsx";
 
 function PlayerLink() {
   const ui = useAtomValue($Ui);
@@ -68,18 +68,18 @@ function AchievementsLink() {
 }
 
 function MessengerLink({ id }: { id: HeroId }) {
-  const messenger = useAtomValue($Hero(id));
+  const hero = useAtomValue($Hero(id));
   const ui = useAtomValue($Ui);
 
   const navigate = () =>
     setGameState(
       updateUi({
         route: Route.Hero,
-        selectedMessengerId: id,
+        selectedHeroId: id,
       })
     );
 
-  invariant(ui.selectedMessengerId);
+  invariant(ui.selectedHeroId);
   return (
     <div
       onKeyDown={(e) => {
@@ -89,13 +89,25 @@ function MessengerLink({ id }: { id: HeroId }) {
         }
       }}
       className={styles("link", {
-        selected: ui.route === Route.Hero && ui.selectedMessengerId === id,
+        selected: ui.route === Route.Hero && ui.selectedHeroId === id,
       })}
+      onClick={navigate}
     >
-      <a key={id} tabIndex={0} onClick={navigate}>
-        {id.slice(10)}
-      </a>
-      <MessengerProgress messenger={messenger} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <a key={id} tabIndex={0}>
+          {id.slice(10)}
+        </a>
+        {hero.automationQuestId && (
+          <img height={24} width={24} src={AUTORENEW} />
+        )}
+      </div>
+      <MessengerProgress messenger={hero} />
     </div>
   );
 }
@@ -105,7 +117,7 @@ export function SidebarNav() {
 
   const messengerLinks = (
     <>
-      <h4>Messengers</h4>
+      <h4>Heroes</h4>
       {messengerIds.map((id) => (
         <MessengerLink id={id} key={id} />
       ))}

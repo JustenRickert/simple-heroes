@@ -32,7 +32,7 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
   );
 
   const queuedIds =
-    messenger.state.type === HeroStateType.Event
+    messenger.state.type === HeroStateType.Questing
       ? messenger.state.queuedIds
       : [];
 

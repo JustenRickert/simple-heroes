@@ -2,7 +2,12 @@ import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 
 import { $Heroes, STORE } from "../state/index.ts";
-import { GameState, HeroId, HeroStateEvent, HeroStateType } from "../types.ts";
+import {
+  GameState,
+  HeroId,
+  HeroStateQuesting,
+  HeroStateType,
+} from "../types.ts";
 import { randomFloat } from "../util/random-float.ts";
 import { randomInt } from "../util/random-int.ts";
 import {
@@ -44,7 +49,7 @@ function messengerEventScalars(
   const { winChance, deathChance } = CONFIG_MESSENGER_MUTATION_LIST.reduce(
     (scalars, config) => {
       scalars.winChance *=
-        config.multiplier?.[HeroStateType.Event]?.winChance ?? 1;
+        config.multiplier?.[HeroStateType.Questing]?.winChance ?? 1;
       // TODO scalars.deathChance
       return scalars;
     },
@@ -134,7 +139,7 @@ export function makeMessengerStateEvent(
     startTime = Date.now(),
     queuedIds = [],
   }: { queuedIds?: ConfigQuestId[]; startTime?: number } = {}
-): HeroStateEvent {
+): HeroStateQuesting {
   const { winChance, deathChance, duration, experience } = questDetails(
     messengerId,
     configId,
@@ -142,7 +147,7 @@ export function makeMessengerStateEvent(
   );
   const scalars = messengerEventScalars(messengerId, configId, state);
   return {
-    type: HeroStateType.Event,
+    type: HeroStateType.Questing,
     configId: configId,
     startTime,
     winChance: winChance * scalars.winChance,

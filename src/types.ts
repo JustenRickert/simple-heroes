@@ -1,5 +1,5 @@
 import { ConfigAchievementId } from "./achievements/config-achievement.ts";
-import { ConfigQuestId } from "./messenger/config-events.ts";
+import { ConfigQuestId } from "./hero/config-quests.ts";
 import { ConfigPlayerUpgradeId } from "./player/config-upgrade.ts";
 
 export type HeroId = `hero-${number}`;
@@ -12,7 +12,7 @@ export enum Route {
 
 export enum HeroStateType {
   Nothing = "NOTHING",
-  Event = "EVENT",
+  Questing = "QUESTING",
   Dead = "DEAD",
 }
 
@@ -21,26 +21,25 @@ export type HeroStateNothing = {
   startTime: number;
 };
 
-export type HeroStateEvent = {
-  type: HeroStateType.Event;
+export type HeroStateQuesting = {
+  type: HeroStateType.Questing;
   configId: ConfigQuestId;
   startTime: number;
-
-  // TODO(maybe?): Should these need mutations applied here? Or later in the
-  // effect?  Doing it later in the effect would mean
-  // upgrades/mutations/whatever could have an effect on in-progress events
-  winChance: number;
-  deathChance: number;
   duration: number;
-  experience: number;
+
+  // NOTE(really?): WIN and DEATH chance should be determined after the quest,
+  // in case there are any upgrades done which might improve those chances
+  // winChance: number;
+  // deathChance: number;
 };
 
 export type HeroStateDead = {
   type: HeroStateType.Dead;
   configId: ConfigQuestId;
+  startTime: number;
 };
 
-export type HeroState = HeroStateNothing | HeroStateEvent | HeroStateDead;
+export type HeroState = HeroStateNothing | HeroStateQuesting | HeroStateDead;
 
 export enum MessengerNotificationType {
   EventResult = "EVENT_RESULT",
@@ -71,6 +70,7 @@ export type Hero = {
   experience: number;
   level: number;
   // mutations: Record<ConfigMessengerMutationId, boolean>;
+  automationQuestId: "" | ConfigQuestId;
   quests: Record<
     ConfigQuestId,
     {
@@ -83,7 +83,7 @@ export type Hero = {
 
 export type Ui = {
   route: Route;
-  selectedMessengerId: "" | HeroId;
+  selectedHeroId: "" | HeroId;
 };
 
 export type Achievement = {
@@ -93,6 +93,7 @@ export type Achievement = {
 
 export type GameState = {
   gold: number;
+  spirit: number;
   stats: {
     gold_alltime: number;
   };

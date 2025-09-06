@@ -11,7 +11,7 @@ export function startOrQueueMessengerActivityEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.heroes[messengerId] };
-    if (messenger.state.type === HeroStateType.Event) {
+    if (messenger.state.type === HeroStateType.Questing) {
       messenger.state.queuedIds.push(config.id);
       invariant(
         messengerActivityQueueCountMax(messengerId, state) >=

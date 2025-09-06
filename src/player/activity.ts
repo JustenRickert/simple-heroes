@@ -9,7 +9,7 @@ export function activityQueueCountMax(state: Pick<GameState, "upgrades">) {
     (config) => state.upgrades[config.id]
   ).reduce(
     (activitiesQueueable, config) =>
-      activitiesQueueable + (config.activitiesQueueable ?? 0),
+      activitiesQueueable + (config.automations ?? 0),
     0
   );
 }

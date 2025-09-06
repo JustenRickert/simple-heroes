@@ -11,6 +11,7 @@ export function makeHero(): Hero {
     experience: 0,
     level: 1,
     // mutations: mapRecord(() => false, CONFIG_MESSENGER_MUTATIONS),
+    automationQuestId: "",
     quests: mapRecord(
       (config) => ({
         id: config.id,

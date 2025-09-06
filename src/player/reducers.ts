@@ -1,40 +1,22 @@
-import { GameState, GameStateReducer } from "../types.ts";
+import { GameStateReducer } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { randomInt } from "../util/random-int.ts";
-import { activityQueueCountMax, activityRanges } from "./activity.ts";
-import {
-  CONFIG_PLAYER_UPGRADES,
-  ConfigPlayerUpgradeId,
-} from "./config-upgrade.ts";
+import { ConfigPlayerUpgrade } from "./config-upgrade.ts";
 
-export function buyUpgrade(id: ConfigPlayerUpgradeId): GameStateReducer {
+export function buyUpgrade(config: ConfigPlayerUpgrade): GameStateReducer {
   return (state) => {
-    const config = CONFIG_PLAYER_UPGRADES[id];
-    invariant(state.gold >= config.cost);
+    invariant(!config.cost.gold || state.gold >= config.cost.gold);
+    invariant(!config.cost.spirit || state.spirit >= config.cost.spirit);
     return {
       ...state,
-      gold: state.gold - config.cost,
+      gold: state.gold - (config.cost.gold ?? 0),
+      spirit: state.spirit - (config.cost.spirit ?? 0),
       upgrades: {
         ...state.upgrades,
-        [id]: true,
+        [config.id]: true,
       },
     };
   };
 }
-
-// function nextActivity(state: GameState) {
-//   if (state.activity?.queued === 0) return null;
-//   const {
-//     money: [moneyMin, moneyMax],
-//     duration: [durationMin, durationMax],
-//   } = activityRanges(state);
-//   return {
-//     startTime: Date.now(),
-//     duration: randomInt(durationMin, durationMax),
-//     money: randomInt(moneyMin, moneyMax),
-//     queued: state.activity?.queued ? state.activity.queued - 1 : 0,
-//   };
-// }
 
 export function work(): GameStateReducer {
   return (state) => {

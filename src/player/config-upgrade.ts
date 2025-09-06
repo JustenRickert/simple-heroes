@@ -1,55 +1,32 @@
 import { makeRecord } from "../util/make-record.ts";
 
 export enum ConfigPlayerUpgradeId {
-  ReverseAutomaton = "Reverse Automaton",
-  // JustFaster = "Just Faster",
-  // AerobicBase = "Aerobic Base",
-  // IntervalTraining = "Interval Training",
-
-  // LargeBackpack = "Large Backpack",
-  // LargerBackpack = "Larger Backpack",
-  // MessengerBackpack = "Messenger Backpack",
-  // Racks = "Bicycle Racks",
-  // PorteurPack = "Porteur Pack",
-
-  // Clipboard = "Clipboard",
-  // FileFolder = "File Folder",
-  // FeedBag = "Feed Bag",
-  // CityMap = "City Map",
-  // FileFolderBagInsert = "File Folder Bag Insert",
-
-  // BusinessRelationships = "Business Relationships",
-
-  // ConsistentPerformance = "Consistent Performance",
+  ThePurposeOfTheAutomaton = "The Purpose of the Automaton",
 }
 
 export type ConfigPlayerUpgrade = {
   id: ConfigPlayerUpgradeId;
-  cost: number;
-  flavortext: string;
-  // TODO should also add (computationally) the reverse `excludes` field to each
-  // of these?
-  excludedBy?: ConfigPlayerUpgradeId[];
-  /**
-   * `unlocks` makes the CONFIG_PLAYER_UPGRADES like a DAG (directed acyclic
-   * graph)
-   */
-  unlockedBy?: ConfigPlayerUpgradeId[];
-  multiplier?: {
-    durationMax?: number;
-    moneyMax?: number;
-    money?: number;
-    duration?: number;
+  cost: {
+    gold?: number;
+    spirit?: number;
   };
-  activitiesQueueable?: number;
+  flavortext: string;
+  /**
+   * The idea here is that different things will be able to be automated (like
+   * sending a hero on a quest).
+   */
+  automations?: number;
 };
 
 export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
   {
-    id: ConfigPlayerUpgradeId.ReverseAutomaton,
-    cost: 25,
+    id: ConfigPlayerUpgradeId.ThePurposeOfTheAutomaton,
+    cost: {
+      spirit: 1,
+    },
     flavortext:
       "A human being can be made to move in imitation of the mechanical being.",
+    automations: 1,
   },
   // {
   //   id: ConfigPlayerUpgradeId.Clipboard,

@@ -4,12 +4,12 @@ import { useAtomValue } from "jotai";
 
 import { AnimatedNumberValue } from "./components/AnimatedNumberValue.tsx";
 import { GameNotificationOverlay } from "./components/GameNotificationOverlay.tsx";
+import { SidebarNav } from "./components/SidebarNav.tsx";
 import { RouteAchievements } from "./routes/Achievements/index.tsx";
 import { RouteHero } from "./routes/Hero/index.tsx";
 import { RoutePlayer } from "./routes/Player/index.tsx";
-import { $Gold, $Ui } from "./state/index.ts";
+import { $Gold, $Ui, $Spirit } from "./state/index.ts";
 import { Route } from "./types.ts";
-import { SidebarNav } from "./components/SidebarNav.tsx";
 
 function SwitchGameRoute() {
   const ui = useAtomValue($Ui);
@@ -23,11 +23,14 @@ function SwitchGameRoute() {
   }
 }
 
-function Money() {
+function MoneyAndSpirit() {
   const gold = useAtomValue($Gold);
+  const spirit = useAtomValue($Spirit);
   return (
     <p>
-      <AnimatedNumberValue number={gold} />
+      $<AnimatedNumberValue number={gold} />
+      {", "}
+      <AnimatedNumberValue number={spirit} /> spirit
     </p>
   );
 }
@@ -38,7 +41,7 @@ export function App() {
       <header>
         <div>
           <h1>The Game</h1>
-          <Money />
+          <MoneyAndSpirit />
         </div>
       </header>
 
