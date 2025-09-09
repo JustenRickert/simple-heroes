@@ -1,8 +1,9 @@
 import { ConfigAchievementId } from "./achievements/config-achievement.ts";
-import { ConfigQuestId } from "./hero/config-quests.ts";
+import { ConfigBattleId } from "./hero/config-quests.ts";
 import { ConfigPlayerUpgradeId } from "./player/config-upgrade.ts";
 
 export type HeroId = `hero-${number}`;
+export type QuestId = `quest-${number}`;
 
 export enum Route {
   Player = "Player",
@@ -12,34 +13,51 @@ export enum Route {
 
 export enum HeroStateType {
   Nothing = "NOTHING",
-  Questing = "QUESTING",
+  Battling = "BATTLING",
+  // Healing = "HEALING",
+  Questing = "Questing",
   Dead = "DEAD",
 }
 
-export type HeroStateNothing = {
+export type HeroTransientNothing = {
   type: HeroStateType.Nothing;
   startTime: number;
 };
 
-export type HeroStateQuesting = {
-  type: HeroStateType.Questing;
-  configId: ConfigQuestId;
+export type HeroTransientBattling = {
+  type: HeroStateType.Battling;
+  configId: ConfigBattleId;
   startTime: number;
   duration: number;
-
-  // NOTE(really?): WIN and DEATH chance should be determined after the quest,
-  // in case there are any upgrades done which might improve those chances
-  // winChance: number;
-  // deathChance: number;
 };
 
-export type HeroStateDead = {
+export type Quest = {
+  id: QuestId;
+  inProgressHeroId: "" | HeroId;
+  battles: { configId: ConfigBattleId }[];
+};
+
+/**
+ * @description "Questing" is just "Battling" in sequence
+ */
+export type HeroTransientQuesting = {
+  type: HeroStateType.Questing;
+  startTime: number;
+  duration: number;
+  questId: QuestId;
+};
+
+export type HeroTransientDead = {
   type: HeroStateType.Dead;
-  configId: ConfigQuestId;
+  configId: ConfigBattleId;
   startTime: number;
 };
 
-export type HeroState = HeroStateNothing | HeroStateQuesting | HeroStateDead;
+export type HeroTransient =
+  | HeroTransientNothing
+  | HeroTransientBattling
+  | HeroTransientDead
+  | HeroTransientQuesting;
 
 export enum MessengerNotificationType {
   EventResult = "EVENT_RESULT",
@@ -49,7 +67,7 @@ export enum MessengerNotificationType {
 export type MessengerNotificationEventResult = {
   id: number;
   type: MessengerNotificationType.EventResult;
-  configId: ConfigQuestId;
+  configId: ConfigBattleId;
   experience: number;
   won: boolean;
 };
@@ -64,17 +82,37 @@ export type MessengerNotification =
   | MessengerNotificationEventResult
   | MessengerNotificationFunText;
 
+export enum HeroAutomationType {
+  None = "NONE",
+  Battle = "BATTLE",
+  Quest = "QUEST",
+}
+
+export type HeroAutomationNone = {
+  type: HeroAutomationType.None;
+};
+
+export type HeroAutomationBattle = {
+  type: HeroAutomationType.Battle;
+  battleId: ConfigBattleId;
+};
+
+export type HeroAutomationQuest = {
+  type: HeroAutomationType.Quest;
+  questId: QuestId;
+};
+
 export type Hero = {
   id: HeroId;
-  state: HeroState;
+  transient: HeroTransient;
   experience: number;
   level: number;
   // mutations: Record<ConfigMessengerMutationId, boolean>;
-  automationQuestId: "" | ConfigQuestId;
-  quests: Record<
-    ConfigQuestId,
+  automation: HeroAutomationNone | HeroAutomationBattle | HeroAutomationQuest;
+  battles: Record<
+    ConfigBattleId,
     {
-      id: ConfigQuestId;
+      id: ConfigBattleId;
       count: number;
     }
   >;
@@ -101,6 +139,7 @@ export type GameState = {
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;
   heroes: Record<HeroId, Hero>;
   ui: Ui;
+  questBoard: Quest[];
 };
 
 export type GameStateReducer = (state: GameState) => GameState;

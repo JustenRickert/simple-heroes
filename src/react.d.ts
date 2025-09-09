@@ -14,6 +14,7 @@ declare module "react" {
     useRef,
     useState,
     MouseEvent,
+    JSX,
   } from "npm:react";
   export {
     memo,
@@ -27,5 +28,6 @@ declare module "react" {
     useRef,
     useState,
     MouseEvent,
+    JSX,
   };
 }

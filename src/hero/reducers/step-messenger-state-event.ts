@@ -12,7 +12,7 @@ export function stepMessengerStateEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.heroes[messengerId] };
-    invariant(messenger.state.type === HeroStateType.Questing);
+    invariant(messenger.transient.type === HeroStateType.Battling);
     // if (messenger.state.queuedIds.length) {
     //   const [configId, ...queuedIds] = messenger.state.queuedIds;
     //   messenger.state = makeMessengerStateEvent(messengerId, configId, state, {

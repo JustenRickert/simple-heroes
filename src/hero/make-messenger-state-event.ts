@@ -5,14 +5,14 @@ import { $Heroes, STORE } from "../state/index.ts";
 import {
   GameState,
   HeroId,
-  HeroStateQuesting,
+  HeroTransientBattling,
   HeroStateType,
 } from "../types.ts";
 import { randomFloat } from "../util/random-float.ts";
 import { randomInt } from "../util/random-int.ts";
 import {
-  CONFIG_QUESTS,
-  ConfigQuestId,
+  CONFIG_BATTLES,
+  ConfigBattleId,
   MESSENGER_DURATION_LEVEL_DIFF_MULTIPLIER,
   MESSENGER_EVENT_DEATH_CHANCE_RATE,
   MESSENGER_EVENT_WIN_CHANCE_RATE,
@@ -41,15 +41,15 @@ export interface EventDetailsMultipliers {
 
 function messengerEventScalars(
   messengerId: HeroId,
-  configId: ConfigQuestId,
+  configId: ConfigBattleId,
   state: Pick<GameState, "messengers">
 ): EventDetailsMultipliers {
   const messenger = state.heroes[messengerId];
-  const config = CONFIG_QUESTS[configId];
+  const config = CONFIG_BATTLES[configId];
   const { winChance, deathChance } = CONFIG_MESSENGER_MUTATION_LIST.reduce(
     (scalars, config) => {
       scalars.winChance *=
-        config.multiplier?.[HeroStateType.Questing]?.winChance ?? 1;
+        config.multiplier?.[HeroStateType.Battling]?.winChance ?? 1;
       // TODO scalars.deathChance
       return scalars;
     },
@@ -74,10 +74,10 @@ export interface EventDetails {
 
 function questDetails(
   messengerId: HeroId,
-  configId: ConfigQuestId,
+  configId: ConfigBattleId,
   state: Pick<GameState, "messengers">
 ): EventDetails {
-  const config = CONFIG_QUESTS[configId];
+  const config = CONFIG_BATTLES[configId];
   const messenger = state.heroes[messengerId];
   const l = messenger.level - config.level;
   // TODO Is there a better way to calculate `winChanceMultiplier`?
@@ -101,7 +101,7 @@ export const $MessengerEventDetails = atomFamily(
     configId,
   }: {
     messengerId: HeroId;
-    configId: ConfigQuestId;
+    configId: ConfigBattleId;
   }) =>
     atom<EventDetails>((get) => {
       const messengers = get($Heroes);
@@ -133,13 +133,13 @@ $MessengerEventDetails.setShouldRemove(
 
 export function makeMessengerStateEvent(
   messengerId: HeroId,
-  configId: ConfigQuestId,
+  configId: ConfigBattleId,
   state: GameState,
   {
     startTime = Date.now(),
     queuedIds = [],
-  }: { queuedIds?: ConfigQuestId[]; startTime?: number } = {}
-): HeroStateQuesting {
+  }: { queuedIds?: ConfigBattleId[]; startTime?: number } = {}
+): HeroTransientBattling {
   const { winChance, deathChance, duration, experience } = questDetails(
     messengerId,
     configId,
@@ -147,7 +147,7 @@ export function makeMessengerStateEvent(
   );
   const scalars = messengerEventScalars(messengerId, configId, state);
   return {
-    type: HeroStateType.Questing,
+    type: HeroStateType.Battling,
     configId: configId,
     startTime,
     winChance: winChance * scalars.winChance,

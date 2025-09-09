@@ -13,17 +13,17 @@ import { CardQuestsTable } from "./CardQuestsTable.tsx";
 
 function HeroStateQuesting() {
   const hero = useAtomValue($SelectedHero);
-  invariant(hero.state.type === HeroStateType.Questing);
+  invariant(hero.transient.type === HeroStateType.Battling);
   return (
     <>
-      <p>Questing {hero.state.configId}</p>
+      <p>Questing {hero.transient.configId}</p>
     </>
   );
 }
 
 function HeroStateSwitch() {
   const hero = useAtomValue($SelectedHero);
-  switch (hero.state.type) {
+  switch (hero.transient.type) {
     case HeroStateType.Nothing:
       return (
         <>
@@ -31,7 +31,7 @@ function HeroStateSwitch() {
         </>
       );
 
-    case HeroStateType.Questing:
+    case HeroStateType.Battling:
       return <HeroStateQuesting />;
 
     case HeroStateType.Dead:

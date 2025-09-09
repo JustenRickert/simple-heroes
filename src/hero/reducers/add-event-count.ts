@@ -8,14 +8,14 @@ export function addMessengerEventCount(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.heroes[messengerId] };
-    const event = messenger.quests[result.configId];
-    messenger.quests = setById(
+    const event = messenger.battles[result.configId];
+    messenger.battles = setById(
       {
         ...event,
         count: event.count + 1,
         wins: result.won ? event.wins + 1 : event.wins,
       },
-      messenger.quests
+      messenger.battles
     );
     return {
       ...state,

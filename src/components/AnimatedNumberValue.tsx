@@ -8,7 +8,7 @@ export function AnimatedNumberValue({ number }: { number: number }) {
 
   useEffect(() => {
     const DURATION_MAX = 250;
-    const DURATION_MIN = 1e3 / 15;
+    const DURATION_MIN = 12;
     const span = ref.current;
     invariant(span);
 

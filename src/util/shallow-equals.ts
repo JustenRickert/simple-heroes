@@ -1,4 +1,7 @@
-export function shallowEquals<T extends {}>(l: T, r: T) {
+export function shallowEquals<T extends Record<PropertyKey, unknown>>(
+  l: T,
+  r: T
+) {
   if (l === r) return true;
 
   const ls = Object.keys(l) as (keyof T)[];

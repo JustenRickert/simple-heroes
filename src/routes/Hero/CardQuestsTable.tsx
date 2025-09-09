@@ -1,62 +1,44 @@
-import "./CardQuestsTable.css";
 import CHEVRON_RIGHT from "../../../assets/chevron-right.svg";
+import "./CardQuestsTable.css";
 
 import { useAtomValue } from "jotai";
-import { useState } from "react";
+import { useState, JSX } from "react";
 import { Toggle } from "../../components/Toggle.tsx";
-import { CONFIG_QUEST_LIST, ConfigQuest } from "../../hero/config-quests.ts";
-import { $QuestSuccessProbability } from "../../hero/quest-probability.ts";
-import { setAutomation } from "../../hero/reducers/set-automation.ts";
-import { setHeroStateQuesting } from "../../hero/reducers/set-hero-state.ts";
+import {
+  CONFIG_BATTLE_LIST,
+  CONFIG_BATTLES,
+  ConfigBattle,
+} from "../../hero/config-quests.ts";
+import {
+  $BattleDuration,
+  $BattleSuccessProbability,
+} from "../../hero/battle.ts";
+import {
+  setAutomationBattle,
+  setAutomationQuest,
+} from "../../hero/reducers/set-automation.ts";
+import { setHeroTransientBattling } from "../../hero/reducers/set-hero-state.ts";
 import { $AutomationCount, $MaxAutomations } from "../../player/automation.ts";
-import { $SelectedHero, setGameState } from "../../state/index.ts";
-import { HeroStateType } from "../../types.ts";
+import { $QuestBoard, $SelectedHero, setGameState } from "../../state/index.ts";
+import { HeroAutomationType, HeroStateType, Quest } from "../../types.ts";
 import { formatPercentage } from "../../util/format-percentage.ts";
+import { formatTime } from "../../util/format-time.ts";
 import { styles } from "../../util/styles.ts";
 
-function QuestTableRowCollapsibleContent({
-  config,
-  open,
+function CollabsibleRow({
+  children,
+  collapsibleContent,
+  collapsed,
+  onCollapse,
 }: {
-  config: ConfigQuest;
-  open: boolean;
+  children: JSX.Element[];
+  collapsibleContent: JSX.Element;
+  collapsed: boolean;
+  onCollapse: () => void;
 }) {
-  const hero = useAtomValue($SelectedHero);
-  const successChance = useAtomValue(
-    $QuestSuccessProbability({
-      heroId: hero.id,
-      config,
-    })
-  );
-  return (
-    <div
-      className={styles("collapsible-content", {
-        open,
-      })}
-    >
-      <div>
-        <p>{config.flavortext}</p>
-        <p>{formatPercentage(successChance)} chance of success</p>
-        <p>{config.money} gold</p>
-        <p>{config.experience}exp</p>
-      </div>
-    </div>
-  );
-}
-
-function QuestTableRowCollapsible({ config }: { config: ConfigQuest }) {
-  const hero = useAtomValue($SelectedHero);
-  const [collapsed, setCollapsed] = useState(true);
-
-  const maxAutomations = useAtomValue($MaxAutomations);
-  const automationCount = useAtomValue($AutomationCount);
-
-  const automationDisabled = automationCount >= maxAutomations;
-  const automationToggled = config.id === hero.automationQuestId;
-
   return (
     <>
-      <tr className="overview" onClick={() => setCollapsed((t) => !t)}>
+      <tr className="row" onClick={onCollapse}>
         <td
           className={styles("chevron", {
             flipped: collapsed,
@@ -67,47 +49,149 @@ function QuestTableRowCollapsible({ config }: { config: ConfigQuest }) {
           </button>
         </td>
 
-        <td>{config.level}</td>
-
-        <th>{config.id}</th>
-
-        <td className="action">
-          <button
-            disabled={hero.state.type !== HeroStateType.Nothing}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setGameState(setHeroStateQuesting(hero.id, config));
-            }}
-          >
-            start
-          </button>
-          <Toggle
-            toggled={automationToggled}
-            disabled={automationDisabled && !automationToggled}
-            onClick={(e) => {
-              e.stopPropagation();
-              setGameState(setAutomation(hero.id, config));
-            }}
-          />
-        </td>
+        {children}
       </tr>
 
-      <tr className="collapsible">
+      <tr
+        className={styles("collapsible-row", {
+          open: !collapsed,
+        })}
+      >
         <td>
-          <QuestTableRowCollapsibleContent config={config} open={!collapsed} />
+          <div className={styles("collapsible-content")}>
+            {collapsibleContent}
+          </div>
         </td>
       </tr>
     </>
   );
 }
 
+function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
+  const hero = useAtomValue($SelectedHero);
+  const [collapsed, setCollapsed] = useState(true);
+  const configBattleList = quest.battles.map(
+    (battle) => CONFIG_BATTLES[battle.configId]
+  );
+
+  const maxAutomations = useAtomValue($MaxAutomations);
+  const automationCount = useAtomValue($AutomationCount);
+  const automationDisabled = automationCount >= maxAutomations;
+  const automationToggled =
+    hero.automation.type === HeroAutomationType.Quest &&
+    quest.id === hero.automation.questId;
+
+  return (
+    <CollabsibleRow
+      collapsed={collapsed}
+      onCollapse={() => setCollapsed((t) => !t)}
+      collapsibleContent={
+        <>
+          <p>{quest.battles.length} battles</p>
+          <p>{configBattleList.map((c) => c.id).join(", ")}</p>
+        </>
+      }
+    >
+      <th>{quest.id.slice(6)}</th>
+      <td className="action">
+        <button type="button">start</button>
+        <Toggle
+          toggled={automationToggled}
+          disabled={automationDisabled}
+          onClick={(e) => {
+            e.stopPropagation();
+            setGameState(setAutomationQuest(hero.id, quest.id));
+          }}
+        />
+      </td>
+    </CollabsibleRow>
+  );
+}
+
+function TableRowCollapsibleBattleContent({
+  config,
+}: {
+  config: ConfigBattle;
+}) {
+  const hero = useAtomValue($SelectedHero);
+  const successChance = useAtomValue(
+    $BattleSuccessProbability({
+      heroId: hero.id,
+      config,
+    })
+  );
+  const questDuration = useAtomValue(
+    $BattleDuration({ heroId: hero.id, config })
+  );
+  return (
+    <div>
+      <p>{config.flavortext}</p>
+      <p>{formatPercentage(successChance)} chance of success.</p>
+      <p>{config.gold} gold</p>
+      <p>{config.experience}exp</p>
+      <p>{formatTime(questDuration)}</p>
+      <p>{(1e3 * config.gold) / questDuration} g/s</p>
+    </div>
+  );
+}
+
+function TableRowCollapsibleBattle({ config }: { config: ConfigBattle }) {
+  const hero = useAtomValue($SelectedHero);
+  const [collapsed, setCollapsed] = useState(true);
+
+  const maxAutomations = useAtomValue($MaxAutomations);
+  const automationCount = useAtomValue($AutomationCount);
+
+  const automationDisabled = automationCount >= maxAutomations;
+  const automationToggled =
+    hero.automation.type === HeroAutomationType.Battle &&
+    config.id === hero.automation.battleId;
+
+  return (
+    <CollabsibleRow
+      collapsed={collapsed}
+      onCollapse={() => setCollapsed((t) => !t)}
+      collapsibleContent={<TableRowCollapsibleBattleContent config={config} />}
+    >
+      <td>{config.level}</td>
+
+      <th>{config.id}</th>
+
+      <td className="action">
+        <button
+          disabled={hero.transient.type !== HeroStateType.Nothing}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setGameState(setHeroTransientBattling(hero.id, config));
+          }}
+        >
+          start
+        </button>
+        <Toggle
+          toggled={automationToggled}
+          disabled={automationDisabled && !automationToggled}
+          onClick={(e) => {
+            e.stopPropagation();
+            setGameState(setAutomationBattle(hero.id, config));
+          }}
+        />
+      </td>
+    </CollabsibleRow>
+  );
+}
+
 export function CardQuestsTable() {
+  const questBoard = useAtomValue($QuestBoard);
+  console.log("questBoard", { questBoard });
   return (
     <table className="card quests-table">
       <tbody>
-        {CONFIG_QUEST_LIST.map((config) => (
-          <QuestTableRowCollapsible key={config.id} config={config} />
+        {questBoard.map((quest) => (
+          <QuestTableRowCollapsibleQuest key={quest.id} quest={quest} />
+        ))}
+        {CONFIG_BATTLE_LIST.map((config) => (
+          <TableRowCollapsibleBattle key={config.id} config={config} />
         ))}
       </tbody>
     </table>

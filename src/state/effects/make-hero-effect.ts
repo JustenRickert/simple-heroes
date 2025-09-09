@@ -9,12 +9,21 @@ import {
   tap,
   timer,
 } from "rxjs";
-
-import { CONFIG_QUESTS } from "../../hero/config-quests.ts";
-import { questSuccessProbability } from "../../hero/quest-probability.ts";
-import { completeQuest } from "../../hero/reducers/complete-quest.ts";
-import { setHeroStateQuesting } from "../../hero/reducers/set-hero-state.ts";
-import { GameState, Hero, HeroStateType } from "../../types.ts";
+import { battleDuration } from "../../hero/battle.ts";
+import { CONFIG_BATTLES } from "../../hero/config-quests.ts";
+import { questDuration } from "../../hero/quest.ts";
+import { completeBattle } from "../../hero/reducers/complete-quest.ts";
+import {
+  setHeroTransientBattling,
+  setHeroTransientQuesting,
+} from "../../hero/reducers/set-hero-state.ts";
+import {
+  GameState,
+  Hero,
+  HeroAutomationType,
+  HeroStateType,
+} from "../../types.ts";
+import { fail } from "../../util/fail.ts";
 import { getGameState, setGameState } from "../index.ts";
 
 function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
@@ -27,32 +36,62 @@ function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
 }
 
 function switchHeroEffect(hero: Hero) {
-  switch (hero.state.type) {
-    case HeroStateType.Nothing: {
-      if (!hero.automationQuestId) return EMPTY;
-      const config = CONFIG_QUESTS[hero.automationQuestId];
-      const successChance = questSuccessProbability(
-        hero.id,
-        config,
-        getGameState()
-      );
-      if (successChance < 1) {
-        console.warn("TODO(?) Should we allow this?");
-      }
-      return timer(250).pipe(
-        tap(() => {
-          setGameState(setHeroStateQuesting(hero.id, config));
-        })
-      );
-    }
+  const { transient: state, automation } = hero;
+  switch (state.type) {
     case HeroStateType.Dead:
       return EMPTY;
 
+    case HeroStateType.Nothing: {
+      if (!automation) return EMPTY;
+
+      switch (automation.type) {
+        case HeroAutomationType.None:
+          // TODO should be able to do stuff occasionally automatically?
+          return EMPTY;
+
+        case HeroAutomationType.Battle: {
+          const config = CONFIG_BATTLES[automation.battleId];
+          return timer(250).pipe(
+            tap(() => {
+              setGameState(setHeroTransientBattling(hero.id, config));
+            })
+          );
+        }
+
+        case HeroAutomationType.Quest: {
+          return timer(250).pipe(
+            tap(() => {
+              setGameState(
+                setHeroTransientQuesting(hero.id, automation.questId)
+              );
+            })
+          );
+        }
+
+        default:
+          throw new Error("not impl");
+      }
+    }
+
     case HeroStateType.Questing: {
-      const since = Date.now() - hero.state.startTime;
-      return timer(hero.state.duration - since).pipe(
+      const { questBoard } = getGameState();
+      const quest = questBoard.find((q) => q.id === state.questId) ?? fail();
+      const duration = questDuration(hero, quest);
+      const since = Date.now() - state.startTime;
+      return timer(duration - since).pipe(
         tap(() => {
-          setGameState(completeQuest(hero.id));
+          console.log("TODO implement me");
+        })
+      );
+    }
+
+    case HeroStateType.Battling: {
+      const config = CONFIG_BATTLES[state.configId];
+      const duration = battleDuration(hero, config);
+      const since = Date.now() - hero.transient.startTime;
+      return timer(duration - since).pipe(
+        tap(() => {
+          setGameState(completeBattle(hero.id));
         })
       );
     }

@@ -2,12 +2,12 @@ import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
 import { $SelectedHero, setGameState } from "../../state/index.ts";
-import { HeroState, HeroStateType } from "../../types.ts";
+import { HeroTransient, HeroStateType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { removeQueuedEvent } from "../../messenger/reducers/remove-queued-event.ts";
 import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 
-export function ActivitySwitch({ activity }: { activity: HeroState }) {
+export function ActivitySwitch({ activity }: { activity: HeroTransient }) {
   switch (activity.type) {
     case HeroStateType.Work:
       return (
@@ -29,7 +29,7 @@ export function ActivitySwitch({ activity }: { activity: HeroState }) {
         </table>
       );
 
-    case HeroStateType.Questing:
+    case HeroStateType.Battling:
       return (
         <div className="messenger-activity-event">
           <div className="current">
@@ -48,8 +48,8 @@ export function ActivitySwitch({ activity }: { activity: HeroState }) {
 function QueuedEvents() {
   const messenger = useAtomValue($SelectedHero);
   const queuedIds =
-    messenger.state.type === HeroStateType.Questing
-      ? messenger.state.queuedIds
+    messenger.transient.type === HeroStateType.Battling
+      ? messenger.transient.queuedIds
       : [];
   const queueCountMax = useAtomValue(
     $MessengerActivityQueueCountMax(messenger.id)
@@ -81,10 +81,12 @@ export function CardMessengerActivity() {
   const messenger = useAtomValue($SelectedHero);
   return (
     <div className="card messenger-activity">
-      <ActivitySwitch activity={messenger.state} />
+      <ActivitySwitch activity={messenger.transient} />
       <Progress
         state={
-          messenger.state.type !== HeroStateType.Dead ? messenger.state : null
+          messenger.transient.type !== HeroStateType.Dead
+            ? messenger.transient
+            : null
         }
       />
     </div>

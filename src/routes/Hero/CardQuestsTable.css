@@ -1,7 +1,7 @@
 .quests-table {
   --open-table-transition-ms: 125ms;
 
-  tr.overview {
+  tr.row {
     cursor: pointer;
 
     &:hover {
@@ -31,18 +31,18 @@
     }
   }
 
-  .collapsible > td {
+  .collapsible-row > td {
     padding: 0;
+  }
+
+  .collapsible-row.open .collapsible-content {
+    height: max-content;
   }
 
   .collapsible-content {
     overflow-y: hidden;
     transition: height var(--open-table-transition-ms);
     height: 0;
-
-    &.open {
-      height: max-content;
-    }
   }
 
   .collapsible-content > div {

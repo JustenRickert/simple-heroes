@@ -5,58 +5,58 @@ export const MESSENGER_EVENT_DEATH_CHANCE_RATE = 0.03; // higher is harder?
 export const MESSENGER_DURATION_LEVEL_DIFF_MULTIPLIER = 0.9;
 export const MESSENGER_EXPERIENCE_LEVEL_DIFF_MULTIPLIER = 0.9;
 
-export enum ConfigQuestId {
+export enum ConfigBattleId {
   BasementRats = "Basement Rats",
   ForestBats = "Forest Bats",
   WoodsDogs = "Woods Dogs",
   CaveBears = "Cave Bears",
 }
 
-export type ConfigQuest = {
-  id: ConfigQuestId;
+export type ConfigBattle = {
+  id: ConfigBattleId;
   level: number;
   flavortext: string;
-  money: number;
+  gold: number;
   experience: number;
   duration: number;
 };
 
-export const CONFIG_QUEST_LIST: ConfigQuest[] = [
+export const CONFIG_BATTLE_LIST: ConfigBattle[] = [
   {
-    id: ConfigQuestId.BasementRats,
+    id: ConfigBattleId.BasementRats,
     level: 1,
     flavortext: "Someone has rats in their basement.",
-    money: 10,
+    gold: 10,
     experience: 5,
     duration: 10e3,
   },
   {
-    id: ConfigQuestId.ForestBats,
+    id: ConfigBattleId.ForestBats,
     level: 3,
     flavortext:
       "Bats just outside of town occasionally invade someone's kitchen.",
-    money: 15,
+    gold: 15,
     experience: 8,
     duration: 12e3,
   },
   {
-    id: ConfigQuestId.WoodsDogs,
+    id: ConfigBattleId.WoodsDogs,
     level: 5,
     flavortext: "Dogs outside city limits. Some have rabies.",
-    money: 20,
+    gold: 20,
     experience: 11,
     duration: 14e3,
   },
   {
-    id: ConfigQuestId.CaveBears,
+    id: ConfigBattleId.CaveBears,
     level: 9,
     flavortext: "Vicious creatures. They interfere with commerce.",
-    money: 25,
+    gold: 30,
     experience: 13,
     duration: 16e3,
   },
 ];
 
-export const CONFIG_QUESTS = makeRecord<ConfigQuestId, ConfigQuest>(
-  CONFIG_QUEST_LIST
+export const CONFIG_BATTLES = makeRecord<ConfigBattleId, ConfigBattle>(
+  CONFIG_BATTLE_LIST
 );

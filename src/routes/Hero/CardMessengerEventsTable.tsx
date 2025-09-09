@@ -32,8 +32,8 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
   );
 
   const queuedIds =
-    messenger.state.type === HeroStateType.Questing
-      ? messenger.state.queuedIds
+    messenger.transient.type === HeroStateType.Battling
+      ? messenger.transient.queuedIds
       : [];
 
   const expPerSec = [experience[0] / duration[1], experience[1] / duration[0]];
@@ -58,14 +58,15 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
       </td>
 
       <td className="number" align="left">
-        {messenger.quests[config.id].count}
+        {messenger.battles[config.id].count}
       </td>
 
       <td className="action" align="left">
         <button
           type="button"
           disabled={
-            config.cost > money || messenger.state.type === HeroStateType.Work
+            config.cost > money ||
+            messenger.transient.type === HeroStateType.Work
               ? false
               : queuedIds.length >= messengerActivityQueueCountMax
           }
@@ -75,7 +76,7 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
             )
           }
         >
-          {messenger.state.type === HeroStateType.Work ? "start" : "queue"}
+          {messenger.transient.type === HeroStateType.Work ? "start" : "queue"}
         </button>
       </td>
     </tr>
@@ -101,7 +102,7 @@ export function CardMessengerEventsTable() {
           {CONFIG_EVENT_LIST.filter((config) => {
             if (!config.unlockedByWinning) return true;
             return config.unlockedByWinning.every(
-              (id) => messenger.quests[id].wins > 0
+              (id) => messenger.battles[id].wins > 0
             );
           }).map((config) => (
             <MessengerEventRow key={config.id} config={config} />

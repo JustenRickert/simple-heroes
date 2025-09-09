@@ -14,7 +14,8 @@ import { updateUi } from "../state/reducers/update-ui.ts";
 import { HeroId, Route } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { styles } from "../util/styles.ts";
-import { MessengerProgress } from "./Progress.tsx";
+
+import { HeroProgress } from "./Progress.tsx";
 
 function PlayerLink() {
   const ui = useAtomValue($Ui);
@@ -103,11 +104,9 @@ function MessengerLink({ id }: { id: HeroId }) {
         <a key={id} tabIndex={0}>
           {id.slice(10)}
         </a>
-        {hero.automationQuestId && (
-          <img height={24} width={24} src={AUTORENEW} />
-        )}
+        {hero.automation && <img height={24} width={24} src={AUTORENEW} />}
       </div>
-      <MessengerProgress messenger={hero} />
+      <HeroProgress hero={hero} />
     </div>
   );
 }

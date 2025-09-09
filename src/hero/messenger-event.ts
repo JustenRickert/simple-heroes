@@ -5,7 +5,7 @@ import { $Heroes, STORE } from "../state/index.ts";
 import { GameState, HeroId, HeroStateType } from "../types.ts";
 import { chance } from "../util/chance.ts";
 import { invariant } from "../util/invariant.ts";
-import { ConfigQuestId } from "./config-quests.ts";
+import { ConfigBattleId } from "./config-quests.ts";
 import { CONFIG_MESSENGER_MUTATION_LIST } from "./config-mutations.ts";
 
 export function messengerActivityQueueCountMax(
@@ -44,7 +44,7 @@ export enum MessengerEventResultType {
 
 export type MessengerEventResultFinish = {
   type: MessengerEventResultType.Finish;
-  configId: ConfigQuestId;
+  configId: ConfigBattleId;
   experience: number;
   won: boolean;
   remainingInterval: number;
@@ -52,7 +52,7 @@ export type MessengerEventResultFinish = {
 
 export type MessengerEventResultDidNotFinish = {
   type: MessengerEventResultType.DidNotFinish;
-  configId: ConfigQuestId;
+  configId: ConfigBattleId;
 };
 
 export type MessengerEventResult =
@@ -64,11 +64,11 @@ export function makeMessengerActivityEventResult(
   state: GameState
 ): MessengerEventResult {
   const messenger = state.heroes[messengerId];
-  invariant(messenger.state.type === HeroStateType.Questing);
-  const since = Date.now() - messenger.state.startTime;
-  const configId = messenger.state.configId;
+  invariant(messenger.transient.type === HeroStateType.Battling);
+  const since = Date.now() - messenger.transient.startTime;
+  const configId = messenger.transient.configId;
 
-  if (chance(messenger.state.deathChance)) {
+  if (chance(messenger.transient.deathChance)) {
     const result: MessengerEventResultDidNotFinish = {
       type: MessengerEventResultType.DidNotFinish,
       configId,
@@ -77,9 +77,9 @@ export function makeMessengerActivityEventResult(
     return result;
   }
 
-  const won = chance(messenger.state.winChance);
-  const experience = messenger.state.experience;
-  const duration = messenger.state.duration;
+  const won = chance(messenger.transient.winChance);
+  const experience = messenger.transient.experience;
+  const duration = messenger.transient.duration;
   const result: MessengerEventResult = {
     type: MessengerEventResultType.Finish,
     configId,

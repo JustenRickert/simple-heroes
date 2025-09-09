@@ -1,12 +1,13 @@
-import { GameStateReducer, HeroId, HeroStateType } from "../../types.ts";
+import { GameStateReducer, Hero, HeroId, HeroStateType } from "../../types.ts";
 import { chance } from "../../util/chance.ts";
 import { deviationInt } from "../../util/deviation-int.ts";
 import { invariant } from "../../util/invariant.ts";
+import { pipe } from "../../util/pipe.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { thru } from "../../util/thru.ts";
-import { CONFIG_QUESTS } from "../config-quests.ts";
-import { questSuccessProbability } from "../quest-probability.ts";
-import { setHeroStateDead, setHeroStateNothing } from "./set-hero-state.ts";
+import { battleSuccessProbability } from "../battle.ts";
+import { CONFIG_BATTLES, ConfigBattle } from "../config-quests.ts";
+import { setHeroTransientNothing } from "./set-hero-state.ts";
 
 function addGold(gold: number): GameStateReducer {
   return (state) => {
@@ -31,23 +32,37 @@ function addHeroExperience(
   };
 }
 
-export function completeQuest(heroId: HeroId): GameStateReducer {
+function completeBattleSuccess(
+  hero: Hero,
+  config: ConfigBattle
+): GameStateReducer {
+  const experience = deviationInt(config.experience, 0.125);
+  const gold = deviationInt(config.gold, 0.125);
+
+  return pipe(
+    setHeroTransientNothing(hero.id),
+    addGold(gold),
+    addHeroExperience(hero.id, experience)
+  );
+}
+
+function completeBattleFailed(
+  hero: Hero,
+  config: ConfigBattle
+): GameStateReducer {
+  return setHeroTransientNothing(hero.id);
+}
+
+export function completeBattle(heroId: HeroId): GameStateReducer {
   return (state) => {
     const hero = state.heroes[heroId];
-    invariant(hero.state.type === HeroStateType.Questing);
-    const config = CONFIG_QUESTS[hero.state.configId];
+    invariant(hero.transient.type === HeroStateType.Battling);
+    const config = CONFIG_BATTLES[hero.transient.configId];
 
-    if (chance(questSuccessProbability(heroId, config, state))) {
-      const experience = deviationInt(config.experience, 0.125);
-      const gold = deviationInt(config.money, 0.125);
-      return thru(
-        state,
-        setHeroStateNothing(heroId),
-        addGold(gold),
-        addHeroExperience(heroId, experience)
-      );
+    if (chance(battleSuccessProbability(heroId, config, state))) {
+      return thru(state, completeBattleSuccess(hero, config));
     }
 
-    return thru(state, setHeroStateDead(heroId));
+    return thru(state, completeBattleFailed(hero, config));
   };
 }
