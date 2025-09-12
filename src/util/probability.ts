@@ -1,10 +1,10 @@
 /**
- * TODO name isn't great I think. It's a product percentage or something. I'm
- * not sure what the math name is called for this.
+ * This function quickly approaches 1 when `diffLevel` goes positive, and slowly
+ * approaches 0 when `t` goes negative.
  */
-export function probability(rate: number, diffLevel: number) {
-  if (diffLevel <= 0) {
-    return rate ** -(diffLevel - 1);
+export function probability(rate: number, t: number) {
+  if (t <= 0) {
+    return rate ** -(t - 1);
   }
-  return 1 - (1 - rate) ** (diffLevel + 1);
+  return 1 - (1 - rate) ** (t + 1);
 }

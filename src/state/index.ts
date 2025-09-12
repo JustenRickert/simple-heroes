@@ -3,10 +3,10 @@ import { atomFamily } from "jotai/utils";
 import { Subject } from "rxjs";
 import { makeHero } from "../hero/make-hero.ts";
 import { activityRanges } from "../player/activity.ts";
+import { makeQuest } from "../quest/make-quest.ts";
 import { GameState, HeroId, QuestId } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { keys } from "../util/keys.ts";
-import { fail } from "../util/fail.ts";
 import { mapRecord } from "../util/map-record.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { makeDefaultState } from "./default-state.ts";
@@ -28,6 +28,11 @@ function makeInitialState() {
       (messenger) => withDefaults(messenger, makeHero()),
       state.heroes
     );
+    console.log("init", state.quests);
+    if (!keys(state.quests).length)
+      [makeQuest(), makeQuest(), makeQuest()].forEach(
+        (quest) => (state.quests[quest.id] = quest)
+      );
     return state;
   }
   return makeDefaultState();
@@ -71,17 +76,17 @@ export const $Hero = atomFamily((id: HeroId) =>
 );
 $Hero.setShouldRemove((_, heroId) => !(heroId in STORE.get($Heroes)));
 
-export const $QuestBoard = atom((get) => get($GameState).questBoard);
+export const $Quests = atom((get) => get($GameState).quests);
 
 export const $Quest = atomFamily((questId: QuestId) =>
-  atom(
-    (get) =>
-      get($QuestBoard).find((q) => q.id === questId) ?? fail("Should be there")
-  )
+  atom((get) => {
+    const quests = get($Quests);
+    const quest = quests[questId];
+    invariant(quest, { quest, quests });
+    return quest;
+  })
 );
-$Quest.setShouldRemove(
-  (_, questId) => !STORE.get($QuestBoard).some((q) => q.id === questId)
-);
+$Quest.setShouldRemove((_, questId) => !(questId in STORE.get($Quests)));
 
 export const $SelectedHero = atom((get) => {
   const { selectedHeroId: selectedMessengerId } = get($Ui);

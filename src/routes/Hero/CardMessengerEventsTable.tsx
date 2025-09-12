@@ -8,7 +8,7 @@ import { $MessengerEventDetails } from "../../messenger/make-messenger-state-eve
 import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 import { startOrQueueMessengerActivityEvent } from "../../messenger/reducers/start-or-queue-messenger-activity-event.ts";
 import { $Gold, $SelectedHero, setGameState } from "../../state/index.ts";
-import { HeroStateType } from "../../types.ts";
+import { HeroTransientType } from "../../types.ts";
 
 function formatPercentChance(n: number) {
   const percentage = Math.floor(100 * n);
@@ -32,7 +32,7 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
   );
 
   const queuedIds =
-    messenger.transient.type === HeroStateType.Battling
+    messenger.transient.type === HeroTransientType.Battling
       ? messenger.transient.queuedIds
       : [];
 
@@ -66,7 +66,7 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
           type="button"
           disabled={
             config.cost > money ||
-            messenger.transient.type === HeroStateType.Work
+            messenger.transient.type === HeroTransientType.Work
               ? false
               : queuedIds.length >= messengerActivityQueueCountMax
           }
@@ -76,7 +76,9 @@ function MessengerEventRow({ config }: { config: ConfigHeroQuest }) {
             )
           }
         >
-          {messenger.transient.type === HeroStateType.Work ? "start" : "queue"}
+          {messenger.transient.type === HeroTransientType.Work
+            ? "start"
+            : "queue"}
         </button>
       </td>
     </tr>

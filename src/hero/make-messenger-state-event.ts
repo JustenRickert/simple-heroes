@@ -6,7 +6,7 @@ import {
   GameState,
   HeroId,
   HeroTransientBattling,
-  HeroStateType,
+  HeroTransientType,
 } from "../types.ts";
 import { randomFloat } from "../util/random-float.ts";
 import { randomInt } from "../util/random-int.ts";
@@ -49,7 +49,7 @@ function messengerEventScalars(
   const { winChance, deathChance } = CONFIG_MESSENGER_MUTATION_LIST.reduce(
     (scalars, config) => {
       scalars.winChance *=
-        config.multiplier?.[HeroStateType.Battling]?.winChance ?? 1;
+        config.multiplier?.[HeroTransientType.Battling]?.winChance ?? 1;
       // TODO scalars.deathChance
       return scalars;
     },
@@ -147,7 +147,7 @@ export function makeMessengerStateEvent(
   );
   const scalars = messengerEventScalars(messengerId, configId, state);
   return {
-    type: HeroStateType.Battling,
+    type: HeroTransientType.Battling,
     configId: configId,
     startTime,
     winChance: winChance * scalars.winChance,

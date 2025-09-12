@@ -1,4 +1,4 @@
-import { GameStateReducer, HeroStateType, HeroId } from "../../types.ts";
+import { GameStateReducer, HeroTransientType, HeroId } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 
@@ -8,7 +8,7 @@ export function removeQueuedEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = state.heroes[messengerId];
-    invariant(messenger.transient.type === HeroStateType.Battling);
+    invariant(messenger.transient.type === HeroTransientType.Battling);
     const { queuedIds } = messenger.transient;
     return {
       ...state,

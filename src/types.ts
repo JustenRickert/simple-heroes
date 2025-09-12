@@ -9,26 +9,26 @@ export enum Route {
   Player = "Player",
   Hero = "Hero",
   Achievements = "Achievements",
+  Town = "Town",
 }
 
-export enum HeroStateType {
+export enum HeroTransientType {
   Nothing = "NOTHING",
   Battling = "BATTLING",
   // Healing = "HEALING",
-  Questing = "Questing",
+  Questing = "QUESTING",
   Dead = "DEAD",
 }
 
 export type HeroTransientNothing = {
-  type: HeroStateType.Nothing;
+  type: HeroTransientType.Nothing;
   startTime: number;
 };
 
 export type HeroTransientBattling = {
-  type: HeroStateType.Battling;
+  type: HeroTransientType.Battling;
   configId: ConfigBattleId;
   startTime: number;
-  duration: number;
 };
 
 export type Quest = {
@@ -41,14 +41,13 @@ export type Quest = {
  * @description "Questing" is just "Battling" in sequence
  */
 export type HeroTransientQuesting = {
-  type: HeroStateType.Questing;
+  type: HeroTransientType.Questing;
   startTime: number;
-  duration: number;
   questId: QuestId;
 };
 
 export type HeroTransientDead = {
-  type: HeroStateType.Dead;
+  type: HeroTransientType.Dead;
   configId: ConfigBattleId;
   startTime: number;
 };
@@ -139,7 +138,7 @@ export type GameState = {
   upgrades: Record<ConfigPlayerUpgradeId, boolean>;
   heroes: Record<HeroId, Hero>;
   ui: Ui;
-  questBoard: Quest[];
+  quests: Record<QuestId, Quest>;
 };
 
 export type GameStateReducer = (state: GameState) => GameState;

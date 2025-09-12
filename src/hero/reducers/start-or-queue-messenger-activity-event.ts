@@ -1,4 +1,4 @@
-import { HeroId, GameStateReducer, HeroStateType } from "../../types.ts";
+import { HeroId, GameStateReducer, HeroTransientType } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { ConfigBattle } from "../config-quests.ts";
@@ -11,7 +11,7 @@ export function startOrQueueMessengerActivityEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.heroes[messengerId] };
-    if (messenger.transient.type === HeroStateType.Battling) {
+    if (messenger.transient.type === HeroTransientType.Battling) {
       messenger.transient.queuedIds.push(config.id);
       invariant(
         messengerActivityQueueCountMax(messengerId, state) >=

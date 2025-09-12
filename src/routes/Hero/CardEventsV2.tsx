@@ -13,7 +13,7 @@ import {
 import { $Heroes, $SelectedHero, setGameState } from "../../state/index.ts";
 import { setHeroTransientBattling } from "../../hero/reducers/set-hero-state.ts";
 import { styles } from "../../util/styles.ts";
-import { HeroId, HeroStateType } from "../../types.ts";
+import { HeroId, HeroTransientType } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 
 const $QuestSuccessProbability = atomFamily(
@@ -80,7 +80,7 @@ function EventRowCollapsible({ config }: { config: ConfigBattle }) {
 
         <td className="action">
           <button
-            disabled={hero.transient.type !== HeroStateType.Nothing}
+            disabled={hero.transient.type !== HeroTransientType.Nothing}
             type="button"
             onClick={(e) => {
               e.stopPropagation();

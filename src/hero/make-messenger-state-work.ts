@@ -1,6 +1,6 @@
 import {
   GameState,
-  HeroStateType,
+  HeroTransientType,
   MessengerStateWork,
   HeroId,
 } from "../types.ts";
@@ -38,7 +38,7 @@ export function makeMessengerStateWork(
       MESSENGER_ACTIVITY_DURATION_MAX
     );
   return {
-    type: HeroStateType.Work,
+    type: HeroTransientType.Work,
     startTime,
     duration,
     money,

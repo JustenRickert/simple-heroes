@@ -12,7 +12,8 @@ import {
 import { battleDuration } from "../../hero/battle.ts";
 import { CONFIG_BATTLES } from "../../hero/config-quests.ts";
 import { questDuration } from "../../hero/quest.ts";
-import { completeBattle } from "../../hero/reducers/complete-quest.ts";
+import { completeBattle } from "../../hero/reducers/complete-battle.ts";
+import { completeQuest } from "../../hero/reducers/complete-quest.ts";
 import {
   setHeroTransientBattling,
   setHeroTransientQuesting,
@@ -21,7 +22,7 @@ import {
   GameState,
   Hero,
   HeroAutomationType,
-  HeroStateType,
+  HeroTransientType,
 } from "../../types.ts";
 import { fail } from "../../util/fail.ts";
 import { getGameState, setGameState } from "../index.ts";
@@ -36,12 +37,13 @@ function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
 }
 
 function switchHeroEffect(hero: Hero) {
-  const { transient: state, automation } = hero;
-  switch (state.type) {
-    case HeroStateType.Dead:
+  const { transient, automation } = hero;
+  console.log("hero switch", [hero.id, transient.type, automation.type]);
+  switch (transient.type) {
+    case HeroTransientType.Dead:
       return EMPTY;
 
-    case HeroStateType.Nothing: {
+    case HeroTransientType.Nothing: {
       if (!automation) return EMPTY;
 
       switch (automation.type) {
@@ -73,20 +75,20 @@ function switchHeroEffect(hero: Hero) {
       }
     }
 
-    case HeroStateType.Questing: {
-      const { questBoard } = getGameState();
-      const quest = questBoard.find((q) => q.id === state.questId) ?? fail();
+    case HeroTransientType.Questing: {
+      const { quests } = getGameState();
+      const quest = quests[transient.questId] ?? fail();
       const duration = questDuration(hero, quest);
-      const since = Date.now() - state.startTime;
+      const since = Date.now() - transient.startTime;
       return timer(duration - since).pipe(
         tap(() => {
-          console.log("TODO implement me");
+          setGameState(completeQuest(hero.id));
         })
       );
     }
 
-    case HeroStateType.Battling: {
-      const config = CONFIG_BATTLES[state.configId];
+    case HeroTransientType.Battling: {
+      const config = CONFIG_BATTLES[transient.configId];
       const duration = battleDuration(hero, config);
       const since = Date.now() - hero.transient.startTime;
       return timer(duration - since).pipe(

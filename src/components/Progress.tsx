@@ -2,12 +2,13 @@ import "./index.css";
 
 import { useLayoutEffect, useRef } from "react";
 
-import { invariant } from "../util/invariant.ts";
-import { Hero, HeroStateType } from "../types.ts";
-import { heroNextCost } from "../hero/next-cost.ts";
 import { useAtomValue } from "jotai";
 import { $BattleDuration } from "../hero/battle.ts";
 import { CONFIG_BATTLES } from "../hero/config-quests.ts";
+import { Hero, HeroTransientType } from "../types.ts";
+import { invariant } from "../util/invariant.ts";
+import { questDuration } from "../hero/quest.ts";
+import { $Quest } from "../state/index.ts";
 
 export function Progress({
   startTime,
@@ -38,7 +39,14 @@ export function Progress({
 }
 
 function HeroProgressQuesting({ hero }: { hero: Hero }) {
-  invariant(hero.transient.type === HeroStateType.Battling);
+  invariant(hero.transient.type === HeroTransientType.Questing);
+  const quest = useAtomValue($Quest(hero.transient.questId));
+  const duration = questDuration(hero, quest);
+  return <Progress startTime={hero.transient.startTime} duration={duration} />;
+}
+
+function HeroProgressBattling({ hero }: { hero: Hero }) {
+  invariant(hero.transient.type === HeroTransientType.Battling);
   const duration = useAtomValue(
     $BattleDuration({
       heroId: hero.id,
@@ -50,11 +58,14 @@ function HeroProgressQuesting({ hero }: { hero: Hero }) {
 
 export function HeroProgress({ hero }: { hero: Hero }) {
   switch (hero.transient.type) {
-    case HeroStateType.Nothing:
-    case HeroStateType.Dead:
+    case HeroTransientType.Nothing:
+    case HeroTransientType.Dead:
       return null;
 
-    case HeroStateType.Battling:
+    case HeroTransientType.Questing:
       return <HeroProgressQuesting hero={hero} />;
+
+    case HeroTransientType.Battling:
+      return <HeroProgressBattling hero={hero} />;
   }
 }

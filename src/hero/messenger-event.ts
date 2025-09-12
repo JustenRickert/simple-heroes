@@ -2,7 +2,7 @@ import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 
 import { $Heroes, STORE } from "../state/index.ts";
-import { GameState, HeroId, HeroStateType } from "../types.ts";
+import { GameState, HeroId, HeroTransientType } from "../types.ts";
 import { chance } from "../util/chance.ts";
 import { invariant } from "../util/invariant.ts";
 import { ConfigBattleId } from "./config-quests.ts";
@@ -64,7 +64,7 @@ export function makeMessengerActivityEventResult(
   state: GameState
 ): MessengerEventResult {
   const messenger = state.heroes[messengerId];
-  invariant(messenger.transient.type === HeroStateType.Battling);
+  invariant(messenger.transient.type === HeroTransientType.Battling);
   const since = Date.now() - messenger.transient.startTime;
   const configId = messenger.transient.configId;
 

@@ -7,16 +7,26 @@ import { experienceForLevelUp } from "../../hero/experience-for-level-up.ts";
 import { buryDead } from "../../hero/reducers/bury-dead.ts";
 import { levelUp } from "../../hero/reducers/level-up.ts";
 import { $SelectedHero, setGameState } from "../../state/index.ts";
-import { HeroStateType } from "../../types.ts";
+import { HeroTransientType } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { CardQuestsTable } from "./CardQuestsTable.tsx";
 
-function HeroStateQuesting() {
+function HeroStateBattling() {
   const hero = useAtomValue($SelectedHero);
-  invariant(hero.transient.type === HeroStateType.Battling);
+  invariant(hero.transient.type === HeroTransientType.Battling);
   return (
     <>
-      <p>Questing {hero.transient.configId}</p>
+      <p>Battling {hero.transient.configId}</p>
+    </>
+  );
+}
+
+function HeroStateQuesting() {
+  const hero = useAtomValue($SelectedHero);
+  invariant(hero.transient.type === HeroTransientType.Questing);
+  return (
+    <>
+      <p>Questing {hero.transient.questId.slice(6)}</p>
     </>
   );
 }
@@ -24,17 +34,20 @@ function HeroStateQuesting() {
 function HeroStateSwitch() {
   const hero = useAtomValue($SelectedHero);
   switch (hero.transient.type) {
-    case HeroStateType.Nothing:
+    case HeroTransientType.Nothing:
       return (
         <>
           <p>Doing nothing</p>
         </>
       );
 
-    case HeroStateType.Battling:
+    case HeroTransientType.Battling:
+      return <HeroStateBattling />;
+
+    case HeroTransientType.Questing:
       return <HeroStateQuesting />;
 
-    case HeroStateType.Dead:
+    case HeroTransientType.Dead:
       return (
         <div>
           DEAD

@@ -1,5 +1,5 @@
-import "./SidebarNav.css";
 import AUTORENEW from "../../assets/autorenew.svg";
+import "./SidebarNav.css";
 
 import { useAtomValue } from "jotai";
 import { CONFIG_ACHIEVEMENT_LIST } from "../achievements/config-achievement.ts";
@@ -11,10 +11,9 @@ import {
   setGameState,
 } from "../state/index.ts";
 import { updateUi } from "../state/reducers/update-ui.ts";
-import { HeroId, Route } from "../types.ts";
+import { HeroAutomationType, HeroId, Route } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { styles } from "../util/styles.ts";
-
 import { HeroProgress } from "./Progress.tsx";
 
 function PlayerLink() {
@@ -36,6 +35,25 @@ function PlayerLink() {
         }
       >
         Player
+      </a>
+    </div>
+  );
+}
+
+function TownLink() {
+  return (
+    <div className={styles("link")}>
+      <a
+        tabIndex={0}
+        onClick={() =>
+          setGameState(
+            updateUi({
+              route: Route.Town,
+            })
+          )
+        }
+      >
+        Town
       </a>
     </div>
   );
@@ -68,7 +86,7 @@ function AchievementsLink() {
   );
 }
 
-function MessengerLink({ id }: { id: HeroId }) {
+function HeroLink({ id }: { id: HeroId }) {
   const hero = useAtomValue($Hero(id));
   const ui = useAtomValue($Ui);
 
@@ -104,7 +122,9 @@ function MessengerLink({ id }: { id: HeroId }) {
         <a key={id} tabIndex={0}>
           {id.slice(10)}
         </a>
-        {hero.automation && <img height={24} width={24} src={AUTORENEW} />}
+        {hero.automation.type !== HeroAutomationType.None && (
+          <img height={24} width={24} src={AUTORENEW} />
+        )}
       </div>
       <HeroProgress hero={hero} />
     </div>
@@ -112,13 +132,13 @@ function MessengerLink({ id }: { id: HeroId }) {
 }
 
 export function SidebarNav() {
-  const messengerIds = useAtomValue($HeroIds);
+  const heroIds = useAtomValue($HeroIds);
 
-  const messengerLinks = (
+  const heroLinks = (
     <>
       <h4>Heroes</h4>
-      {messengerIds.map((id) => (
-        <MessengerLink id={id} key={id} />
+      {heroIds.map((id) => (
+        <HeroLink id={id} key={id} />
       ))}
     </>
   );
@@ -127,9 +147,10 @@ export function SidebarNav() {
     <nav className="sidebar-nav">
       <h3>Links</h3>
       <PlayerLink />
+      <TownLink />
       <AchievementsLink />
 
-      {messengerIds.length > 0 && messengerLinks}
+      {heroIds.length > 0 && heroLinks}
     </nav>
   );
 }

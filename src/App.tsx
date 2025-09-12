@@ -8,6 +8,7 @@ import { SidebarNav } from "./components/SidebarNav.tsx";
 import { RouteAchievements } from "./routes/Achievements/index.tsx";
 import { RouteHero } from "./routes/Hero/index.tsx";
 import { RoutePlayer } from "./routes/Player/index.tsx";
+import { RouteTown } from "./routes/Town/index.tsx";
 import { $Gold, $Ui, $Spirit } from "./state/index.ts";
 import { Route } from "./types.ts";
 
@@ -20,6 +21,8 @@ function SwitchGameRoute() {
       return <RoutePlayer />;
     case Route.Achievements:
       return <RouteAchievements />;
+    case Route.Town:
+      return <RouteTown />;
   }
 }
 

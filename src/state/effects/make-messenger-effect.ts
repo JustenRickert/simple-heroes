@@ -10,7 +10,7 @@ import {
   timer,
 } from "rxjs";
 
-import { GameState, Hero, HeroStateType } from "../../types.ts";
+import { GameState, Hero, HeroTransientType } from "../../types.ts";
 
 function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
   return (arg: Arg) => {
@@ -23,11 +23,11 @@ function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
 
 function switchMessengerEffect(messenger: Hero) {
   switch (messenger.transient.type) {
-    case HeroStateType.Nothing:
-    case HeroStateType.Dead:
+    case HeroTransientType.Nothing:
+    case HeroTransientType.Dead:
       return EMPTY;
 
-    case HeroStateType.Battling: {
+    case HeroTransientType.Battling: {
       const since = Date.now() - messenger.transient.startTime;
       return timer(messenger.transient.duration - since).pipe(tap(() => {}));
     }

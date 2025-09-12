@@ -19,11 +19,13 @@ import {
 } from "../../hero/reducers/set-automation.ts";
 import { setHeroTransientBattling } from "../../hero/reducers/set-hero-state.ts";
 import { $AutomationCount, $MaxAutomations } from "../../player/automation.ts";
-import { $QuestBoard, $SelectedHero, setGameState } from "../../state/index.ts";
-import { HeroAutomationType, HeroStateType, Quest } from "../../types.ts";
+import { $Quests, $SelectedHero, setGameState } from "../../state/index.ts";
+import { HeroAutomationType, HeroTransientType, Quest } from "../../types.ts";
 import { formatPercentage } from "../../util/format-percentage.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { styles } from "../../util/styles.ts";
+import { $QuestSuccessProbability } from "../../hero/quest.ts";
+import { values } from "../../util/values.ts";
 
 function CollabsibleRow({
   children,
@@ -76,10 +78,21 @@ function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
 
   const maxAutomations = useAtomValue($MaxAutomations);
   const automationCount = useAtomValue($AutomationCount);
-  const automationDisabled = automationCount >= maxAutomations;
+  const automationDisabled = Boolean(
+    quest.inProgressHeroId || automationCount >= maxAutomations
+  );
   const automationToggled =
     hero.automation.type === HeroAutomationType.Quest &&
     quest.id === hero.automation.questId;
+
+  console.log("quest", quest);
+
+  const questSuccessProbability = useAtomValue(
+    $QuestSuccessProbability({
+      heroId: hero.id,
+      questId: quest.id,
+    })
+  );
 
   return (
     <CollabsibleRow
@@ -89,6 +102,7 @@ function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
         <>
           <p>{quest.battles.length} battles</p>
           <p>{configBattleList.map((c) => c.id).join(", ")}</p>
+          <p>{formatPercentage(questSuccessProbability)}</p>
         </>
       }
     >
@@ -159,7 +173,7 @@ function TableRowCollapsibleBattle({ config }: { config: ConfigBattle }) {
 
       <td className="action">
         <button
-          disabled={hero.transient.type !== HeroStateType.Nothing}
+          disabled={hero.transient.type !== HeroTransientType.Nothing}
           type="button"
           onClick={(e) => {
             e.stopPropagation();
@@ -182,12 +196,11 @@ function TableRowCollapsibleBattle({ config }: { config: ConfigBattle }) {
 }
 
 export function CardQuestsTable() {
-  const questBoard = useAtomValue($QuestBoard);
-  console.log("questBoard", { questBoard });
+  const quests = useAtomValue($Quests);
   return (
     <table className="card quests-table">
       <tbody>
-        {questBoard.map((quest) => (
+        {values(quests).map((quest) => (
           <QuestTableRowCollapsibleQuest key={quest.id} quest={quest} />
         ))}
         {CONFIG_BATTLE_LIST.map((config) => (

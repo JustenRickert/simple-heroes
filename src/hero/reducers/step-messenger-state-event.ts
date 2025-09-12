@@ -1,4 +1,4 @@
-import { GameStateReducer, HeroId, HeroStateType } from "../../types.ts";
+import { GameStateReducer, HeroId, HeroTransientType } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { MessengerEventResultFinish } from "../messenger-event.ts";
@@ -12,7 +12,7 @@ export function stepMessengerStateEvent(
 ): GameStateReducer {
   return (state) => {
     const messenger = { ...state.heroes[messengerId] };
-    invariant(messenger.transient.type === HeroStateType.Battling);
+    invariant(messenger.transient.type === HeroTransientType.Battling);
     // if (messenger.state.queuedIds.length) {
     //   const [configId, ...queuedIds] = messenger.state.queuedIds;
     //   messenger.state = makeMessengerStateEvent(messengerId, configId, state, {

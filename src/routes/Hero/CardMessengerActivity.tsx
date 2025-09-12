@@ -2,14 +2,14 @@ import { useAtomValue } from "jotai";
 
 import { Progress } from "../../components/Progress.tsx";
 import { $SelectedHero, setGameState } from "../../state/index.ts";
-import { HeroTransient, HeroStateType } from "../../types.ts";
+import { HeroTransient, HeroTransientType } from "../../types.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { removeQueuedEvent } from "../../messenger/reducers/remove-queued-event.ts";
 import { $MessengerActivityQueueCountMax } from "../../messenger/messenger-event.ts";
 
 export function ActivitySwitch({ activity }: { activity: HeroTransient }) {
   switch (activity.type) {
-    case HeroStateType.Work:
+    case HeroTransientType.Work:
       return (
         <table className="stats-table">
           <tbody>
@@ -29,7 +29,7 @@ export function ActivitySwitch({ activity }: { activity: HeroTransient }) {
         </table>
       );
 
-    case HeroStateType.Battling:
+    case HeroTransientType.Battling:
       return (
         <div className="messenger-activity-event">
           <div className="current">
@@ -48,7 +48,7 @@ export function ActivitySwitch({ activity }: { activity: HeroTransient }) {
 function QueuedEvents() {
   const messenger = useAtomValue($SelectedHero);
   const queuedIds =
-    messenger.transient.type === HeroStateType.Battling
+    messenger.transient.type === HeroTransientType.Battling
       ? messenger.transient.queuedIds
       : [];
   const queueCountMax = useAtomValue(
@@ -84,7 +84,7 @@ export function CardMessengerActivity() {
       <ActivitySwitch activity={messenger.transient} />
       <Progress
         state={
-          messenger.transient.type !== HeroStateType.Dead
+          messenger.transient.type !== HeroTransientType.Dead
             ? messenger.transient
             : null
         }

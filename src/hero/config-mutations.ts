@@ -1,4 +1,4 @@
-import { HeroStateType } from "../types.ts";
+import { HeroTransientType } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 
 export enum ConfigMessengerMutationId {
@@ -20,11 +20,11 @@ export type ConfigMessengerMutation = {
     eventsQueueable?: number;
   };
   multiplier?: {
-    [HeroStateType.Battling]?: {
+    [HeroTransientType.Battling]?: {
       winChance?: number;
       duration?: number;
     };
-    [HeroStateType.Work]?: {
+    [HeroTransientType.Work]?: {
       duration?: number;
       money?: number;
     };
@@ -36,11 +36,11 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.FreakyFast,
     levelRequired: 3,
     multiplier: {
-      [HeroStateType.Battling]: {
+      [HeroTransientType.Battling]: {
         winChance: 1.05,
         duration: 0.75,
       },
-      [HeroStateType.Work]: {
+      [HeroTransientType.Work]: {
         duration: 0.75,
       },
     },
@@ -49,11 +49,11 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.OptimizedGearRatio,
     levelRequired: 6,
     multiplier: {
-      [HeroStateType.Battling]: {
+      [HeroTransientType.Battling]: {
         winChance: 1.05,
         duration: 0.75,
       },
-      [HeroStateType.Work]: {
+      [HeroTransientType.Work]: {
         duration: 0.75,
       },
     },
@@ -71,7 +71,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.Competitiveness,
     levelRequired: 3,
     multiplier: {
-      [HeroStateType.Battling]: {
+      [HeroTransientType.Battling]: {
         winChance: 1.5,
       },
     },
@@ -81,7 +81,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.MoneyHandlingExperience,
     levelRequired: 3,
     multiplier: {
-      [HeroStateType.Work]: {
+      [HeroTransientType.Work]: {
         money: 1.1,
       },
     },
@@ -90,7 +90,7 @@ export const CONFIG_MESSENGER_MUTATION_LIST: ConfigMessengerMutation[] = [
     id: ConfigMessengerMutationId.MoneyCountingTricks,
     levelRequired: 6,
     multiplier: {
-      [HeroStateType.Work]: {
+      [HeroTransientType.Work]: {
         money: 1.1,
       },
     },
