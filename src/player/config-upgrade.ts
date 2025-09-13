@@ -2,6 +2,7 @@ import { makeRecord } from "../util/make-record.ts";
 
 export enum ConfigPlayerUpgradeId {
   ThePurposeOfTheAutomaton = "The Purpose of the Automaton",
+  Tavern = "Tavern",
 }
 
 export type ConfigPlayerUpgrade = {
@@ -10,6 +11,7 @@ export type ConfigPlayerUpgrade = {
     gold?: number;
     spirit?: number;
   };
+  description: string;
   flavortext: string;
   /**
    * The idea here is that different things will be able to be automated (like
@@ -24,10 +26,21 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     cost: {
       spirit: 1,
     },
+    description: "Allows one more automation.",
     flavortext:
       "A human being can be made to move in imitation of the mechanical being.",
     automations: 1,
   },
+
+  {
+    id: ConfigPlayerUpgradeId.Tavern,
+    cost: {
+      gold: 250,
+    },
+    description: "Automatically generates quests.",
+    flavortext: "A place fore heroes to get mutten and ale.",
+  },
+
   // {
   //   id: ConfigPlayerUpgradeId.Clipboard,
   //   cost: 10,

@@ -1,6 +1,6 @@
-import { invariant } from "./invariant.ts";
-
-export function copy<T extends Record<PropertyKey, unknown>>(t: T) {
-  invariant(t);
+export function copy<T extends Record<PropertyKey, unknown> | undefined>(
+  t: T
+): T {
+  if (!t) return t;
   return { ...t };
 }

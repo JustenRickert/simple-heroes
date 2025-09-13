@@ -3,29 +3,34 @@ import {
   EMPTY,
   from,
   groupBy,
+  map,
   mergeMap,
   Observable,
+  of,
   switchMap,
   tap,
   timer,
 } from "rxjs";
 import { battleDuration } from "../../hero/battle.ts";
 import { CONFIG_BATTLES } from "../../hero/config-quests.ts";
-import { questDuration } from "../../hero/quest.ts";
-import { completeBattle } from "../../hero/reducers/complete-battle.ts";
-import { completeQuest } from "../../hero/reducers/complete-quest.ts";
+import { completeBattle } from "../../hero/reducers/update-battle.ts";
+import { completeQuest, stepQuest } from "../../hero/reducers/update-quest.ts";
 import {
   setHeroTransientBattling,
+  setHeroTransientNothing,
   setHeroTransientQuesting,
 } from "../../hero/reducers/set-hero-state.ts";
+import { healingDuration } from "../../hero/transient/healing.ts";
+import { nothingDuration } from "../../hero/transient/nothing.ts";
 import {
   GameState,
+  GameStateReducer,
   Hero,
   HeroAutomationType,
   HeroTransientType,
 } from "../../types.ts";
 import { fail } from "../../util/fail.ts";
-import { getGameState, setGameState } from "../index.ts";
+import { getGameState } from "../index.ts";
 
 function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
   return (arg: Arg) => {
@@ -36,9 +41,10 @@ function timeFn<Arg, R>(name: string, fn: (arg: Arg) => R) {
   };
 }
 
-function switchHeroEffect(hero: Hero) {
+function switchHeroEffect(hero: Hero): Observable<GameStateReducer> {
   const { transient, automation } = hero;
-  console.log("hero switch", [hero.id, transient.type, automation.type]);
+  const since = Date.now() - transient.startTime;
+
   switch (transient.type) {
     case HeroTransientType.Dead:
       return EMPTY;
@@ -53,20 +59,14 @@ function switchHeroEffect(hero: Hero) {
 
         case HeroAutomationType.Battle: {
           const config = CONFIG_BATTLES[automation.battleId];
-          return timer(250).pipe(
-            tap(() => {
-              setGameState(setHeroTransientBattling(hero.id, config));
-            })
+          return timer(nothingDuration() - since).pipe(
+            map(() => setHeroTransientBattling(hero.id, config))
           );
         }
 
         case HeroAutomationType.Quest: {
-          return timer(250).pipe(
-            tap(() => {
-              setGameState(
-                setHeroTransientQuesting(hero.id, automation.questId)
-              );
-            })
+          return timer(nothingDuration() - since).pipe(
+            map(() => setHeroTransientQuesting(hero.id, automation.questId))
           );
         }
 
@@ -75,34 +75,41 @@ function switchHeroEffect(hero: Hero) {
       }
     }
 
+    case HeroTransientType.Healing: {
+      return timer(healingDuration() - since).pipe(
+        map(() => setHeroTransientNothing(hero.id))
+      );
+    }
+
     case HeroTransientType.Questing: {
+      const since = Date.now() - transient.battleStartTime;
       const { quests } = getGameState();
       const quest = quests[transient.questId] ?? fail();
-      const duration = questDuration(hero, quest);
-      const since = Date.now() - transient.startTime;
+      const battle = quest.battles.find((b) => !b.completed);
+      if (!battle)
+        return of(completeQuest(hero.id)).pipe(
+          tap(() => console.log("complete quest"))
+        );
+      const duration = battleDuration(hero, CONFIG_BATTLES[battle.configId]);
       return timer(duration - since).pipe(
-        tap(() => {
-          setGameState(completeQuest(hero.id));
-        })
+        tap(() => console.log("stepping quest")),
+        map(() => stepQuest(hero.id))
       );
     }
 
     case HeroTransientType.Battling: {
       const config = CONFIG_BATTLES[transient.configId];
       const duration = battleDuration(hero, config);
-      const since = Date.now() - hero.transient.startTime;
-      return timer(duration - since).pipe(
-        tap(() => {
-          setGameState(completeBattle(hero.id));
-        })
-      );
+      return timer(duration - since).pipe(map(() => completeBattle(hero.id)));
     }
   }
 
   throw new Error("not impl");
 }
 
-export function makeHeroEffect(state$: Observable<GameState>) {
+export function makeHeroEffect(
+  state$: Observable<GameState>
+): Observable<GameStateReducer> {
   return state$.pipe(
     mergeMap((state) => from(Object.values(state.heroes))),
     groupBy((hero) => hero.id),

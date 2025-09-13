@@ -10,6 +10,7 @@ import { keys } from "../util/keys.ts";
 import { mapRecord } from "../util/map-record.ts";
 import { withDefaults } from "../util/with-defaults.ts";
 import { makeDefaultState } from "./default-state.ts";
+import { fail } from "../util/fail.ts";
 
 export const LOCAL_STORAGE_KEY = "state";
 
@@ -29,10 +30,13 @@ function makeInitialState() {
       state.heroes
     );
     console.log("init", state.quests);
-    if (!keys(state.quests).length)
+    console.log("this many %s quests", keys(state.quests).length);
+    if (!keys(state.quests).length) {
+      console.log("adding more!");
       [makeQuest(), makeQuest(), makeQuest()].forEach(
         (quest) => (state.quests[quest.id] = quest)
       );
+    }
     return state;
   }
   return makeDefaultState();
@@ -82,7 +86,6 @@ export const $Quest = atomFamily((questId: QuestId) =>
   atom((get) => {
     const quests = get($Quests);
     const quest = quests[questId];
-    invariant(quest, { quest, quests });
     return quest;
   })
 );

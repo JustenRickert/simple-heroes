@@ -2,17 +2,14 @@ import CHEVRON_RIGHT from "../../../assets/chevron-right.svg";
 import "./CardQuestsTable.css";
 
 import { useAtomValue } from "jotai";
-import { useState, JSX } from "react";
+import { JSX, useState } from "react";
 import { Toggle } from "../../components/Toggle.tsx";
-import {
-  CONFIG_BATTLE_LIST,
-  CONFIG_BATTLES,
-  ConfigBattle,
-} from "../../hero/config-quests.ts";
 import {
   $BattleDuration,
   $BattleSuccessProbability,
 } from "../../hero/battle.ts";
+import { CONFIG_BATTLE_LIST, ConfigBattle } from "../../hero/config-quests.ts";
+import { $QuestSuccessProbability } from "../../hero/quest.ts";
 import {
   setAutomationBattle,
   setAutomationQuest,
@@ -24,7 +21,6 @@ import { HeroAutomationType, HeroTransientType, Quest } from "../../types.ts";
 import { formatPercentage } from "../../util/format-percentage.ts";
 import { formatTime } from "../../util/format-time.ts";
 import { styles } from "../../util/styles.ts";
-import { $QuestSuccessProbability } from "../../hero/quest.ts";
 import { values } from "../../util/values.ts";
 
 function CollabsibleRow({
@@ -69,12 +65,9 @@ function CollabsibleRow({
   );
 }
 
-function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
+function CollapsibleRowQuest({ quest }: { quest: Quest }) {
   const hero = useAtomValue($SelectedHero);
   const [collapsed, setCollapsed] = useState(true);
-  const configBattleList = quest.battles.map(
-    (battle) => CONFIG_BATTLES[battle.configId]
-  );
 
   const maxAutomations = useAtomValue($MaxAutomations);
   const automationCount = useAtomValue($AutomationCount);
@@ -82,10 +75,10 @@ function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
     quest.inProgressHeroId || automationCount >= maxAutomations
   );
   const automationToggled =
-    hero.automation.type === HeroAutomationType.Quest &&
-    quest.id === hero.automation.questId;
-
-  console.log("quest", quest);
+    (hero.transient.type === HeroTransientType.Questing &&
+      quest.id === hero.transient.questId) ||
+    (hero.automation.type === HeroAutomationType.Quest &&
+      quest.id === hero.automation.questId);
 
   const questSuccessProbability = useAtomValue(
     $QuestSuccessProbability({
@@ -101,7 +94,18 @@ function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
       collapsibleContent={
         <>
           <p>{quest.battles.length} battles</p>
-          <p>{configBattleList.map((c) => c.id).join(", ")}</p>
+          <p>
+            {quest.battles.map((b, i) => (
+              <span
+                key={i}
+                style={{
+                  textDecoration: b.completed ? "line-through" : undefined,
+                }}
+              >
+                {b.configId}
+              </span>
+            ))}
+          </p>
           <p>{formatPercentage(questSuccessProbability)}</p>
         </>
       }
@@ -122,11 +126,7 @@ function QuestTableRowCollapsibleQuest({ quest }: { quest: Quest }) {
   );
 }
 
-function TableRowCollapsibleBattleContent({
-  config,
-}: {
-  config: ConfigBattle;
-}) {
+function CollapsibleRowBattleContent({ config }: { config: ConfigBattle }) {
   const hero = useAtomValue($SelectedHero);
   const successChance = useAtomValue(
     $BattleSuccessProbability({
@@ -149,7 +149,7 @@ function TableRowCollapsibleBattleContent({
   );
 }
 
-function TableRowCollapsibleBattle({ config }: { config: ConfigBattle }) {
+function CollapsibleRowBattle({ config }: { config: ConfigBattle }) {
   const hero = useAtomValue($SelectedHero);
   const [collapsed, setCollapsed] = useState(true);
 
@@ -165,7 +165,7 @@ function TableRowCollapsibleBattle({ config }: { config: ConfigBattle }) {
     <CollabsibleRow
       collapsed={collapsed}
       onCollapse={() => setCollapsed((t) => !t)}
-      collapsibleContent={<TableRowCollapsibleBattleContent config={config} />}
+      collapsibleContent={<CollapsibleRowBattleContent config={config} />}
     >
       <td>{config.level}</td>
 
@@ -201,10 +201,10 @@ export function CardQuestsTable() {
     <table className="card quests-table">
       <tbody>
         {values(quests).map((quest) => (
-          <QuestTableRowCollapsibleQuest key={quest.id} quest={quest} />
+          <CollapsibleRowQuest key={quest.id} quest={quest} />
         ))}
         {CONFIG_BATTLE_LIST.map((config) => (
-          <TableRowCollapsibleBattle key={config.id} config={config} />
+          <CollapsibleRowBattle key={config.id} config={config} />
         ))}
       </tbody>
     </table>

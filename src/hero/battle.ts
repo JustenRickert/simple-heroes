@@ -1,15 +1,14 @@
 import { atom } from "jotai";
 import { atomFamily } from "jotai/utils";
 import { $Hero, $Heroes, STORE } from "../state/index.ts";
-import { Hero, HeroId, HeroTransientType } from "../types.ts";
+import { Hero, HeroId } from "../types.ts";
 import { probability } from "../util/probability.ts";
 import { shallowEquals } from "../util/shallow-equals.ts";
 import { ConfigBattle } from "./config-quests.ts";
 
 export function battleSuccessProbability(hero: Hero, config: ConfigBattle) {
   const dl = hero.level - config.level;
-  const p = probability(0.85, dl > 0 ? (1 / 2) * dl : dl);
-  if (p > 0.99) return 1;
+  const p = probability(0.75, dl);
   return p;
 }
 
@@ -19,7 +18,7 @@ export const $BattleSuccessProbability = atomFamily(
       const hero = get($Hero(heroId));
       return battleSuccessProbability(hero, config);
     }),
-  (a, b) => a.config.id === b.config.id && a.heroId === b.heroId
+  shallowEquals
 );
 
 $BattleSuccessProbability.setShouldRemove(

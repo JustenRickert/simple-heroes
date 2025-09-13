@@ -3,12 +3,13 @@ import "./index.css";
 import { useLayoutEffect, useRef } from "react";
 
 import { useAtomValue } from "jotai";
-import { $BattleDuration } from "../hero/battle.ts";
+import { $BattleDuration, battleDuration } from "../hero/battle.ts";
 import { CONFIG_BATTLES } from "../hero/config-quests.ts";
 import { Hero, HeroTransientType } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { questDuration } from "../hero/quest.ts";
+import { $QuestDuration, questDuration } from "../hero/quest.ts";
 import { $Quest } from "../state/index.ts";
+import { healingDuration } from "../hero/transient/healing.ts";
 
 export function Progress({
   startTime,
@@ -41,8 +42,14 @@ export function Progress({
 function HeroProgressQuesting({ hero }: { hero: Hero }) {
   invariant(hero.transient.type === HeroTransientType.Questing);
   const quest = useAtomValue($Quest(hero.transient.questId));
-  const duration = questDuration(hero, quest);
-  return <Progress startTime={hero.transient.startTime} duration={duration} />;
+  const battle = quest.battles.find((b) => !b.completed);
+  const duration = battle
+    ? battleDuration(hero, CONFIG_BATTLES[battle.configId])
+    : 0;
+  // const duration = questDuration(hero, quest);
+  return (
+    <Progress startTime={hero.transient.battleStartTime} duration={duration} />
+  );
 }
 
 function HeroProgressBattling({ hero }: { hero: Hero }) {
@@ -56,11 +63,24 @@ function HeroProgressBattling({ hero }: { hero: Hero }) {
   return <Progress startTime={hero.transient.startTime} duration={duration} />;
 }
 
+function HeroProgressHealing({ hero }: { hero: Hero }) {
+  invariant(hero.transient.type === HeroTransientType.Healing);
+  return (
+    <Progress
+      startTime={hero.transient.startTime}
+      duration={healingDuration()}
+    />
+  );
+}
+
 export function HeroProgress({ hero }: { hero: Hero }) {
   switch (hero.transient.type) {
     case HeroTransientType.Nothing:
     case HeroTransientType.Dead:
       return null;
+
+    case HeroTransientType.Healing:
+      return <HeroProgressHealing hero={hero} />;
 
     case HeroTransientType.Questing:
       return <HeroProgressQuesting hero={hero} />;

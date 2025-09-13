@@ -5,6 +5,7 @@ import {
   HeroTransientType,
 } from "../../types.ts";
 import { chance } from "../../util/chance.ts";
+import { copy } from "../../util/copy.ts";
 import { deviationInt } from "../../util/deviation-int.ts";
 import { invariant } from "../../util/invariant.ts";
 import { pipe } from "../../util/pipe.ts";
@@ -12,7 +13,10 @@ import { setById } from "../../util/set-by-id.ts";
 import { thru } from "../../util/thru.ts";
 import { battleSuccessProbability } from "../battle.ts";
 import { CONFIG_BATTLES, ConfigBattle } from "../config-quests.ts";
-import { setHeroTransientNothing } from "./set-hero-state.ts";
+import {
+  setHeroTransientHealing,
+  setHeroTransientNothing,
+} from "./set-hero-state.ts";
 
 export function addGold(gold: number): GameStateReducer {
   return (state) => {
@@ -28,7 +32,7 @@ export function addHeroExperience(
   experience: number
 ): GameStateReducer {
   return (state) => {
-    const hero = { ...state.heroes[heroId] };
+    const hero = copy(state.heroes[heroId]);
     hero.experience += experience;
     return {
       ...state,
@@ -55,8 +59,8 @@ function completeBattleFailed(
   hero: Hero,
   config: ConfigBattle
 ): GameStateReducer {
-  // TODO setHeroTransientHealing
-  return setHeroTransientNothing(hero.id);
+  console.log("FAILED :(");
+  return setHeroTransientHealing(hero.id);
 }
 
 export function completeBattle(heroId: HeroId): GameStateReducer {

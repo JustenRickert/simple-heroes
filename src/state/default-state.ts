@@ -1,6 +1,5 @@
 import { CONFIG_ACHIEVEMENTS } from "../achievements/config-achievement.ts";
 import { CONFIG_PLAYER_UPGRADES } from "../player/config-upgrade.ts";
-import { makeQuest } from "../quest/make-quest.ts";
 import { GameState, Route } from "../types.ts";
 import { makeRecord } from "../util/make-record.ts";
 import { mapRecord } from "../util/map-record.ts";
@@ -19,6 +18,6 @@ export function makeDefaultState(): GameState {
       route: Route.Player,
       selectedHeroId: "",
     },
-    quests: makeRecord([makeQuest(), makeQuest()]),
+    quests: makeRecord([]),
   };
 }

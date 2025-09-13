@@ -7,9 +7,15 @@ import { battleDuration, battleSuccessProbability } from "./battle.ts";
 import { CONFIG_BATTLES } from "./config-quests.ts";
 
 export function questSuccessProbability(hero: Hero, quest: Quest) {
-  return quest.battles.reduce(
-    (p, b) => p * battleSuccessProbability(hero, CONFIG_BATTLES[b.configId]),
-    1
+  return (
+    quest.battles
+      // TODO(?) add separate `remainingQuestSuccessProbability`
+      // .filter((battle) => !battle.completed)
+      .reduce(
+        (p, b) =>
+          p * battleSuccessProbability(hero, CONFIG_BATTLES[b.configId]),
+        1
+      )
   );
 }
 

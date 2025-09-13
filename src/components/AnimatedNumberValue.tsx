@@ -19,12 +19,6 @@ export function AnimatedNumberValue({ number }: { number: number }) {
       DURATION_MAX,
       Math.abs(number - oldNumber) * DURATION_MIN
     );
-    console.log(
-      "money animation from %s to %s over %sms",
-      oldNumber,
-      number,
-      duration
-    );
     const sub = tween(oldNumber, number, duration).subscribe((money) => {
       span.innerHTML = String(Math.round(money));
     });

@@ -1,4 +1,5 @@
 import AUTORENEW from "../../assets/autorenew.svg";
+import HEALING from "../../assets/healing.svg";
 import "./SidebarNav.css";
 
 import { useAtomValue } from "jotai";
@@ -7,11 +8,18 @@ import {
   $Achievements,
   $Hero,
   $HeroIds,
+  $Quest,
   $Ui,
   setGameState,
 } from "../state/index.ts";
 import { updateUi } from "../state/reducers/update-ui.ts";
-import { HeroAutomationType, HeroId, Route } from "../types.ts";
+import {
+  HeroAutomationType,
+  HeroId,
+  HeroTransientType,
+  QuestId,
+  Route,
+} from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { styles } from "../util/styles.ts";
 import { HeroProgress } from "./Progress.tsx";
@@ -86,6 +94,11 @@ function AchievementsLink() {
   );
 }
 
+function QuestBattleCount({ questId }: { questId: QuestId }) {
+  const quest = useAtomValue($Quest(questId));
+  return quest.battles.filter((b) => !b.completed).length;
+}
+
 function HeroLink({ id }: { id: HeroId }) {
   const hero = useAtomValue($Hero(id));
   const ui = useAtomValue($Ui);
@@ -121,10 +134,21 @@ function HeroLink({ id }: { id: HeroId }) {
       >
         <a key={id} tabIndex={0}>
           {id.slice(10)}
+          {hero.transient.type === HeroTransientType.Questing && (
+            <>
+              {" "}
+              (<QuestBattleCount questId={hero.transient.questId} />)
+            </>
+          )}
         </a>
-        {hero.automation.type !== HeroAutomationType.None && (
-          <img height={24} width={24} src={AUTORENEW} />
-        )}
+        <div className="icons">
+          {hero.transient.type === HeroTransientType.Healing && (
+            <img height={24} width={24} src={HEALING} />
+          )}
+          {hero.automation.type !== HeroAutomationType.None && (
+            <img height={24} width={24} src={AUTORENEW} />
+          )}
+        </div>
       </div>
       <HeroProgress hero={hero} />
     </div>

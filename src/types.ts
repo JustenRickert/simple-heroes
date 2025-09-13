@@ -15,13 +15,18 @@ export enum Route {
 export enum HeroTransientType {
   Nothing = "NOTHING",
   Battling = "BATTLING",
-  // Healing = "HEALING",
+  Healing = "HEALING",
   Questing = "QUESTING",
   Dead = "DEAD",
 }
 
 export type HeroTransientNothing = {
   type: HeroTransientType.Nothing;
+  startTime: number;
+};
+
+export type HeroTransientHealing = {
+  type: HeroTransientType.Healing;
   startTime: number;
 };
 
@@ -34,7 +39,14 @@ export type HeroTransientBattling = {
 export type Quest = {
   id: QuestId;
   inProgressHeroId: "" | HeroId;
-  battles: { configId: ConfigBattleId }[];
+  battles: {
+    completed: boolean;
+    configId: ConfigBattleId;
+  }[];
+  reward: {
+    gold: number;
+    experience: number;
+  };
 };
 
 /**
@@ -43,6 +55,7 @@ export type Quest = {
 export type HeroTransientQuesting = {
   type: HeroTransientType.Questing;
   startTime: number;
+  battleStartTime: number;
   questId: QuestId;
 };
 
@@ -54,6 +67,7 @@ export type HeroTransientDead = {
 
 export type HeroTransient =
   | HeroTransientNothing
+  | HeroTransientHealing
   | HeroTransientBattling
   | HeroTransientDead
   | HeroTransientQuesting;

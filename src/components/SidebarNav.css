@@ -28,6 +28,12 @@
     &:hover {
       background-color: var(--button-hover-color);
     }
+
+    .icons {
+      img {
+        vertical-align: middle;
+      }
+    }
   }
   .link.selected {
     background-color: var(--color-green);

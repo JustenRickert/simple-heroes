@@ -56,6 +56,12 @@ function HeroStateSwitch() {
           </button>
         </div>
       );
+
+    case HeroTransientType.Healing:
+      return <div>Healing...</div>;
+
+    default:
+      throw new Error("not impl");
   }
 }
 

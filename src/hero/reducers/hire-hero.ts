@@ -1,5 +1,6 @@
 import { GameStateReducer } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
+import { mapRecord } from "../../util/map-record.ts";
 import { mergeRight } from "../../util/merge-right.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { makeHero } from "../make-hero.ts";
@@ -19,33 +20,3 @@ export function hireHero(): GameStateReducer {
     };
   };
 }
-
-// export function completeWork(messengerId: HeroId): GameStateReducer {
-//   // TODO more dynamic money amount
-//   const MONEY_LOW = 3;
-//   const MONEY_HIGH = 7;
-
-//   return (state) => {
-//     const messenger = { ...state.heroes[messengerId] };
-//     invariant(messenger.state.type === HeroStateType.Work);
-//     const since = Date.now() - messenger.state.startTime;
-//     const steps = Math.max(
-//       1,
-//       Math.floor(since / MESSENGER_ACTIVITY_DURATION_MAX)
-//     );
-//     const money = randomInt(steps * MONEY_LOW, steps * MONEY_HIGH);
-//     messenger.state = {
-//       type: HeroStateType.Nothing,
-//       startTime: Date.now(),
-//     };
-//     return {
-//       ...state,
-//       gold: state.gold + money,
-//       stats: {
-//         ...state.stats,
-//         gold_alltime: state.stats.gold_alltime + money,
-//       },
-//       heroes: setById(messenger, state.heroes),
-//     };
-//   };
-// }
