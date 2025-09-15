@@ -29,14 +29,6 @@ function makeInitialState() {
       (messenger) => withDefaults(messenger, makeHero()),
       state.heroes
     );
-    console.log("init", state.quests);
-    console.log("this many %s quests", keys(state.quests).length);
-    if (!keys(state.quests).length) {
-      console.log("adding more!");
-      [makeQuest(), makeQuest(), makeQuest()].forEach(
-        (quest) => (state.quests[quest.id] = quest)
-      );
-    }
     return state;
   }
   return makeDefaultState();

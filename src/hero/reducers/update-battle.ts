@@ -12,7 +12,7 @@ import { pipe } from "../../util/pipe.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { thru } from "../../util/thru.ts";
 import { battleSuccessProbability } from "../battle.ts";
-import { CONFIG_BATTLES, ConfigBattle } from "../config-quests.ts";
+import { CONFIG_BATTLES, ConfigBattle } from "../config-battles.ts";
 import {
   setHeroTransientHealing,
   setHeroTransientNothing,

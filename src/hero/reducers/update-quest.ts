@@ -8,7 +8,7 @@ import { removeId } from "../../util/remove-id.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { thru } from "../../util/thru.ts";
 import { battleSuccessProbability } from "../battle.ts";
-import { CONFIG_BATTLES } from "../config-quests.ts";
+import { CONFIG_BATTLES } from "../config-battles.ts";
 import { addGold, addHeroExperience } from "./update-battle.ts";
 import {
   setHeroTransientHealing,

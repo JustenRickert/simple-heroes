@@ -16,7 +16,7 @@ import {
   MESSENGER_DURATION_LEVEL_DIFF_MULTIPLIER,
   MESSENGER_EVENT_DEATH_CHANCE_RATE,
   MESSENGER_EVENT_WIN_CHANCE_RATE,
-} from "./config-quests.ts";
+} from "./config-battles.ts";
 import {
   CONFIG_MESSENGER_MUTATION_LIST,
   ConfigMessengerMutationId,

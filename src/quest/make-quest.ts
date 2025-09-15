@@ -1,13 +1,16 @@
-import { CONFIG_BATTLE_LIST } from "../hero/config-quests.ts";
-import { Quest } from "../types.ts";
+import { CONFIG_BATTLES } from "../hero/config-battles.ts";
+import { Quest, QuestType } from "../types.ts";
 import { deviationInt } from "../util/deviation-int.ts";
 import { randomInt } from "../util/random-int.ts";
 import { range } from "../util/range.ts";
 import { sample } from "../util/sample.ts";
 import { uniqueId } from "../util/unique-id.ts";
+import { CONFIG_QUESTS } from "./config-quests.ts";
 
-export function makeQuest(): Quest {
-  const configs = range(randomInt(3, 7)).map(() => sample(CONFIG_BATTLE_LIST));
+export function makeQuest({ type }: { type: QuestType }): Quest {
+  const configs = range(randomInt(3, 7)).map(
+    () => CONFIG_BATTLES[sample(CONFIG_QUESTS[type].battleIds)]
+  );
   const gold = deviationInt(
     0.2 * configs.reduce((gold, c) => gold + c.gold, 0),
     0.25
@@ -18,6 +21,7 @@ export function makeQuest(): Quest {
   );
   return {
     id: `quest-${uniqueId()}`,
+    type,
     inProgressHeroId: "",
     battles: configs.map((c) => ({ configId: c.id, completed: false })),
     reward: {

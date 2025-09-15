@@ -6,10 +6,13 @@ export const MESSENGER_DURATION_LEVEL_DIFF_MULTIPLIER = 0.9;
 export const MESSENGER_EXPERIENCE_LEVEL_DIFF_MULTIPLIER = 0.9;
 
 export enum ConfigBattleId {
-  BasementRats = "Basement Rats",
-  ForestBats = "Forest Bats",
-  WoodsDogs = "Woods Dogs",
-  CaveBears = "Cave Bears",
+  BasementRat = "Basement Rat",
+  ForestBat = "Forest Bat",
+  CaveBat = "Cave Bat",
+  Thief = "Thief",
+  WoodsDog = "Woods Dog",
+  ForestWolf = "Forest Wolf",
+  CaveBear = "Cave Bear",
 }
 
 export type ConfigBattle = {
@@ -23,7 +26,7 @@ export type ConfigBattle = {
 
 export const CONFIG_BATTLE_LIST: ConfigBattle[] = [
   {
-    id: ConfigBattleId.BasementRats,
+    id: ConfigBattleId.BasementRat,
     level: 1,
     flavortext: "Someone has rats in their basement.",
     gold: 10,
@@ -31,16 +34,32 @@ export const CONFIG_BATTLE_LIST: ConfigBattle[] = [
     duration: 10e3,
   },
   {
-    id: ConfigBattleId.ForestBats,
+    id: ConfigBattleId.ForestBat,
     level: 3,
     flavortext:
-      "Bats just outside of town occasionally invade someone's kitchen.",
+      "Bat just outside of town. Occasionally invades someone's kitchen.",
     gold: 15,
     experience: 8,
     duration: 12e3,
   },
   {
-    id: ConfigBattleId.WoodsDogs,
+    id: ConfigBattleId.CaveBat,
+    level: 6,
+    flavortext: "Bat who don't like being in the kitchen.",
+    gold: 21,
+    experience: 12,
+    duration: 14.5e3,
+  },
+  {
+    id: ConfigBattleId.Thief,
+    level: 7,
+    flavortext: "A town thief",
+    gold: 22,
+    experience: 15,
+    duration: 15e3,
+  },
+  {
+    id: ConfigBattleId.WoodsDog,
     level: 5,
     flavortext: "Dogs outside city limits. Some have rabies.",
     gold: 20,
@@ -48,11 +67,19 @@ export const CONFIG_BATTLE_LIST: ConfigBattle[] = [
     duration: 14e3,
   },
   {
-    id: ConfigBattleId.CaveBears,
+    id: ConfigBattleId.ForestWolf,
+    level: 8,
+    flavortext: "Like an advanced Woods Dog.",
+    gold: 25,
+    experience: 16,
+    duration: 15.5e3,
+  },
+  {
+    id: ConfigBattleId.CaveBear,
     level: 9,
     flavortext: "Vicious creatures. They interfere with commerce.",
-    gold: 30,
-    experience: 13,
+    gold: 27,
+    experience: 17,
     duration: 16e3,
   },
 ];

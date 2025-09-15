@@ -4,7 +4,7 @@ import { $Hero, $Heroes, $Quest, $Quests, STORE } from "../state/index.ts";
 import { Hero, HeroId, Quest, QuestId } from "../types.ts";
 import { shallowEquals } from "../util/shallow-equals.ts";
 import { battleDuration, battleSuccessProbability } from "./battle.ts";
-import { CONFIG_BATTLES } from "./config-quests.ts";
+import { CONFIG_BATTLES } from "./config-battles.ts";
 
 export function questSuccessProbability(hero: Hero, quest: Quest) {
   return (

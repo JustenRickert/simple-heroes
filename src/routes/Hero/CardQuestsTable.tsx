@@ -8,7 +8,7 @@ import {
   $BattleDuration,
   $BattleSuccessProbability,
 } from "../../hero/battle.ts";
-import { CONFIG_BATTLE_LIST, ConfigBattle } from "../../hero/config-quests.ts";
+import { CONFIG_BATTLE_LIST, ConfigBattle } from "../../hero/config-battles.ts";
 import { $QuestSuccessProbability } from "../../hero/quest.ts";
 import {
   setAutomationBattle,

@@ -8,7 +8,7 @@ import {
 } from "../../types.ts";
 import { invariant } from "../../util/invariant.ts";
 import { setById } from "../../util/set-by-id.ts";
-import { ConfigBattle } from "../config-quests.ts";
+import { ConfigBattle } from "../config-battles.ts";
 
 export function setAutomationQuest(
   heroId: HeroId,

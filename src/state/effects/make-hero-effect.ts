@@ -12,14 +12,14 @@ import {
   timer,
 } from "rxjs";
 import { battleDuration } from "../../hero/battle.ts";
-import { CONFIG_BATTLES } from "../../hero/config-quests.ts";
-import { completeBattle } from "../../hero/reducers/update-battle.ts";
-import { completeQuest, stepQuest } from "../../hero/reducers/update-quest.ts";
+import { CONFIG_BATTLES } from "../../hero/config-battles.ts";
 import {
   setHeroTransientBattling,
   setHeroTransientNothing,
   setHeroTransientQuesting,
 } from "../../hero/reducers/set-hero-state.ts";
+import { completeBattle } from "../../hero/reducers/update-battle.ts";
+import { completeQuest, stepQuest } from "../../hero/reducers/update-quest.ts";
 import { healingDuration } from "../../hero/transient/healing.ts";
 import { nothingDuration } from "../../hero/transient/nothing.ts";
 import {
@@ -86,15 +86,9 @@ function switchHeroEffect(hero: Hero): Observable<GameStateReducer> {
       const { quests } = getGameState();
       const quest = quests[transient.questId] ?? fail();
       const battle = quest.battles.find((b) => !b.completed);
-      if (!battle)
-        return of(completeQuest(hero.id)).pipe(
-          tap(() => console.log("complete quest"))
-        );
+      if (!battle) return of(completeQuest(hero.id));
       const duration = battleDuration(hero, CONFIG_BATTLES[battle.configId]);
-      return timer(duration - since).pipe(
-        tap(() => console.log("stepping quest")),
-        map(() => stepQuest(hero.id))
-      );
+      return timer(duration - since).pipe(map(() => stepQuest(hero.id)));
     }
 
     case HeroTransientType.Battling: {

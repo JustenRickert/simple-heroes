@@ -5,7 +5,7 @@ import { $Heroes, STORE } from "../state/index.ts";
 import { GameState, HeroId, HeroTransientType } from "../types.ts";
 import { chance } from "../util/chance.ts";
 import { invariant } from "../util/invariant.ts";
-import { ConfigBattleId } from "./config-quests.ts";
+import { ConfigBattleId } from "./config-battles.ts";
 import { CONFIG_MESSENGER_MUTATION_LIST } from "./config-mutations.ts";
 
 export function messengerActivityQueueCountMax(

@@ -23,9 +23,10 @@ export function makeTavernEffect(
         keys(state.quests).length < 5
     ),
     distinctUntilChanged(),
+    // TODO automatic tavern quest generation?
     switchMap((going) => {
-      if (going)
-        return interval(NEW_QUEST_TIMEOUT).pipe(map(() => addRandomQuest()));
+      // if (going)
+      //   return interval(NEW_QUEST_TIMEOUT).pipe(map(() => addRandomQuest()));
       return EMPTY;
     })
   );

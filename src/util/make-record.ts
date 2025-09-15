@@ -10,15 +10,21 @@ export function makeRecord<S extends string, T extends { id: S }>(ts: T[]) {
     {} as Record<S, T>
   );
 }
-export function makeNameRecord<S extends string, T extends { name: S }>(
-  ts: T[]
-) {
+
+export function makeKeyedRecord<
+  Key extends string,
+  KeyValue extends string,
+  T extends { [key in Key]: KeyValue },
+>(key: Key, ts: T[]) {
   return ts.reduce(
     (acc, t) => {
-      invariant(!(t.name in acc), "Each record should have a unique name");
-      acc[t.name] = t;
+      invariant(
+        !(t[key] in acc),
+        `Each record should have a unique key (${key})`
+      );
+      acc[t[key]] = t;
       return acc;
     },
-    {} as Record<S, T>
+    {} as Record<KeyValue, T>
   );
 }

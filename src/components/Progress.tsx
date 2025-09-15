@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import { useAtomValue } from "jotai";
 import { $BattleDuration, battleDuration } from "../hero/battle.ts";
-import { CONFIG_BATTLES } from "../hero/config-quests.ts";
+import { CONFIG_BATTLES } from "../hero/config-battles.ts";
 import { Hero, HeroTransientType } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
 import { $QuestDuration, questDuration } from "../hero/quest.ts";

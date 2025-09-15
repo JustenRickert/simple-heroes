@@ -6,7 +6,7 @@ import {
 } from "../types.ts";
 import { mapRecord } from "../util/map-record.ts";
 import { uniqueId } from "../util/unique-id.ts";
-import { CONFIG_BATTLES } from "./config-quests.ts";
+import { CONFIG_BATTLES } from "./config-battles.ts";
 
 export function makeHero(): Hero {
   const id: HeroId = `hero-${uniqueId()}`;

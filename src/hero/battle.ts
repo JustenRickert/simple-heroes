@@ -4,11 +4,11 @@ import { $Hero, $Heroes, STORE } from "../state/index.ts";
 import { Hero, HeroId } from "../types.ts";
 import { probability } from "../util/probability.ts";
 import { shallowEquals } from "../util/shallow-equals.ts";
-import { ConfigBattle } from "./config-quests.ts";
+import { ConfigBattle } from "./config-battles.ts";
 
 export function battleSuccessProbability(hero: Hero, config: ConfigBattle) {
   const dl = hero.level - config.level;
-  const p = probability(0.75, dl);
+  const p = probability(0.75, 0.25 * dl);
   return p;
 }
 

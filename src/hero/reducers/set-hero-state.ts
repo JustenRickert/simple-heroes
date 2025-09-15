@@ -10,7 +10,7 @@ import { invariant } from "../../util/invariant.ts";
 import { mapRecord } from "../../util/map-record.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { thru } from "../../util/thru.ts";
-import { ConfigBattle } from "../config-quests.ts";
+import { ConfigBattle } from "../config-battles.ts";
 
 export const DURATION_DEVIATION_PERCENT = 0.2;
 

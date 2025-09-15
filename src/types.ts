@@ -1,5 +1,5 @@
 import { ConfigAchievementId } from "./achievements/config-achievement.ts";
-import { ConfigBattleId } from "./hero/config-quests.ts";
+import { ConfigBattleId } from "./hero/config-battles.ts";
 import { ConfigPlayerUpgradeId } from "./player/config-upgrade.ts";
 
 export type HeroId = `hero-${number}`;
@@ -36,8 +36,15 @@ export type HeroTransientBattling = {
   startTime: number;
 };
 
+export enum QuestType {
+  Town = "Town",
+  Forest = "Forest",
+  Cave = "Cave",
+}
+
 export type Quest = {
   id: QuestId;
+  type: QuestType;
   inProgressHeroId: "" | HeroId;
   battles: {
     completed: boolean;
