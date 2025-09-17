@@ -5,7 +5,7 @@ import { $Heroes } from "../state/index.ts";
 import { keys } from "../util/keys.ts";
 
 const BASE = 25;
-const RATE = 24;
+const RATE = 13;
 
 export function heroNextCost({ heroes }: Pick<GameState, "heroes">) {
   const count = keys(heroes).length;

@@ -16,12 +16,17 @@ export function setAutomationQuest(
 ): GameStateReducer {
   return (state) => {
     const hero = { ...state.heroes[heroId] };
-    if (
-      hero.automation.type === HeroAutomationType.Quest &&
-      hero.automation.questId === questId
-    )
-      hero.automation = { type: HeroAutomationType.None };
-    else hero.automation = { type: HeroAutomationType.Quest, questId };
+    const questIdIndex = hero.automation.questIdQueue.indexOf(questId);
+    if (questIdIndex === -1)
+      hero.automation = {
+        ...hero.automation,
+        questIdQueue: [...hero.automation.questIdQueue, questId],
+      };
+    else
+      hero.automation = {
+        ...hero.automation,
+        questIdQueue: hero.automation.questIdQueue.toSpliced(questIdIndex, 1),
+      };
     const heroes = setById(hero, state.heroes);
     invariant(automationCount(state) <= maxAutomations(state), {
       automationCount: automationCount({ heroes }),
@@ -40,14 +45,14 @@ export function setAutomationBattle(
 ): GameStateReducer {
   return (state) => {
     const hero = { ...state.heroes[heroId] };
-    if (
-      hero.automation.type === HeroAutomationType.Battle &&
-      hero.automation.battleId === config.id
-    )
-      hero.automation = { type: HeroAutomationType.None };
+    if (hero.automation.battleId === config.id)
+      hero.automation = {
+        ...hero.automation,
+        battleId: "",
+      };
     else
       hero.automation = {
-        type: HeroAutomationType.Battle,
+        ...hero.automation,
         battleId: config.id,
       };
     const heroes = setById(hero, state.heroes);

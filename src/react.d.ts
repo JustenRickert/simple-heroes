@@ -15,6 +15,7 @@ declare module "react" {
     useState,
     MouseEvent,
     JSX,
+    Fragment,
   } from "npm:react";
   export {
     memo,
@@ -29,5 +30,6 @@ declare module "react" {
     useState,
     MouseEvent,
     JSX,
+    Fragment,
   };
 }

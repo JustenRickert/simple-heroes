@@ -8,15 +8,14 @@ import {
   Observable,
   of,
   switchMap,
-  tap,
   timer,
 } from "rxjs";
 import { battleDuration } from "../../hero/battle.ts";
 import { CONFIG_BATTLES } from "../../hero/config-battles.ts";
 import {
+  findQuestIdInQueueAndSetHeroTransientQuesting,
   setHeroTransientBattling,
   setHeroTransientNothing,
-  setHeroTransientQuesting,
 } from "../../hero/reducers/set-hero-state.ts";
 import { completeBattle } from "../../hero/reducers/update-battle.ts";
 import { completeQuest, stepQuest } from "../../hero/reducers/update-quest.ts";
@@ -26,7 +25,6 @@ import {
   GameState,
   GameStateReducer,
   Hero,
-  HeroAutomationType,
   HeroTransientType,
 } from "../../types.ts";
 import { fail } from "../../util/fail.ts";
@@ -52,27 +50,20 @@ function switchHeroEffect(hero: Hero): Observable<GameStateReducer> {
     case HeroTransientType.Nothing: {
       if (!automation) return EMPTY;
 
-      switch (automation.type) {
-        case HeroAutomationType.None:
-          // TODO should be able to do stuff occasionally automatically?
-          return EMPTY;
-
-        case HeroAutomationType.Battle: {
-          const config = CONFIG_BATTLES[automation.battleId];
-          return timer(nothingDuration() - since).pipe(
-            map(() => setHeroTransientBattling(hero.id, config))
-          );
-        }
-
-        case HeroAutomationType.Quest: {
-          return timer(nothingDuration() - since).pipe(
-            map(() => setHeroTransientQuesting(hero.id, automation.questId))
-          );
-        }
-
-        default:
-          throw new Error("not impl");
+      if (automation.questIdQueue.length) {
+        return timer(nothingDuration() - since).pipe(
+          map(() => findQuestIdInQueueAndSetHeroTransientQuesting(hero.id))
+        );
       }
+
+      if (automation.battleId) {
+        const config = CONFIG_BATTLES[automation.battleId];
+        return timer(nothingDuration() - since).pipe(
+          map(() => setHeroTransientBattling(hero.id, config))
+        );
+      }
+
+      return EMPTY;
     }
 
     case HeroTransientType.Healing: {

@@ -108,27 +108,16 @@ export enum HeroAutomationType {
   Quest = "QUEST",
 }
 
-export type HeroAutomationNone = {
-  type: HeroAutomationType.None;
-};
-
-export type HeroAutomationBattle = {
-  type: HeroAutomationType.Battle;
-  battleId: ConfigBattleId;
-};
-
-export type HeroAutomationQuest = {
-  type: HeroAutomationType.Quest;
-  questId: QuestId;
-};
-
 export type Hero = {
   id: HeroId;
   transient: HeroTransient;
   experience: number;
   level: number;
   // mutations: Record<ConfigMessengerMutationId, boolean>;
-  automation: HeroAutomationNone | HeroAutomationBattle | HeroAutomationQuest;
+  automation: {
+    battleId: "" | ConfigBattleId;
+    questIdQueue: QuestId[];
+  };
   battles: Record<
     ConfigBattleId,
     {

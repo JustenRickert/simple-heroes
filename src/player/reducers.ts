@@ -1,6 +1,9 @@
 import { GameStateReducer } from "../types.ts";
 import { invariant } from "../util/invariant.ts";
-import { ConfigPlayerUpgrade } from "./config-upgrade.ts";
+import {
+  CONFIG_PLAYER_UPGRADE_LIST,
+  ConfigPlayerUpgrade,
+} from "./config-upgrade.ts";
 
 export function buyUpgrade(config: ConfigPlayerUpgrade): GameStateReducer {
   return (state) => {
@@ -18,15 +21,28 @@ export function buyUpgrade(config: ConfigPlayerUpgrade): GameStateReducer {
   };
 }
 
-export function work(): GameStateReducer {
+export function tax(): GameStateReducer {
   return (state) => {
-    const money = 1;
+    const {
+      gold: { base, multiplier },
+    } = CONFIG_PLAYER_UPGRADE_LIST.reduce(
+      (acc, config) => {
+        if (state.upgrades[config.id]) {
+          acc.gold.base += config.adder?.gold ?? 0;
+          acc.gold.multiplier *= config.multiplier?.gold ?? 1;
+        }
+        return acc;
+      },
+      { gold: { base: 0, multiplier: 1 } }
+    );
+    const gold = Math.round(multiplier * (1 + base));
+    console.log("adding %s gold", gold, { base, multiplier });
     return {
       ...state,
-      gold: state.gold + money,
+      gold: state.gold + gold,
       stats: {
         ...state.stats,
-        gold_alltime: state.stats.gold_alltime + money,
+        gold_alltime: state.stats.gold_alltime + gold,
       },
     };
   };

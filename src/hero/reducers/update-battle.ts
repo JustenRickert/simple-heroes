@@ -45,6 +45,7 @@ function completeBattleSuccess(
   hero: Hero,
   config: ConfigBattle
 ): GameStateReducer {
+  // TODO(?) should get less experience for being too high of a level
   const experience = deviationInt(config.experience, 0.125);
   const gold = deviationInt(config.gold, 0.125);
 

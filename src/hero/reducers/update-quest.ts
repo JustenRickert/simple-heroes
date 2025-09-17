@@ -15,6 +15,7 @@ import {
   setHeroTransientNothing,
   stepHeroTransientQuesting,
 } from "./set-hero-state.ts";
+import { mapRecord, mapRecordHomomorphic } from "../../util/map-record.ts";
 
 // function completeQuestSuccess(hero: Hero, quest: Quest): GameStateReducer {
 //   const { gold, experience } = quest.battles.reduce(
@@ -62,6 +63,18 @@ export function completeQuest(heroId: HeroId): GameStateReducer {
       setHeroTransientNothing(heroId),
       (state) => ({
         ...state,
+        heroes: mapRecordHomomorphic(
+          (hero) => ({
+            ...hero,
+            automation: {
+              ...hero.automation,
+              questIdQueue: hero.automation.questIdQueue.filter(
+                (id) => id !== quest.id
+              ),
+            },
+          }),
+          state.heroes
+        ),
         quests: removeId(quest.id, state.quests),
       })
     );

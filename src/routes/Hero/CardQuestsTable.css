@@ -9,6 +9,12 @@
       background-color: var(--color-light-gray);
     }
 
+    td.action {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
     td.chevron {
       button {
         border: none;
@@ -33,6 +39,10 @@
 
   .collapsible-row > td {
     padding: 0;
+  }
+
+  .collapsible-row:not(:last-child) > td {
+    border-bottom: 1px solid gray;
   }
 
   .collapsible-row.open .collapsible-content {

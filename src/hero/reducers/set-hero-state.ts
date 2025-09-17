@@ -1,13 +1,12 @@
 import {
   GameStateReducer,
-  HeroAutomationType,
   HeroId,
   HeroTransientType,
   QuestId,
 } from "../../types.ts";
 import { copy } from "../../util/copy.ts";
 import { invariant } from "../../util/invariant.ts";
-import { mapRecord } from "../../util/map-record.ts";
+import { sample } from "../../util/sample.ts";
 import { setById } from "../../util/set-by-id.ts";
 import { thru } from "../../util/thru.ts";
 import { ConfigBattle } from "../config-battles.ts";
@@ -23,7 +22,10 @@ export function setHeroTransientDead(heroId: HeroId): GameStateReducer {
       configId: hero.transient.configId,
       startTime: Date.now(),
     };
-    hero.automation = { type: HeroAutomationType.None };
+    hero.automation = {
+      battleId: "",
+      questIdQueue: [],
+    };
     return {
       ...state,
       heroes: setById(hero, state.heroes),
@@ -52,10 +54,6 @@ export function setHeroTransientHealing(heroId: HeroId): GameStateReducer {
       type: HeroTransientType.Healing,
       startTime: Date.now(),
     };
-    // TODO Do we want this? Maybe just in some circumstances?
-    // hero.automation = {
-    //   type: HeroAutomationType.None,
-    // };
     return {
       ...state,
       heroes: setById(hero, state.heroes),
@@ -67,6 +65,20 @@ export function stepHeroTransientQuesting(heroId: HeroId): GameStateReducer {
   return (state) => {
     const hero = copy(state.heroes[heroId]);
     invariant(hero.transient.type === HeroTransientType.Questing);
+
+    // let questId: QuestId | undefined;
+    // hero.automation.questIdQueue = [...hero.automation.questIdQueue];
+
+    // if (!questId) {
+    //   hero.transient = {
+    //     type: HeroTransientType.Nothing,
+    //     startTime: Date.now(),
+    //   };
+    //   return {
+    //     ...state,
+    //     heroes: setById(hero, state.heroes),
+    //   };
+    // }
     hero.transient = {
       ...hero.transient,
       battleStartTime: Date.now(),
@@ -84,13 +96,13 @@ export function setHeroTransientQuesting(
 ): GameStateReducer {
   return (state) => {
     const quest = copy(state.quests[questId]);
-    invariant(!quest.inProgressHeroId);
+    invariant(
+      !quest.inProgressHeroId,
+      "Quest should not be in progress by someone else."
+    );
     quest.inProgressHeroId = heroId;
 
     const hero = copy(state.heroes[heroId]);
-    hero.automation = {
-      type: HeroAutomationType.None,
-    };
     const now = Date.now();
     hero.transient = {
       type: HeroTransientType.Questing,
@@ -99,30 +111,52 @@ export function setHeroTransientQuesting(
       questId,
     };
 
-    const heroes = thru(
-      state.heroes,
-      // any heroes with this quest queued should have it removed from their
-      // queue
-      (heroes) =>
-        mapRecord(
-          (hero) =>
-            hero.automation.type === HeroAutomationType.Quest &&
-            hero.automation.questId === questId
-              ? {
-                  ...hero,
-                  automation: { type: HeroAutomationType.None } as const,
-                }
-              : hero,
-          heroes
-        ),
-      (heroes) => setById(hero, heroes)
-    );
-
     return {
       ...state,
-      heroes,
+      heroes: thru(state.heroes, (heroes) => setById(hero, heroes)),
       quests: setById(quest, state.quests),
     };
+  };
+}
+
+export function findQuestIdInQueueAndSetHeroTransientQuesting(
+  heroId: HeroId
+): GameStateReducer {
+  return (state) => {
+    const hero = copy(state.heroes[heroId]);
+    invariant(hero.transient.type === HeroTransientType.Nothing);
+
+    const availableIds = hero.automation.questIdQueue.filter(
+      (id) => !state.quests[id].inProgressHeroId
+    );
+
+    const questId = availableIds.length ? sample(availableIds) : undefined;
+
+    if (!questId) {
+      hero.transient = {
+        type: HeroTransientType.Nothing,
+        startTime: Date.now(),
+      };
+      return {
+        ...state,
+        heroes: setById(hero, state.heroes),
+      };
+    }
+
+    const quest = copy(state.quests[questId]);
+    invariant(
+      !quest.inProgressHeroId,
+      "Quest should not be in progress by someone else."
+    );
+
+    return thru(
+      state,
+      (state) => ({
+        ...state,
+        heroes: setById(hero, state.heroes),
+      }),
+      setHeroTransientQuesting(heroId, questId)
+    );
   };
 }
 

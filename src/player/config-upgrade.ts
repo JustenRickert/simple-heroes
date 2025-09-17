@@ -2,6 +2,7 @@ import { makeRecord } from "../util/make-record.ts";
 
 export enum ConfigPlayerUpgradeId {
   ThePurposeOfTheAutomaton = "The Purpose of the Automaton",
+  TaxCollection = "Tax Collection",
   Tavern = "Tavern",
 }
 
@@ -18,6 +19,12 @@ export type ConfigPlayerUpgrade = {
    * sending a hero on a quest).
    */
   automations?: number;
+  adder?: {
+    gold?: number;
+  };
+  multiplier?: {
+    gold?: number;
+  };
 };
 
 export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
@@ -30,6 +37,19 @@ export const CONFIG_PLAYER_UPGRADE_LIST: ConfigPlayerUpgrade[] = [
     flavortext:
       "A human being can be made to move in imitation of the mechanical being.",
     automations: 1,
+  },
+
+  {
+    id: ConfigPlayerUpgradeId.TaxCollection,
+    cost: {
+      gold: 50,
+    },
+    description: "Increases gold gained by collecting taxes.",
+    flavortext:
+      "It helps to have a regular route of peasant households to extort. Thankfully this is a video game and there isn't a nearby barbarian camp for a peasant to seek refuge at.",
+    adder: {
+      gold: 1,
+    },
   },
 
   {

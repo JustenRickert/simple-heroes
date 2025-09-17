@@ -14,17 +14,21 @@ import { QuestType } from "../../types.ts";
 import { addRandomQuest } from "../../quest/reducers/add-quest.ts";
 import { questGoldCost } from "../../quest/cost-by-type.ts";
 import { removeQuest } from "../../quest/reducers/remove-quest.ts";
+import { $MaxQuestCount } from "../../quest/max-quest-count.ts";
 
 export function TavernContent() {
   const gold = useAtomValue($Gold);
   const quests = useAtomValue($Quests);
+  const maxQuestCount = useAtomValue($MaxQuestCount);
   return (
     <>
       <p>{keys(quests).length} quests</p>
       {values(QuestType).map((type) => (
         <button
           key={type}
-          disabled={gold < questGoldCost(type)}
+          disabled={
+            gold < questGoldCost(type) || keys(quests).length >= maxQuestCount
+          }
           type="submit"
           onClick={() => setGameState(addRandomQuest(type))}
         >

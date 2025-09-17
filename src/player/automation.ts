@@ -22,7 +22,13 @@ export const $MaxAutomations = atom((get) => {
 });
 
 export function automationCount({ heroes }: Pick<GameState, "heroes">) {
-  return values(heroes).reduce((count, h) => count + (h.automation ? 1 : 0), 0);
+  return values(heroes).reduce(
+    (count, h) =>
+      count +
+      h.automation.questIdQueue.length +
+      (h.automation.battleId ? 1 : 0),
+    0
+  );
 }
 
 export const $AutomationCount = atom((get) => {

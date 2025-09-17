@@ -97,6 +97,10 @@ table {
   }
 }
 
+.font-size-small {
+  font-size: small;
+}
+
 ul {
   list-style-type: none;
   margin-block: 0;

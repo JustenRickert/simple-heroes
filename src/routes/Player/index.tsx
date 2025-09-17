@@ -3,7 +3,7 @@ import "./index.css";
 import { useAtomValue } from "jotai";
 
 import { AnimatedNumberValue } from "../../components/AnimatedNumberValue.tsx";
-import { buyUpgrade, work } from "../../player/reducers.ts";
+import { buyUpgrade, tax } from "../../player/reducers.ts";
 import {
   $Gold,
   $Spirit,
@@ -86,11 +86,11 @@ export function RoutePlayer() {
       <h2>Player</h2>
 
       <p>
-        <AnimatedNumberValue number={gold} /> gold. Work for more.
+        <AnimatedNumberValue number={gold} /> gold. Collect taxes for more.
       </p>
 
-      <button type="button" onClick={() => setGameState(work())}>
-        work
+      <button type="button" onClick={() => setGameState(tax())}>
+        collect taxes
       </button>
 
       <Heroes />

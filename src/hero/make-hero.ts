@@ -1,9 +1,4 @@
-import {
-  Hero,
-  HeroAutomationType,
-  HeroId,
-  HeroTransientType,
-} from "../types.ts";
+import { Hero, HeroId, HeroTransientType } from "../types.ts";
 import { mapRecord } from "../util/map-record.ts";
 import { uniqueId } from "../util/unique-id.ts";
 import { CONFIG_BATTLES } from "./config-battles.ts";
@@ -16,7 +11,10 @@ export function makeHero(): Hero {
     experience: 0,
     level: 1,
     // mutations: mapRecord(() => false, CONFIG_MESSENGER_MUTATIONS),
-    automation: { type: HeroAutomationType.None },
+    automation: {
+      battleId: "",
+      questIdQueue: [],
+    },
     battles: mapRecord(
       (config) => ({
         id: config.id,

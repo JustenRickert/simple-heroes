@@ -145,9 +145,9 @@ function HeroLink({ id }: { id: HeroId }) {
           {hero.transient.type === HeroTransientType.Healing && (
             <img height={24} width={24} src={HEALING} />
           )}
-          {hero.automation.type !== HeroAutomationType.None && (
-            <img height={24} width={24} src={AUTORENEW} />
-          )}
+          {Boolean(
+            hero.automation.questIdQueue.length || hero.automation.battleId
+          ) && <img height={24} width={24} src={AUTORENEW} />}
         </div>
       </div>
       <HeroProgress hero={hero} />

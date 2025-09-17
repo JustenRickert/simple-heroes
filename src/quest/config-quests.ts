@@ -5,6 +5,7 @@ import { makeKeyedRecord } from "../util/make-record.ts";
 export interface ConfigQuest {
   type: QuestType;
   battleIds: ConfigBattleId[];
+  battleCountRange: [number, number];
 }
 
 export const CONFIG_QUEST_LIST: ConfigQuest[] = [
@@ -15,6 +16,7 @@ export const CONFIG_QUEST_LIST: ConfigQuest[] = [
       ConfigBattleId.ForestBat,
       ConfigBattleId.Thief,
     ],
+    battleCountRange: [2, 3],
   },
   {
     type: QuestType.Forest,
@@ -24,6 +26,7 @@ export const CONFIG_QUEST_LIST: ConfigQuest[] = [
       ConfigBattleId.WoodsDog,
       ConfigBattleId.ForestWolf,
     ],
+    battleCountRange: [3, 7],
   },
   {
     type: QuestType.Cave,
@@ -34,6 +37,7 @@ export const CONFIG_QUEST_LIST: ConfigQuest[] = [
       ConfigBattleId.ForestWolf,
       ConfigBattleId.CaveBear,
     ],
+    battleCountRange: [5, 11],
   },
 ];
 

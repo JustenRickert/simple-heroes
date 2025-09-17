@@ -8,15 +8,15 @@ import { uniqueId } from "../util/unique-id.ts";
 import { CONFIG_QUESTS } from "./config-quests.ts";
 
 export function makeQuest({ type }: { type: QuestType }): Quest {
-  const configs = range(randomInt(3, 7)).map(
+  const configs = range(randomInt(...CONFIG_QUESTS[type].battleCountRange)).map(
     () => CONFIG_BATTLES[sample(CONFIG_QUESTS[type].battleIds)]
   );
   const gold = deviationInt(
-    0.2 * configs.reduce((gold, c) => gold + c.gold, 0),
+    configs.reduce((gold, c) => gold + c.gold, 0),
     0.25
   );
   const experience = deviationInt(
-    0.2 * configs.reduce((experience, c) => experience + c.experience, 0),
+    0.25 * configs.reduce((experience, c) => experience + c.experience, 0),
     0.25
   );
   return {
